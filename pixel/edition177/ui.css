@@ -1,0 +1,48 @@
+#manaPanel .realm-meter{display:flex;align-items:center;justify-content:space-between;color:#4c3d52;font-size:12px;font-weight:650}
+#manaPanel #cultBar{display:block;appearance:none;height:5px;width:100%;border:0;margin-bottom:2px}
+html[data-skin="pixel"] body #manaPanel .mana-head{display:flex!important;position:static!important;width:auto!important;height:auto!important;gap:4px;margin:1px 0;color:#32554c;align-items:center;justify-content:space-between}
+html[data-skin="pixel"] #manaPanel .mana-head :is(span,b){font-size:12px;line-height:14px;color:#32554c}
+#heroRealm .realm-preview{font-size:12px;font-weight:normal;margin:4px 0 8px;color:#46624c}
+#heroRealm .realm-bar{height:8px;background:#b9bea7}
+#heroRealm .realm-bar i{background:linear-gradient(to right,#497268,#94a36f)}
+html[data-skin="pixel"] #editorPanel{background:#253e38!important;color:#f5ecd3!important;border:1px solid #b19a6d!important;border-radius:8px!important;box-shadow:0 9px 32px #192c3070!important}
+#editorPanel #edTabs .ed-tab{background:#365349;color:#f3ebd5;border:1px solid #647b67}
+#editorPanel #edTabs .ed-tab.on{background:#dfd5af;color:#243e33;border-color:#c7b578}
+#editorPanel #paneRules :is(input,select){background:#f4efde;color:#30443a;border:1px solid #9b9f83;border-radius:3px;padding:4px 6px}
+#cultBar::-webkit-progress-bar{background:#d6cbb6;border-radius:3px}#cultBar::-webkit-progress-value{background:#907198;border-radius:3px}
+body.side-garden-open #manaPanel,body.pasture-open #manaPanel{display:block!important;visibility:visible!important;z-index:218!important;pointer-events:none}
+body.side-garden-open.bag-open #bagPanel{z-index:225!important}
+#quickBar .armed-item{outline:3px solid #c49237;outline-offset:-3px;box-shadow:0 0 7px #eac774}
+body.side-garden-open.field-overview #sideGarden,body.field-overview #sideGarden[hidden]{display:none!important}
+body.side-garden-open.field-overview #farmPanel{display:flex!important;z-index:216!important}
+#beastNursery{display:grid;grid-template-rows:auto minmax(0,1fr) auto;align-items:center;justify-items:center;padding:12px 0 14px;box-sizing:border-box;background:#293d37;gap:6px}
+#beastNursery header,#beastNursery output{font:600 14px/1.4 'Microsoft YaHei UI',sans-serif;color:#304237;background:#ede9d4;border-color:#c4b58c}
+#beastNursery .pasture-stage{display:grid;place-items:center;width:100%;height:100%;min-height:0}
+#beastNursery .interior-viewport{width:min(100%,calc((100cqh - 106px)*1.7768));height:auto;max-height:100%;object-fit:contain}
+#editorPanel{box-sizing:border-box;max-width:96cqw;max-height:95cqh;overflow:auto;overscroll-behavior:contain;z-index:206!important}
+#editorPanel>h3{cursor:grab;touch-action:none;user-select:none;position:sticky;top:0;z-index:3;background:#29433c;color:#fff1d1;padding:8px}
+#editorPanel .ed-tabs{display:flex;flex-wrap:wrap;gap:4px}
+#paneRules [data-list]{display:grid;gap:3px;margin-top:6px}
+#paneRules [data-list] label{display:grid;grid-template-columns:1fr minmax(58px,90px);align-items:center;gap:10px;padding:5px;border-bottom:1px solid #9c9b83}
+#paneRules input,#paneRules select{max-width:100%;box-sizing:border-box}#paneRules .rule-filters{display:flex;gap:6px;flex-wrap:wrap}
+#paneTerrain #sceneTerrainTools{position:static;display:flex;inset:auto;transform:none;width:100%;max-width:100%;box-sizing:border-box;flex-wrap:wrap}
+#paneItems label{display:block;margin:10px 0}#paneItems output{display:block;margin-top:8px}
+#realmCelebration{border:2px solid #bca06c;border-radius:12px;padding:24px 48px;text-align:center;color:#31493d;background:radial-gradient(ellipse at center,#fffbdf,#dadfc8);font-family:'Microsoft YaHei UI',sans-serif}
+#realmCelebration::backdrop{background:#192b2a59}#realmCelebration .halo{position:relative;display:grid;place-items:center;height:166px}
+#realmCelebration img{position:relative;z-index:1;height:132px}
+#realmCelebration[open]{min-width:min(285px,76cqw);overflow:hidden}
+#realmCelebration .halo img{animation:realm-breath 1.35s ease-in-out both}
+#realmCelebration button{padding:6px 24px;border:1px solid #9d8b56;border-radius:4px;background:#36594b;color:#fff5d6}
+#realmCelebration button:disabled{visibility:hidden}
+#realmCelebration p{min-height:1.5em}#realmCelebration strong{color:#315b47}
+#realmCelebration.achieved p{animation:realm-reveal .25s ease-out both}
+@keyframes realm-breath{0%{transform:translateY(5px);opacity:.7}65%{transform:translateY(-7px);filter:drop-shadow(0 0 8px #d8bc65)}100%{transform:translateY(0);opacity:1}}
+@keyframes realm-reveal{from{opacity:0;transform:translateY(4px)}to{opacity:1;transform:none}}
+#realmCelebration .halo:before,#realmCelebration .halo:after{content:'';position:absolute;width:134px;height:134px;border:2px solid #c8a35b;border-radius:48% 53%;box-shadow:0 0 24px #dab85a;animation:realm-rise 1.35s ease-in-out forwards}
+#realmCelebration .halo:after{animation-delay:.2s;border-color:#8fae91}
+@keyframes realm-rise{0%{transform:scale(.4) rotate(0);opacity:0}50%{opacity:1}100%{transform:scale(1.12) rotate(160deg);opacity:.35}}
+@media(prefers-reduced-motion:reduce){#realmCelebration .halo:before,#realmCelebration .halo:after,#realmCelebration .halo img,#realmCelebration.achieved p{animation:none}}
+
+.interior-viewport{position:relative;overflow:hidden;isolation:isolate}
+.interior-viewport>img{position:absolute;left:0;top:0;max-width:none;max-height:none;pointer-events:none;will-change:transform}
+#sideGarden .interior-viewport>canvas,#beastNursery .interior-viewport>canvas{position:absolute;inset:0;display:block;width:100%;height:100%;max-height:none}

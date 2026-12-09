@@ -1,0 +1,42 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>配方编辑器 · 云上洞府</title>
+<link rel="stylesheet" href="pixel/recipe-editor.css">
+<script defer src="pixel/edition177/rules.js"></script>
+<script defer src="pixel/production-recipes.js"></script>
+<script defer src="pixel/workshop.js"></script>
+<script defer src="pixel/sect-trades.js"></script>
+<script defer src="pixel/edition178/market.js"></script>
+<script defer src="pixel/recipe-materials.js"></script>
+<script defer src="pixel/recipe-icons.js"></script>
+<script defer src="pixel/recipe-library.js"></script>
+<script defer src="pixel/recipe-editor.js"></script>
+</head>
+<body>
+<header><div class="top"><div class="heading"><span>云上洞府</span><h1>配方编辑器</h1></div>
+<div class="tools"><button type="button" id="importBtn">导入配方</button><button type="button" id="exportBtn">导出配方</button><input id="importFile" type="file" accept=".json,application/json" hidden></div></div></header>
+<main>
+<aside><div class="section-title"><h2>配方目录</h2><button class="accent" id="newBtn">＋ 新增配方</button></div>
+<input type="search" id="search" aria-label="查找配方" placeholder="查找配方"><nav id="list" aria-label="配方目录"></nav></aside>
+<form id="form">
+<h2 id="formTitle">新增配方</h2>
+<div class="fields">
+<label class="wide">配方名称（选填）<input id="name" maxlength="60" placeholder="留空时按主材料和工坊自动命名"></label>
+<label>制作工坊<select id="track"><option value="alchemy">炼丹房</option><option value="forge">炼器坊</option><option value="talismans">制符坊</option></select></label>
+<label>工坊阶位<select id="rank"><option>1</option><option>2</option><option>3</option><option>4</option><option>5</option></select></label>
+<label>制作时间（游戏年／批）<input type="number" required id="years" min="0.000001" max="1000000" step="any" value="1"></label>
+<label>每批产量（件）<input type="number" required id="out" min="1" max="1000000" value="1"></label>
+</div>
+<section aria-labelledby="ingredientsTitle"><div class="section-title"><h3 id="ingredientsTitle">所需材料</h3><button type="button" id="addBtn">＋ 添加材料</button></div>
+<div class="table-scroll"><table><thead><tr><th>材料</th><th>单价</th><th>数量</th><th>小计</th><th><span class="sr">操作</span></th></tr></thead><tbody id="ingredients"></tbody></table></div></section>
+<section class="pricing" aria-labelledby="priceTitle"><h3 id="priceTitle">成品预览与定价</h3>
+<div id="productPreview" class="product-preview" hidden><img id="productIcon" width="64" height="64" alt=""><strong id="productName"></strong><a id="downloadIcon" hidden>下载图标</a></div>
+<div class="price-grid"><div><small>每批材料总成本</small><strong id="total">—</strong><small>灵石</small></div>
+<label>价格倍率<input id="multiplier" type="number" required min="0.000001" max="10000" step="any" value="2"></label>
+<div><small>成品单价</small><strong id="price">—</strong><small>灵石／件</small></div></div>
+<p>单价按「材料总成本 × 倍率 ÷ 每批产量」四舍五入，最低 1 灵石。材料按宗门收购价计成本，专售材料取购买价。</p></section>
+<footer><output id="status" role="status" aria-live="polite"></output><button class="primary" type="submit" id="saveBtn">生成并保存配方</button></footer>
+</form></main>
+</body></html>

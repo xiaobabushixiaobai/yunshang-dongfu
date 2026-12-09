@@ -1,0 +1,71 @@
+(() => {
+  'use strict';
+  const stock={
+    alchemy:[['herb',1,3],['herb',2,6],['ore',1,3],['wood',1,3],['herb',4,24]],
+    forge:[['ore',1,3],['ore',2,6],['ore',3,10],['wood',1,3],['wood',2,6],['wood',3,10]],
+    seeds:[['spiritSeed',0,6]],beasts:[['craneChick',0,18],['qilinCub',0,22]],
+    arrays:[['arraySand',0,5],['arrayJade',0,8]]
+  };
+  for(const rows of Object.values(stock))for(const row of rows)row[2]*=10;
+  const goods=[
+    {key:'craneChick',name:'云鹤幼雏',kind:'灵兽幼崽',beast:'sky',desc:'御兽峰出售的幼鹤，可收入储物戒收藏。'},
+    {key:'qilinCub',name:'瑞麒幼崽',kind:'灵兽幼崽',beast:'land',desc:'御兽峰出售的小瑞麒，可收入储物戒收藏。'},
+    {key:'arraySand',name:'朱砂阵粉',kind:'阵法材料',icon:['herb',4],desc:'阵法阁布置聚灵阵所需的灵砂。'},
+    {key:'arrayJade',name:'引气阵玉',kind:'阵法材料',icon:['ore',2],desc:'阵法阁布置聚灵阵所需的阵眼。'}
+  ];
+  const jobs=[['wood','修廊备木'],['herb','丹房征草'],['ore','剑胚备矿']];
+  function commission(index,season) {
+    const [type,title]=jobs[index],lv=1+(Math.floor(season/2)+index)%3,n=2+(season+index)%3;
+    return {title,type,lv,n,pay:n*(lv*4+2)*12};
+  }
+  const materialNames={wood:'修廊备木',herb:'丹房征草',ore:'剑胚备矿',sky:'征集飞羽',land:'征集兽材'};
+  const rank=n=>Number.isInteger(n)?Math.max(0,Math.min(5,n)):0;
+  const rankKeys=[...Object.keys(materialNames),'till','water'];
+  const historyKeys=['meditate','harvest','sold','order','seed','pill','swordReport'];
+  function ranks(source){return Object.fromEntries(rankKeys.map(k=>[k,rank(source?.[k])]));}
+  function boardAt(book,round,skills,salePrice){
+    if(book.board?.round===round)return book.board;
+    const levels=ranks(Object.fromEntries(rankKeys.map(k=>[k,skills[k]?.lv])));
+    if(!Object.keys(materialNames).some(k=>levels[k]))return null;
+    return book.board={round,levels,salePrice,productKey:DongfuProduction.all[round%DongfuProduction.all.length].key,states:Array(6).fill('open')};
+  }
+  function requests(board,plants){
+    const {levels,round,salePrice}=board,types=Object.keys(materialNames).filter(k=>levels[k]);
+    const farm=levels.till&&levels.water&&levels.herb;
+    return board.states.map((_,i)=>{
+      if(i===5){
+        const product=DongfuProduction.all.find(r=>r.key===board.productKey);
+        if(product)return {type:'item',key:product.key,title:product.name+'收购',n:10};
+        const [key,title]=[['herbPill','百草丸收购'],['sealBlank','锻铁符坯收购'],['qiTalisman','聚气符收购']][round%3];
+        return {type:'item',key,title,n:10};
+      }
+      if(farm&&i===0)return {title:'药圃收成',type:'crop',n:10,pay:15*salePrice};
+      if(farm&&i===4){
+        const key=plants[round%plants.length].key;
+        return {title:'时令灵植',type:'plant',key,n:10,pay:15*salePrice};
+      }
+      const type=types[(round+i-(farm?1:0))%types.length];
+      const lv=1+(round+Math.floor(i/types.length))%levels[type],n=2+i+round%2;
+      return {title:materialNames[type],type,lv,n,pay:n*(lv*4+2)*12};
+    });
+  }
+  function ledger(raw) {
+    const uint=n=>Number.isSafeInteger(n)&&n>=0;
+    const orders=jobs.map((_,i)=>{
+      const j=raw?.orders?.[i];
+      return j && uint(j.season) && ['accepted','paid'].includes(j.state)?{season:j.season,state:j.state}:null;
+    });
+    const stored=raw?.board,levels=ranks(stored?.levels);
+    const board=uint(stored?.round)&&Object.keys(materialNames).some(k=>levels[k])?
+      {round:stored.round,levels,productKey:stored.productKey,salePrice:uint(stored.salePrice)&&stored.salePrice>0?stored.salePrice*(raw.currencyVersion===2?1:10):50,states:Array.from({length:6},(_,i)=>['accepted','paid'].includes(stored.states?.[i])?stored.states[i]:'open')}:null;
+    const milestones=Object.fromEntries(historyKeys.map(k=>[k,raw?.milestones?.[k]===true]));
+    const supply=raw?.materialSupply;
+    const materialSupply=uint(supply?.year)?{year:supply.year,bought:Object.fromEntries(
+      Object.entries(supply.bought||{}).filter(([key,n])=>/^(wood|ore|herb)\/[1-5]$/.test(key)&&uint(n)&&n<=3)
+    )}:null;
+    const bambooChests=Array.from({length:3},(_,i)=>uint(raw?.bambooChests?.[i])?raw.bambooChests[i]:null);
+    const bambooSeed=uint(raw?.bambooSeed)?raw.bambooSeed:(raw?.currencyVersion||raw?.coins?0x42acbe19:crypto.getRandomValues(new Uint32Array(1))[0]);
+    return {currencyVersion:2,plantersBought:uint(raw?.plantersBought)?raw.plantersBought:0,materialSupply,bambooChests,bambooSeed,coins:uint(raw?.coins)?raw.coins*(raw.currencyVersion===2?1:10):300,orders,board,milestones,arrayUntil:uint(raw?.arrayUntil)?raw.arrayUntil:0};
+  }
+  window.SectTrades=Object.freeze({stock,goods,jobs,commission,ledger,boardAt,requests});
+})();

@@ -1,0 +1,118 @@
+/* The roof tile, pale jade and brass colors are shared with the seven island facades. */
+html[data-skin="pixel"] {
+  --xl-ink: #233f3d;
+  --xl-secondary: #4b6259;
+  --xl-roof: #325955;
+  --xl-gold: #ac8b4f;
+  --xl-jade: linear-gradient(130deg,#faf6e7 0%,#eceee0 60%,#d6e4d7 100%);
+  --xl-edge: inset 0 0 0 2px #faf3df,inset 0 0 0 3px #b6c3ad,0 5px 17px #17353240;
+  --xl-title: "Songti SC","STSong","SimSun",serif;
+}
+html[data-skin="pixel"] :is(#manaPanel,#rightTop,#minimapWrap,#pausePanel,#settingsPanel),
+html[data-skin="pixel"] body.bag-open #bagPanel,
+html[data-skin="pixel"] #travelPanel .travel-book {
+  color:var(--xl-ink);background:var(--xl-jade) !important;
+  border:1px solid var(--xl-gold) !important;border-radius:9px 2px 9px 2px !important;
+  box-shadow:var(--xl-edge) !important;
+}
+html[data-skin="pixel"] #manaPanel {padding:8px 16px 8px 34px}
+html[data-skin="pixel"] #manaPanel::before {
+  content:"";position:absolute;left:12px;top:50%;width:12px;height:12px;
+  transform:translateY(-50%) rotate(45deg);border:1px solid #aa8750;
+  background:linear-gradient(135deg,#a0ccc0,#3f7b71 56%,#27584e);
+  box-shadow:inset 0 0 0 2px #d2e4ce;
+}
+html[data-skin="pixel"] #manaPanel .paper-meter {
+  border:1px solid #9f8a58 !important;outline:0;border-radius:10px !important;
+  box-shadow:inset 0 1px 3px #112e31aa;background:#365652 !important;
+}
+html[data-skin="pixel"] #manaBigFill {
+  border-radius:inherit;background:linear-gradient(#c4efdb,#67b3a3 42%,#347e73) !important;
+}
+html[data-skin="pixel"] #rightTop {padding-inline:10px 18px}
+html[data-skin="pixel"] #timeClock #clockMain {
+  color:var(--xl-ink);font:700 clamp(13px,1.45cqw,20px)/1.15 var(--xl-title);text-shadow:none;
+}
+html[data-skin="pixel"] #regionName {
+  color:#fff4d6;background:linear-gradient(#466d64,#294d48);
+  border:1px solid #c7aa68;border-radius:2px 9px;padding:4px 18px;
+  font:700 15px/1.4 var(--xl-title);letter-spacing:.12em;box-shadow:0 2px 6px #18342d55;
+}
+html[data-skin="pixel"] :is(#harvestSpells,#quickBar) {
+  border:1px solid #bca16a !important;border-radius:9px 3px !important;
+  background:linear-gradient(#57756b,#34584f) !important;
+  box-shadow:inset 0 0 0 2px #829884,0 4px 10px #142f3177 !important;
+}
+html[data-skin="pixel"] #harvestSpells button,
+html[data-skin="pixel"] #quickBar .qslot {
+  border:1px solid #9fae98 !important;border-radius:4px !important;
+  background:linear-gradient(145deg,#eef1df,#c3d6c7) !important;
+  color:#264a43;box-shadow:inset 0 0 0 2px #f9f5e499 !important;text-shadow:none;
+}
+html[data-skin="pixel"] #harvestSpells button[aria-pressed="true"],
+html[data-skin="pixel"] #quickBar .qslot:is(.on,.active,.selected) {
+  border-color:#775620 !important;background:linear-gradient(#fff2bd,#e0c78e) !important;
+  box-shadow:inset 0 0 0 2px #fff5cf !important;
+}
+html[data-skin="pixel"] #harvestSpells .spell-key,
+html[data-skin="pixel"] #quickBar .qnum {color:#2d4d45;text-shadow:0 0 2px #fff}
+html[data-skin="pixel"] :is(#bagPanel .bag-title,.travel-head h2,#pausePanel .p-title) {
+  font-family:var(--xl-title);color:var(--xl-ink);letter-spacing:.12em;text-shadow:none;
+}
+html[data-skin="pixel"] #bagPanel :is(.bag-summary,.bag-count),
+html[data-skin="pixel"] :is(#travelFrom,#pausePanel .p-sub,#pausePanel .p-tip,#settingsPanel .sub) {color:var(--xl-secondary)}
+html[data-skin="pixel"] #bagPanel .bag-grid {background:#c1cdbb;border:1px solid #b2bfa9;border-radius:4px;padding:4px}
+html[data-skin="pixel"] #bagPanel .bag-slot,
+html[data-skin="pixel"] #bagPanel .bag-slot.empty {
+  background:linear-gradient(145deg,#faf7e8,#dee6d5) !important;
+  border:1px solid #b8c4ae !important;border-radius:3px;color:var(--xl-ink);
+}
+html[data-skin="pixel"] #bagPanel .bag-slot.selected {
+  border-color:#967338 !important;outline:2px solid #ac8b4f;outline-offset:-3px;
+}
+html[data-skin="pixel"] #bagPanel .bag-tip {
+  background:#e3eadc !important;border:1px solid #abbca8 !important;color:var(--xl-ink);
+}
+html[data-skin="pixel"] #bagPanel .bag-tip :is(.bag-tip-name,.bag-tip-desc,.bag-tip-qty,.bag-tip-type),
+html[data-skin="pixel"] #bagPanel .bag-tip:not(.on)::after {color:var(--xl-ink)}
+html[data-skin="pixel"] #bagPanel .bag-close,
+html[data-skin="pixel"] :is(#travelClose,#pixelBagFilters button,#pausePanel .btn,#settingsPanel .btn) {
+  border:1px solid #9d986f;background:#e6ecdc;color:var(--xl-ink);border-radius:4px;
+}
+html[data-skin="pixel"] :is(#pixelBagFilters button[aria-pressed="true"],#btnPauseResume,#travelClose:hover) {
+  background:var(--xl-roof);color:#fff5d9;border-color:var(--xl-gold);
+}
+html[data-skin="pixel"] #settingsPanel {--text:#243f38;--muted:#4f6457;--accent:#2f665a;--accent2:#74591d}
+html[data-skin="pixel"] #pausePanel {
+  --text:var(--xl-ink);--muted:var(--xl-secondary);max-height:calc(100cqh - 28px);
+  overflow:auto;padding:18px;width:min(450px,calc(100cqw - 28px));
+}
+html[data-skin="pixel"] #pausePanel .p-title {
+  padding:18px;color:#fff3cd;font-size:27px;line-height:1.2;border-radius:5px 2px;
+  background:linear-gradient(90deg,#234c48 12%,#29534ed9 42%,#29534e12 87%),
+    url(../regions/terrain-sect.webp?v=sect6) right 36% / cover;
+}
+html[data-skin="pixel"] #pausePanel .p-title small {
+  display:block;margin-top:6px;font:11px/1.35 system-ui,"Microsoft YaHei",sans-serif;letter-spacing:.06em;
+}
+html[data-skin="pixel"] #pausePanel .p-info {
+  color:var(--xl-ink);background:#e0eadb;border:1px solid #aec2aa;
+}
+html[data-skin="pixel"] #travelPanel {background:#1d3738ad}
+html[data-skin="pixel"] :is(#toast,#farmHint.door-hint,#errBadge:not(.haserr):not(.hard)) {
+  background:linear-gradient(#42665c,#284b46) !important;color:#fff3d5;
+  border:1px solid #bc9b60 !important;border-radius:4px 8px !important;
+  box-shadow:inset 0 0 0 2px #6b857470,0 2px 8px #122e3155 !important;
+}
+html[data-skin="pixel"] #travelPanel .travel-head {border-bottom:1px solid #b8b797;padding-bottom:10px}
+html[data-skin="pixel"] #travelRoutes button {border-color:#a2936b;border-radius:6px 2px}
+html[data-skin="pixel"] #travelRoutes button strong {font-family:var(--xl-title)}
+html[data-skin="pixel"] :is(#pausePanel,#bagPanel,#travelPanel,#harvestSpells) button:focus-visible {
+  outline:3px solid #907138;outline-offset:2px;
+}
+@container game (max-width:640px) {
+  html[data-skin="pixel"] #manaPanel {padding-inline:28px 9px}
+  html[data-skin="pixel"] #manaPanel::before {left:9px;width:10px;height:10px}
+  html[data-skin="pixel"] #rightTop {padding:5px 9px}
+  html[data-skin="pixel"] #regionName {font-size:12px;padding:2px 9px}
+}

@@ -1,0 +1,13 @@
+#sceneryToggle,#sceneryBar{position:fixed;z-index:19;color:#f4e7cc;background:#263b32;border:1px solid #ac9467}
+#sceneryToggle{right:18px;bottom:96px;border-radius:8px;padding:7px 13px;cursor:pointer}
+body:not([data-region="world"]) #sceneryToggle,body.edit #sceneryToggle{display:none}
+#sceneryToggle[aria-expanded="true"]{background:#496148;border-color:#e5c282}
+#sceneryBar{left:50%;bottom:120px;transform:translateX(-50%);width:max-content;max-width:calc(100cqw - 36px);padding:10px;border-radius:10px;box-shadow:0 4px 18px #17281d80}
+#sceneryBar header{display:flex;align-items:center;gap:9px;margin-bottom:8px}
+#sceneryHint{flex:1;font-size:13px;color:#e0d4b8}
+#sceneryBar button{color:inherit;background:#30473b;border:1px solid #77836b;border-radius:5px;cursor:pointer}
+#sceneryBar button[aria-pressed="true"]{background:#506a4d;border-color:#ffe1a1}
+#sceneryChoices{display:flex;gap:5px;overflow-x:auto}
+#sceneryChoices button{flex:0 0 67px;display:grid;place-items:center;gap:3px;padding:3px;font-size:11px;white-space:nowrap}
+#sceneryChoices img{width:60px;height:46px;object-fit:contain}
+body.estate-scenery #game{cursor:crosshair}

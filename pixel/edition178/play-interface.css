@@ -1,0 +1,867 @@
+/* Play surfaces are kept separate from world rendering and editor geometry. */
+:root {
+  --play-paper: #f7f2e5;
+  --play-layer: #ececda;
+  --play-ink: #253e33;
+  --play-muted: #526356;
+  --play-jade: #36584b;
+  --play-jade-deep: #263f36;
+  --play-line: #a6aa8a;
+  --play-brass: #a8712d;
+  --play-edge: max(10px, env(safe-area-inset-bottom));
+  --play-gutter: clamp(10px, 2cqw, 20px);
+  --bar-width: min(calc(100cqw - 16px),max(50cqw,420px));
+  --bar-mode: clamp(34px,3.8cqw,95px);
+  --bar-gap: clamp(2px,.28cqw,7px);
+  --play-slot: calc((var(--bar-width) - var(--bar-mode) - 9 * var(--bar-gap) - 14px) / 9);
+  --hotbar-space: calc(var(--play-slot) + 18px);
+  --play-shadow: 0 14px 42px #13251e50;
+}
+
+#playShade {
+  display: none;
+  position: fixed;
+  inset: 0;
+  z-index: 200;
+  pointer-events: none;
+  background: #14282070;
+}
+body:is(.bag-open,.hero-open,.skill-open,.cal-open,.alchemy-open,.forge-open,.settings-open,.sect-open) #playShade { display: block; }
+
+html body:is(.bag-open,.hero-open,.skill-open,.cal-open,.bigmap-open,.alchemy-open,.forge-open,.sect-open,.residence-open,.settings-open,.paused)
+  :is(#rightTop,#manaPanel,#regionName,#farmHint,#battleHud) {
+  visibility: hidden !important;
+}
+html body:is(.hero-open,.cal-open,.bigmap-open,.alchemy-open,.forge-open,.sect-open,.settings-open,.paused) #quickBar {
+  visibility: hidden !important;
+}
+body:is(.edit,.side-garden-open,.pasture-open) #playNav { display: none; }
+
+/* Status and direct access to the main screens. */
+html[data-skin="pixel"] body #manaPanel,
+html[data-skin="pixel"] body #rightTop {
+  background: #f8f3e8f7 !important;
+  border: 1px solid var(--play-line) !important;
+  border-top: 2px solid #a18d60 !important;
+  border-radius: 9px !important;
+  box-shadow: 0 3px 12px #162c2450 !important;
+}
+html[data-skin="pixel"] body #manaPanel { width: min(310px, 44cqw); padding: 9px 11px 7px; overflow: visible; }
+html[data-skin="pixel"] body #manaPanel::before { display: none; }
+#manaPanel :is(.health-line,.mana-head,.realm-meter) { font-variant-numeric: tabular-nums; }
+html[data-skin="pixel"] body #manaPanel .mana-big { height: 8px; margin: 1px 0 3px; }
+#manaPanel #healthBar,#manaPanel #cultBar { border-radius: 4px; overflow: hidden; }
+html body #rightTop { padding: 5px 7px 7px; gap: 3px; display: grid; grid-template-columns: minmax(0,1fr); }
+html body #rightTop #timeClock { grid-area: auto; justify-self: stretch; }
+html body #minimapWrap {
+  display: block; padding: 0; margin: 0; border: 0 !important;
+  background: none !important; box-shadow: none !important;
+}
+html body #minimap {
+  width: clamp(112px,16cqw,224px); height: auto; aspect-ratio: 16/9;
+  border: 1px solid var(--play-line); border-radius: 5px; box-shadow: none;
+}
+html body #rightTop #timeClock { padding: 1px 0; border: 0 !important; box-shadow: none !important; background: none !important; }
+html body #rightTop #timeClock .clock-face { width: 39px; height: 38px; flex-basis: 39px; }
+html body #rightTop #timeClock .clock-text b { font-size: clamp(14px, 1.4cqw, 19px); }
+html body #rightTop #timeClock #clockSub { font-size: 11px; }
+#playNav {
+  display: grid;
+  grid-template-columns: repeat(7,minmax(0,1fr));
+  gap: 3px;
+  border-top: 1px solid #bfc4ab;
+  margin-top: 5px;
+  padding-top: 5px;
+  pointer-events: auto;
+}
+#playNav button {
+  display: grid; align-content: center; gap: 1px; min-height: 36px; min-width: 0;
+  padding: 3px 0; border: 1px solid #a5b398; border-radius: 5px; background: #e7edda;
+  color: var(--play-ink); font: 650 12px/1.15 GameUI,"Microsoft YaHei UI",sans-serif; cursor: pointer;
+}
+#playNav #sceneryToggle { position: static; inset: auto; border-radius: 5px; }
+body:not([data-region="world"]) #playNav #sceneryToggle,body.edit #playNav #sceneryToggle { display: none; }
+body:not([data-region="world"]) #playNav { grid-template-columns: repeat(6,minmax(0,1fr)); }
+#playNav kbd { font: 10px/1.15 ui-monospace,monospace; color: var(--play-muted); }
+#playNav button[aria-expanded="true"] { background: #d5e0c7; border-color: var(--play-brass); }
+:where(#playNav,#rightTop,#quickBar,#sceneryBar,#sideGarden,#beastNursery,#residencePanel,#editorPanel,#settingsPanel,#pausePanel,
+  #bagPanel,#heroPanel,#skillPanel,#calendarPanel,#bigMapPanel,#forgePanel,#alchemyPanel,#farmPanel,#travelPanel,
+  #sectDialogue,#guildService,#estateMap,#gardenRoomChooser,#spellDetails,#realmCelebration,.equipment-modal)
+  :is(button,input,select,textarea,summary,[contenteditable]):focus-visible {
+  outline: 2px solid #a57533 !important;
+  outline-offset: 2px;
+}
+
+/* The bar and its hit areas share the game viewport. */
+html[data-skin] body #quickBar {
+  position: fixed; z-index: 235;
+  bottom: var(--play-edge);
+  left: 50%; transform: translateX(-50%); transform-origin: center bottom;
+  width: var(--bar-width); box-sizing:border-box;max-width: calc(100cqw - 16px);
+  padding: 5px 6px; gap: var(--bar-gap);
+  background: #f7f1e3f5 !important; border: 1px solid #9a9b7a !important;
+  border-radius: 8px !important; box-shadow: 0 3px 14px #14281f45 !important;
+}
+html[data-skin] body #quickBar .qslot {
+  box-sizing:border-box;width: var(--play-slot); height: var(--play-slot); flex: 0 0 var(--play-slot);
+  min-width: 0; min-height: 0; padding: 0;
+  border-radius: 5px; border-color: #9aad91 !important;
+}
+html body #quickBar :is(.qnum,.qqty) { font-size: clamp(11px,1.1cqw,24px); }
+html body #quickBar .qslot:not([data-spell]) .qgem.icon {width:80%;height:80%}
+html body #quickBar .qslot .qgem { max-width: 90%; max-height: 89%; }
+#quickBar .qslot[data-spell] .qgem.icon {
+  position: absolute; inset: 0;
+  width: auto; height: auto; max-width: none; max-height: none;
+  border-radius: inherit; pointer-events: none;
+}
+#quickBar .qslot[data-spell] .qnum {
+  z-index: 1; top: 2px; left: 2px; padding: 1px 3px;
+  line-height: 1.1; border-radius: 2px; background: #fff7e5ed; pointer-events: none;
+}
+#quickBar .qslot[data-spell][aria-pressed=true] .qgem { box-shadow: inset 0 0 0 2px #d49e34; }
+html[data-skin] body:is(.bag-open,.skill-open,.side-garden-open,.pasture-open) #quickBar {
+  bottom: var(--play-edge) !important;
+}
+html[data-skin] #quickBar #quickBarMode {
+  flex: 0 0 var(--bar-mode);
+  box-sizing: border-box;
+  display: grid;
+  place-content: center;
+  gap: 2px;
+  padding: 0;
+  border: 1px solid #a4ae92;
+  border-radius: 5px;
+  color: #fff8e8 !important;
+  background: #34554a !important;
+  font: 650 clamp(12px,1.08cqw,24px)/1.18 GameUI,"Microsoft YaHei UI",sans-serif;
+}
+#quickBarMode:not(:disabled) { cursor: pointer; }
+html[data-skin] #quickBar #quickBarMode :is(span,kbd) { color: inherit; text-shadow: none; }
+#quickBarMode kbd { font-size: .8em; }
+html[data-skin] #quickBar[data-mode="spells"] #quickBarMode { border-color: #b88a47; background: #624a2b !important; }
+#quickBar .qslot:disabled { opacity: .7; cursor: default; }
+body.residence-open #residencePanel { box-sizing: border-box; padding-bottom: calc(var(--hotbar-space) + var(--play-edge)); }
+body.residence-open #residenceInner { max-height: calc(100cqh - var(--hotbar-space) - 28px); }
+html body.field-overview #quickBar { z-index: 244; }
+html body.field-overview #farmPanel { padding-bottom: calc(var(--hotbar-space) + var(--play-edge)); }
+body:not(.side-garden-open) #farmHint { bottom: calc(var(--play-edge) + var(--hotbar-space) + 8px); }
+
+#sceneryBar {
+  z-index: 34; box-sizing: border-box; max-width: calc(100cqw - 2 * var(--play-gutter));
+  bottom: calc(var(--play-edge) + var(--hotbar-space) + 5px);
+  padding: 9px; background: var(--play-jade-deep); border-color: #a99b71;
+  box-shadow: var(--play-shadow);
+}
+#sceneryBar header { flex-wrap: wrap; }
+#sceneryHint { min-width: min(100%, 132px); }
+#sceneryBar header button { min-height: 29px; }
+#sceneryChoices { padding-bottom: 4px; }
+#sceneryChoices button { flex-basis: 66px; min-height: 67px; }
+#sceneryChoices button[aria-pressed="true"] { outline: 1px solid #efd38a; outline-offset: -2px; }
+body.estate-scenery #farmHint { visibility: hidden; }
+
+/* Shared play panels. Existing open/close selectors still control visibility. */
+html[data-skin="pixel"] body :is(#bagPanel,#skillPanel,#calendarPanel,#settingsPanel,#pausePanel,#heroPanel,#forgePanel,#alchemyPanel,#farmPanel) {
+  --ui-panel-edge: var(--play-gutter);
+  box-sizing: border-box;
+  color: var(--play-ink);
+  background: var(--play-paper) !important;
+  border: 1px solid var(--play-line) !important;
+  border-top: 3px solid #9e8753 !important;
+  border-radius: 11px !important;
+  box-shadow: var(--play-shadow) !important;
+  backdrop-filter: none;
+}
+html[data-skin="pixel"] body :is(#skillPanel,#calendarPanel,#settingsPanel,#pausePanel,#heroPanel,#forgePanel,#alchemyPanel,#farmPanel) {
+  max-width: calc(100cqw - 2 * var(--ui-panel-edge));
+  max-height: calc(100cqh - 2 * var(--ui-panel-edge));
+  overflow-y: auto;
+  overscroll-behavior: contain;
+}
+html[data-skin="pixel"] body :is(#bagPanel,#skillPanel,#calendarPanel,#settingsPanel,#heroPanel,#forgePanel,#alchemyPanel) {
+  z-index: 242 !important;
+}
+html[data-skin="pixel"] body :is(#heroPanel,#forgePanel,#alchemyPanel,#farmPanel,#skillPanel,#calendarPanel,#settingsPanel) {
+  padding: clamp(10px, 2cqw, 18px);
+}
+html[data-skin="pixel"] body :is(#skillPanel,#bagPanel) {
+  top: calc((100cqh - var(--hotbar-space)) / 2);
+  max-height: calc(100cqh - var(--hotbar-space) - 2 * var(--play-gutter)) !important;
+}
+html[data-skin="pixel"] body :is(#heroPanel,#alchemyPanel,#forgePanel,#farmPanel,#skillPanel,#calendarPanel,#settingsPanel,#bigMapPanel)
+  > :is(.alc-head,.farm-head,.ov-head,.bm-head) {
+  position: sticky; top: 0; z-index: 3;
+  display: grid; grid-template-columns: minmax(0,1fr) auto; gap: 2px 12px;
+  align-items: center; justify-items: start;
+  width: 100% !important; min-width: 0; box-sizing: border-box;
+  margin: 0 0 10px; padding: 8px 11px;
+  background: var(--play-jade-deep); color: #fff4da; border: 0; border-radius: 6px;
+}
+html[data-skin="pixel"] body :is(.alc-head,.farm-head,.ov-head,.bm-head) > b {
+  grid-area: 1 / 1; color: #fff1ce; font-size: clamp(17px, 2cqw, 22px); line-height: 1.25;
+}
+html[data-skin="pixel"] body :is(.alc-head,.farm-head,.ov-head,.bm-head) > :is(.alc-stat,.farm-stat,.sub) {
+  grid-area: 2 / 1; color: #e3ebd9; margin: 0; font-size: 12px; line-height: 1.4; overflow-wrap: anywhere;
+}
+html[data-skin="pixel"] body :is(.alc-head,.farm-head,.ov-head,.bm-head) > .btn {
+  grid-area: 1 / 2 / 3; align-self: center; margin: 0; min-height: 33px;
+  padding: 4px 9px; color: #fff5df; border: 1px solid #849a80; border-radius: 5px; background: #456353;
+}
+html[data-skin="pixel"] body :is(#settingsPanel,#pausePanel,#calendarPanel,#skillPanel,#heroPanel,#forgePanel,#alchemyPanel,#farmPanel,#bagPanel)
+  :is(.btn,.alc-btn,.farm-tool,.spell-rank,.set-tab):not([hidden]) {
+  border-radius: 5px;
+}
+html[data-skin="pixel"] body :is(#settingsPanel,#pausePanel,#calendarPanel,#skillPanel,#heroPanel,#forgePanel,#alchemyPanel,#farmPanel,#bagPanel)
+  :is(.btn,.alc-btn,.farm-tool,.spell-rank,.set-tab):disabled {
+  cursor: default; opacity: 1; color: #595d50; background: #e7e6d9; border-color: #b8baaa;
+}
+@media (hover: hover) {
+  :is(#playNav,#rightTop,#sceneryBar,#settingsPanel,#pausePanel,#calendarPanel,#skillPanel,#heroPanel,#forgePanel,#alchemyPanel,#farmPanel,#bagPanel,#sectDialogue,#guildService,#travelPanel)
+  button:not(:disabled):hover { filter: brightness(1.07); }
+}
+
+#gardenRoomChooser[open] {width:min(640px,92cqw);max-width:92cqw;max-height:87cqh;overflow:auto;box-sizing:border-box}
+#gardenRoomChooser .room-maps {display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;margin:10px 0}
+#gardenRoomChooser .room-maps button {min-width:0;padding:0;margin:0;overflow:hidden;border:2px solid var(--room-accent);background:#f6f1df;color:#293d34}
+#gardenRoomChooser .room-maps strong {display:block;padding:5px;white-space:normal}
+.room-map-scene {position:relative;display:block;aspect-ratio:16/9}
+.room-map-scene img {display:block;width:100%;height:100%}
+.room-map-scene i {position:absolute;transform:translate(-50%,-50%);border-radius:50%;width:2%;aspect-ratio:1;background:#eee3bc;border:1px solid #53695a}
+.room-map-scene i[data-filled="true"] {background:#559573}
+#gardenRoomChooser .room-maps button:disabled {opacity:.75}
+@container game (max-width:440px){#gardenRoomChooser .room-maps{gap:5px}}
+#meditationDialog {border:1px solid #969c7a;border-radius:9px;padding:20px;color:#253e35;background:#f7f2df;text-align:center}
+#meditationDialog::backdrop {background:#17291f99}
+#meditationDialog h2 {font-size:1.3rem;margin:0 0 14px}
+.rest-choice>div {display:flex;gap:10px;justify-content:center}
+.rest-choice button {padding:9px 15px;border:1px solid #71836d;border-radius:5px;background:#36574a;color:#fff1cd;cursor:pointer}
+.rest-choice button small {display:block;margin-top:4px}
+.rest-choice [data-back] {margin-top:12px;background:transparent;color:#36574a}
+#meditationDialog.playing {inset:0;margin:0;border:0;border-radius:0;width:100cqw;max-width:none;height:100cqh;max-height:none;box-sizing:border-box;padding:0;background:#070a09;color:#f2e4bb}
+#meditationDialog.playing::backdrop {background:#000}
+.rest-film:not([hidden]) {height:100%;display:flex;align-items:center;justify-content:center;flex-direction:column;animation:rest-film 3s both}
+.rest-film canvas {width:min(76cqw,390px,65cqh);height:auto}
+.rest-film strong {margin-top:7px;font-size:1.23rem;letter-spacing:.14em}
+.rest-film p {margin:6px 0;color:#d4c79b}
+@keyframes rest-film {0%,100%{opacity:0}9%,93%{opacity:1}}
+@media(prefers-reduced-motion:reduce){.rest-film:not([hidden]){animation:none}}
+/* Inventory */
+html[data-skin="pixel"] body.bag-open #bagPanel {
+  width: min(940px,calc(100cqw - 2 * var(--play-gutter))) !important;
+  grid-template-areas: "title coins close" "filters capacity capacity" "slots details details" "summary pages pages";
+  grid-template-columns: minmax(0,1fr) minmax(110px,19%) 65px;
+  grid-template-rows: auto auto auto auto;
+  gap: 9px;
+  padding: clamp(10px,2cqw,17px) !important;
+}
+html[data-skin="pixel"] #bagPanel .bag-title { color: var(--play-ink); align-self: center; grid-area: title; }
+html[data-skin="pixel"] #bagPanel > #bagCoins {
+  grid-area: coins; justify-self: end; margin: 0; padding: 3px 7px; color: #634b22; background: #efe6c7;
+}
+html[data-skin="pixel"] #bagPanel > #btnBagClose {
+  border-color: var(--play-line); color: var(--play-ink); background: var(--play-layer); font-size: 17px;
+}
+html[data-skin="pixel"] #bagPanel #ringActions {
+  grid-area: capacity; position: static; justify-content: end; justify-self: end; align-self: center;
+}
+html[data-skin="pixel"] #bagPanel .bag-count { display: none; }
+html[data-skin="pixel"] #bagPanel .bag-grid {
+  grid-template-columns: repeat(8,minmax(0,1fr)); max-height: min(47cqh,360px);
+  padding: 6px; gap: 4px; background: #d9e2d3; border: 1px solid #aebca5; border-radius: 7px;
+}
+html[data-skin="pixel"] #bagPanel .bag-tip {
+  height: 222px; min-width: 0; min-height: 0; padding: 4px; background: #ebeede !important; border: 1px solid #a8b498 !important;
+}
+html[data-skin="pixel"] #bagPanel .bag-tip:not(.on)::after { padding: 12px 8px; }
+#bagPanel #bagTip.on .bag-tip-body { display:grid; height:100%; box-sizing:border-box; min-width:0; grid-template-rows:auto auto auto auto minmax(0,1fr) auto; justify-items:center; padding:6px 9px; }
+#bagPanel #bagTip .bag-tip-desc { width:100%; min-width:0; min-height:0; white-space:normal; overflow-wrap:anywhere; overflow-y:auto; text-align:start; margin:4px 0; }
+#bagPanel #bagTip .bag-tip-acts { align-self:end; }
+html[data-skin="pixel"] #bagPanel :is(.bag-summary,.bag-tip-name,.bag-tip-desc,.bag-tip-type,.bag-tip-qty) { color: var(--play-ink); }
+html[data-skin="pixel"] #bagPanel #pixelBagFilters button { min-height: 31px; padding: 4px 8px; color: var(--play-ink); }
+html[data-skin="pixel"] #bagPanel #pixelBagFilters button[aria-pressed="true"] {
+  background: var(--play-jade); border-color: var(--play-jade); color: #fff4da;
+}
+html[data-skin="pixel"] #bagPanel #bagPages { justify-self: end; min-width: 0; }
+
+/* Skills, character and workshops */
+#skillRows { grid-template-columns: repeat(auto-fit,minmax(min(100%,92px),1fr)); padding: 0 1px 5px; gap: 7px; overflow: visible; }
+.spell-column { background: #ecefdf; border-color: #b1bea5; }
+.spell-rank { min-height: 34px; }
+html[data-skin="pixel"] #heroPanel .hero-layout h3 { color: var(--play-jade); font-size: 15px; }
+#heroPanel :is(.equip-side,.attribute-side) {
+  min-width: 0; padding: clamp(6px,1cqw,10px); background: #eeecdd; border: 1px solid #b9c0a8; border-radius: 6px;
+}
+#heroPanel .hero-figure { border: 0; border-radius: 6px; background: radial-gradient(ellipse,#ccdcca,#e6e7d7 66%,#f7f2e5); }
+#heroPanel .realm-row { flex-wrap: wrap; }
+#heroPanel .realm-cost { min-width: 0; }
+#heroPanel #btnBreakthrough { margin-left: auto; }
+html[data-skin="pixel"] :is(#forgePanel,#alchemyPanel) .alc-recipes {
+  display: grid; grid-template-columns: repeat(3,minmax(0,1fr)); padding: 0; gap: 8px;
+}
+html[data-skin="pixel"] :is(#forgePanel,#alchemyPanel) .alc-card {
+  min-width: 0; background: #ebeddd !important; border: 1px solid #adb99e !important; color: var(--play-ink);
+  padding: 9px; border-radius: 7px; box-shadow: none !important;
+}
+html[data-skin="pixel"] :is(#forgePanel,#alchemyPanel) .alc-card :is(.alc-name,.alc-cost,.alc-count) {
+  color: var(--play-ink); overflow-wrap: anywhere;
+}
+html[data-skin="pixel"] :is(#forgePanel,#alchemyPanel) .alc-btn:not(:disabled) { background: var(--play-jade); color: #fff3da; }
+html[data-skin="pixel"] :is(#forgePanel,#alchemyPanel) :is(.forge-owned,.alc-foot) {
+  margin: 9px 0 0; padding: 7px; box-sizing: border-box; border: 0; border-top: 1px solid var(--play-line); color: var(--play-muted);
+}
+html[data-skin="pixel"] #forgePanel .forge-chip { background: var(--play-layer); color: var(--play-ink); border-color: var(--play-line); }
+
+/* Navigation, calendar, settings and paused game */
+html[data-skin="pixel"] body #bigMapPanel {
+  z-index: 245; background: var(--play-paper) !important; color: var(--play-ink); border: 0;
+  padding: var(--play-gutter); box-sizing: border-box; overflow: auto;
+}
+#bigMapPanel #bigMap { max-width: 100%; object-fit: contain; margin: 0 auto; border-color: #a5ae91; border-radius: 6px; }
+#bigMapPanel .bm-legend { display: flex; flex-wrap: wrap; gap: 5px 10px; color: var(--play-ink); padding: 7px 0; }
+#bigMapPanel .bm-legend span { color: var(--play-ink); }
+#bigMapPanel #mapHarvestName:not([hidden]) { max-width: 100%; color: var(--play-ink); }
+#calendarPanel .cal-grid { grid-template-columns: repeat(10,minmax(0,1fr)); }
+#calendarPanel .cal-cell { color: var(--play-ink); background: var(--play-layer); border: 1px solid #b6bea6; }
+#calendarPanel .cal-cell.event { border-color: #a68c56; }
+#calendarPanel .cal-cell :is(b,small,.y,.star) { color: var(--play-ink); }
+#calendarPanel .cal-cell span { color: var(--play-muted); white-space: normal; line-height: 1.2; overflow-wrap: anywhere; }
+#calendarPanel .cal-cell:is(.cur,.current,.now) { outline: 2px solid var(--play-brass); outline-offset: -2px; background: #efe5bf; }
+#calendarPanel #calInfo { color: var(--play-muted); overflow-wrap: anywhere; }
+html[data-skin="pixel"] body #pausePanel { width: min(440px,calc(100cqw - 2 * var(--play-gutter))); padding: clamp(12px,3cqw,22px); }
+#pausePanel .p-info { margin: 10px 0 0; }
+#pausePanel .p-btns { margin-top: 6px; }
+#pausePanel .pause-main { margin-top: 12px; grid-template-columns: minmax(0,1.6fr) minmax(0,1fr); }
+html[data-skin="pixel"] #pausePanel #btnPauseResume { background: var(--play-jade); color: #fff4da; }
+.pause-group { margin-top: 12px; padding-top: 9px; border-top: 1px solid #bfc3ac; }
+.pause-group :is(h3,summary) { margin: 0 0 6px; color: var(--play-jade-deep); font-size: 14px; font-weight: 700; }
+.pause-group summary { cursor: pointer; }
+#pausePanel .p-tip { margin: 5px 0 0; }
+html[data-skin="pixel"] #pausePanel #btnPauseRestart {
+  margin-top: 13px; color: #783f36; background: #f0e2d9; border: 1px solid #bc9488;
+}
+html[data-skin="pixel"] body #settingsPanel { width: min(620px,calc(100cqw - 2 * var(--play-gutter))); }
+#settingsPanel .set-tab {
+  font: inherit; min-height: 33px; background: #e8e9d9; border: 1px solid #aeb79f; color: var(--play-ink);
+}
+#settingsPanel .set-tab.on { background: var(--play-jade); color: #fff2db; border-color: var(--play-jade); }
+#settingsPanel .set-pane { color: var(--play-ink); }
+#settingsPanel #paneSettingsFunc h3 { color: var(--play-jade); font-size: 15px; margin: 15px 0 6px; }
+#settingsPanel #paneSettingsFunc > label { display: flex; gap: 7px; margin-bottom: 9px; flex-wrap: wrap; }
+#settingsPanel #paneSettingsFunc input[type="range"] { min-width: 88px; flex: 1; accent-color: var(--play-jade); }
+#settingsPanel .settings-actions { display: grid; grid-template-columns: repeat(3,minmax(0,1fr)); gap: 5px; }
+#settingsPanel .settings-actions button { white-space: normal; }
+#editorPanel #edTabs .ed-tab { font: inherit; color: #fff1cf; min-height: 30px; }
+#editorPanel #edTabs .ed-tab.on { color: var(--play-ink); }
+#editorPanel :is(.ed-pane,.cfg-info,.ed-table) { min-width: 0; overflow-wrap: anywhere; }
+#editorPanel .ed-pane :is(input,select,textarea) { max-width: 100%; }
+
+/* Facilities, dialogues and map overlays. Keep canvases and interaction areas intact. */
+html[data-skin="pixel"] body #farmPanel { color: var(--play-ink); z-index: 242; margin:auto; bottom:var(--hotbar-space); }
+#farmPanel :is(.farm-tools,.farm-foot) { color: var(--play-ink); background: var(--play-layer); border-radius: 6px; }
+#farmPanel :is(.farm-tools,.farm-foot) span { color: var(--play-ink); }
+#farmPanel .farm-tool.on { color: #fff4d7; background: var(--play-jade); }
+#farmFeedback,#residenceFeedback { overflow-wrap: anywhere; }
+#residenceInner,#sideGarden,#beastNursery { scrollbar-color: #a7ab89 #293f35; }
+#residencePanel { background: #192d26e8; }
+#residenceInner {
+  padding: var(--play-gutter); background: var(--play-jade-deep);
+  border: 1px solid #a69a71; border-top: 3px solid #a58f5d;
+  border-radius: 10px; box-shadow: var(--play-shadow);
+}
+#residencePanel #residenceHead,#residencePanel #residenceTools { gap: 7px; }
+#residencePanel :is(#residenceHead,#residenceTools) :is(button,select) { min-height: 33px; border-radius: 5px; }
+#residencePanel #furnitureShelf { max-width: 100%; }
+#beastNursery header { max-width: calc(100% - 16px); box-sizing: border-box; }
+html body:is(.side-garden-open,.pasture-open) :is(#manaPanel,#rightTop) { top: max(8px,env(safe-area-inset-top)) !important; }
+html body.side-garden-open #sideGarden,html body.pasture-open #beastNursery {
+  display: grid;
+  grid-template-columns: minmax(0,1fr);
+  grid-template-rows: auto minmax(0,1fr) auto;
+  justify-items: center;
+  padding-top: calc(max(8px,env(safe-area-inset-top)) + 50px + clamp(63px,9cqw,126px));
+}
+html body.side-garden-open #sideGarden { grid-template-rows: minmax(0,1fr) auto; }
+#sideGarden .garden-stage,#beastNursery .pasture-stage {
+  container-type: size; display: grid; place-items: center;
+  width: 100%; height: 100%; min-height: 0;
+}
+html body.side-garden-open #sideGarden .interior-viewport,
+html body.pasture-open #beastNursery .interior-viewport {
+  width: min(100%,calc(100cqh * 16 / 9)); height: auto; max-height: 100%;
+}
+body.field-overview :is(#manaPanel,#rightTop) { visibility: hidden !important; }
+#sideGarden output,#beastNursery output { max-width: calc(100% - 16px); box-sizing: border-box; }
+#travelPanel .travel-book,#sectDialogue,#guildService,#estateMap,#gardenRoomChooser,#spellDetails,#realmCelebration,.equipment-modal {
+  border-radius: 10px;
+  box-shadow: var(--play-shadow);
+}
+#travelPanel .travel-book { max-height: calc(100cqh - 2 * var(--play-gutter)); overflow: auto; }
+html body #travelPanel { z-index: 245; }
+#guildService.commission-service {width:min(920px,calc(100cqw - 2 * var(--play-gutter)))}
+#guildService.commission-service .guild-service-body {display:flex;flex-direction:column-reverse}
+#guildService.commission-service #guildServiceDetail {background:transparent;border:0;padding:0;color:#536a58}
+#guildService.commission-service #guildServiceChoices {display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,max(180px,10em)),1fr));gap:12px;padding:1px;border:0;background:transparent}
+.commission-card {display:flex;flex-direction:column;gap:8px;min-width:0;padding:14px;border:1px solid #b2ac87;border-top:3px solid #688f7b;border-radius:8px;background:#fbf4e1;color:#29463a}
+.commission-card h3 {font-size:17px;line-height:1.35}
+.commission-card small {display:block;color:#526854}
+.commission-goods,.commission-reward {display:flex;align-items:center;gap:6px}
+.commission-goods {flex:1}
+.commission-goods .alc-mi {width:42px;height:42px;flex:none}
+.commission-reward {white-space:nowrap;font-variant-numeric:tabular-nums}
+.commission-card>.commission-reward {border-top:1px solid #d9cba9;padding-top:6px}
+.commission-reward .alc-mi {flex:none;width:clamp(32px,1.8em,42px);height:auto;aspect-ratio:1}
+#guildService.shop-service {
+  width: min(1100px,calc(100cqw - 2 * var(--play-gutter)));
+  max-height: calc(100cqh - 2 * var(--play-gutter));
+}
+#guildService.shop-service .guild-service-body {
+  grid-template-columns: minmax(0,1.3fr) minmax(0,1fr);
+  gap: clamp(10px,2cqw,22px);
+}
+#guildService.shop-service .guild-service-option { min-height: 47px; }
+@container game (max-width: 640px) {
+  #guildService.shop-service .guild-service-body { grid-template-columns: minmax(0,1fr); }
+}
+:is(#guildService,#estateMap,#gardenRoomChooser,#spellDetails,#realmCelebration,.equipment-modal)[open] {
+  max-width: calc(100cqw - 2 * var(--play-gutter)); max-height: calc(100cqh - 2 * var(--play-gutter)); overflow: auto;
+}
+html[data-skin="pixel"] body #toast { max-width: calc(100cqw - 24px); width: max-content; box-sizing: border-box; text-align: center; overflow-wrap: anywhere; }
+body:is(.bag-open,.skill-open,.cal-open,.hero-open,.alchemy-open,.forge-open,.settings-open) #toast { z-index: 250; }
+body:not(.edit) #errBadge:not(.haserr) { display: none; }
+
+@container game (max-width: 760px) {
+  #playNav { grid-template-columns: repeat(4,minmax(0,1fr)); }
+  body:not([data-region="world"]) #playNav { grid-template-columns: repeat(3,minmax(0,1fr)); }
+  #playNav button { min-height: 28px; grid-auto-flow: column; align-items: center; justify-content: center; }
+  #calendarPanel .cal-grid { grid-template-columns: repeat(6,minmax(0,1fr)); }
+  html[data-skin="pixel"] body.bag-open #bagPanel {
+    grid-template-columns: minmax(0,1fr) auto auto;
+    grid-template-areas: "title coins close" "filters filters filters" "capacity capacity capacity" "slots slots slots"
+      "pages pages pages" "details details details" "summary summary summary";
+    gap: 6px;
+  }
+  html[data-skin="pixel"] #bagPanel #ringActions { justify-self: start; }
+  html[data-skin="pixel"] #bagPanel .bag-grid { grid-template-columns: repeat(8,minmax(0,1fr)); max-height: 37cqh; }
+  html[data-skin="pixel"] #bagPanel .bag-tip:not(.on) { min-height: 36px; }
+  html[data-skin="pixel"] :is(#forgePanel,#alchemyPanel) .alc-recipes { grid-template-columns: repeat(2,minmax(0,1fr)); }
+  #heroPanel .hero-layout { gap: 6px; }
+  #heroPanel .hero-figure img { height: min(25cqh, 190px); }
+}
+@container game (max-width: 480px) {
+  html[data-skin="pixel"] body #rightTop { gap: 4px 5px; }
+  #playNav kbd { display: none; }
+  html[data-skin="pixel"] body #manaPanel { width: min(43cqw,165px); padding: 6px; }
+  html[data-skin="pixel"] #bagPanel .bag-grid { grid-template-columns: repeat(6,minmax(0,1fr)); }
+  #calendarPanel .cal-grid { gap: 3px; }
+  #heroPanel .hero-layout { grid-template-columns: minmax(0,1fr) minmax(0,1fr); }
+  #heroPanel .hero-figure { grid-row: 2; grid-column: 1 / -1; }
+  #heroPanel .hero-figure img { height: 110px; }
+  #heroPanel #heroStats>div { font-size: 12px; }
+  #settingsPanel .settings-actions { grid-template-columns: repeat(2,minmax(0,1fr)); }
+}
+@container game (orientation: portrait) and (max-width: 680px) {
+  html[data-skin="pixel"] body :is(#manaPanel,#rightTop) { top: max(8px, env(safe-area-inset-top)) !important; }
+  #regionName { top: max(132px, calc(var(--scene-inset-y,0px) - 36px)); }
+  html[data-skin="pixel"] #toast { top: max(159px,calc(var(--scene-inset-y,0px) - 6px)); }
+  html[data-skin="pixel"] body #bigMapPanel { justify-content: flex-start; }
+}
+@container game (max-height: 520px) and (orientation: landscape) {
+  #sceneryChoices button { min-height: 52px; }
+  #sceneryChoices img { width: 42px; height: 30px; }
+}
+
+#skillPanel #skillRows {display:flex;flex-direction:column;gap:8px;overflow:visible}
+#skillRows .spell-column {display:grid;grid-template-columns:95px minmax(0,1fr) 60px;align-items:center;justify-items:stretch;text-align:left;padding:9px 11px;gap:5px 10px}
+.spell-identity {grid-column:1;grid-row:1 / span 2;display:grid;gap:4px}
+#skillRows .spell-identity :is(strong,small) {text-align:left}
+#skillRows .spell-identity strong {font-size:clamp(16px,1.15cqw,21px);line-height:1.35;white-space:nowrap}
+.spell-ranks {grid-column:2;grid-row:1;display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:4px}
+.spell-rule {grid-column:2/-1;grid-row:2;margin:0;font-size:13px;line-height:1.5;color:#3a4c41}
+#skillRows .spell-column>.btn {grid-column:3;grid-row:1}
+#skillRows .spell-glossary {grid-column:1/-1}
+#guildService.shop-service #guildServiceChoices {max-height:min(57cqh,510px);overflow-y:auto;overflow-x:hidden;overscroll-behavior:contain;scrollbar-gutter:stable}
+#guildService.shop-service .guild-service-body {align-items:start}
+#guildService.shop-service .guild-service-option {box-sizing:border-box}
+#gardenRoomChooser .room-card {display:grid;gap:4px;align-content:start;min-width:0}
+#gardenRoomChooser .room-card>.room-rename {justify-self:end;font-size:12px;color:#3b5753;border:0;background:none;padding:2px 6px;min-height:26px;box-shadow:none}
+.room-name-form:not([hidden]) {display:flex;flex-wrap:wrap;gap:4px}
+.room-name-form input {min-width:60px;width:60px;flex:1}
+#gardenRoomChooser .room-name-form button {padding:2px 6px}
+@container game (max-width:640px){
+  #skillRows .spell-column {grid-template-columns:minmax(0,1fr) auto;gap:5px}
+  .spell-identity {grid-row:1;display:flex;align-items:baseline;gap:7px}
+  .spell-ranks {grid-column:1/-1;grid-row:2}
+  .spell-rule {grid-column:1/-1;grid-row:3}
+  #skillRows .spell-column>.btn {grid-column:2;grid-row:1}
+  #guildService.shop-service #guildServiceChoices {max-height:36cqh}
+}
+
+.feed-tray {border:1px solid #89977d;border-radius:8px;background:#faf3df;color:#2c4438;padding:18px 22px;max-width:90cqw}
+.feed-tray::backdrop {background:#203e3599}
+.feed-tray h2 {margin:0}
+.feed-tray input {width:5em;padding:4px}
+.feed-tray form>div {margin-top:14px;display:flex;gap:8px}
+
+.harvest-drop-editor {width:min(620px,94cqw);max-height:85cqh;overflow:auto;border:1px solid #82927a;border-radius:8px;background:#f7f1e1;color:#293f36;padding:16px}
+.harvest-drop-editor::backdrop {background:#192f27a6}
+.harvest-drop-editor :is(header,footer,.harvest-drop-row) {display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin:8px 0}
+.harvest-drop-editor header {justify-content:space-between}
+.harvest-drop-editor h2 {margin:0}
+.harvest-drop-row select {flex:1;min-width:120px}
+.harvest-drop-row input {width:4.4em}
+.room-map-scene i[data-locked=true],.estate-map-pin[data-tone=locked] {background:#8a8376}
+
+/* Spell illustrations keep their silhouette at HUD and inspection sizes. */
+#skillRows .spell-emblem {background:transparent;border:0;padding:0;width:48px;height:48px}
+#skillRows .spell-emblem img {width:100%;height:100%;object-fit:contain}
+#skillRows button[draggable=true] {cursor:grab}
+#skillRows button[draggable=true]:active {cursor:grabbing}
+#skillRows .spell-rank {position:relative;display:block;min-width:0;padding:0}
+#skillRows .spell-rank img {display:block;width:100%;height:100%;border-radius:inherit;object-fit:cover}
+#skillRows .spell-rank span {position:absolute;right:1px;bottom:1px;padding:1px 3px;border-radius:2px;background:#fff7e5ed;line-height:1.1}
+#skillRows .spell-rank[data-learned=false] img {opacity:.86}
+#spellDetailArt {float:left;margin:0 12px 7px 0;object-fit:contain}
+#questTracker {position:absolute;top:calc(100% + 7px);right:0;width:clamp(294px,27cqw,396px);padding:10px 14px;background:#f8f1e5f2;color:#304a3e;border:1px solid #aaa183;border-radius:6px;text-align:left;pointer-events:auto;box-sizing:border-box}
+#questTracker[hidden] {display:none}
+#questTracker button {display:flex;width:100%;align-items:center;justify-content:space-between;padding:0;border:0;background:transparent;color:#355747;font-family:inherit;font-weight:600;font-size:17px;line-height:1.5;cursor:pointer}
+#questTracker>div {height:min(180px,27cqh);overflow:auto;overscroll-behavior:contain}
+#questTracker p {margin:5px 0 1px;padding-top:5px;border-top:1px solid #c9c4ac;font-size:15px;line-height:1.45;overflow-wrap:anywhere}
+#questTracker p>* {display:block}
+#questTracker p[data-state=ready] span {color:#266247}
+#questTracker p[data-state=available] span {color:#85571c}
+html[data-skin] body :is(#forgePanel,#alchemyPanel) .alc-recipes.recipe-book {display:grid;grid-template-columns:minmax(110px,0.87fr) minmax(180px,1.13fr);grid-template-rows:minmax(0,1fr);align-items:stretch;gap:12px;width:100%;min-height:0;overflow:hidden}
+#forgeCategories {display:flex;flex-wrap:wrap;gap:5px;margin:4px 0 9px}
+#forgeCategories button {font:inherit;padding:5px 14px;border-radius:5px;border:1px solid #a89b78;background:#f5ecd6;color:#355448;cursor:pointer}
+#forgeCategories [aria-pressed=true] {background:#31574b;border-color:#cba564;color:#fff5d9}
+.recipe-picker {min-height:0;overflow-y:auto;overscroll-behavior:contain;display:grid;grid-template-columns:repeat(auto-fit,minmax(min(84px,100%),1fr));gap:6px;align-content:start}
+.recipe-picker button {display:grid;place-items:center;text-align:center;padding:5px 3px;color:#344b40;background:#e8ebd9;border:1px solid #b2b99f;border-radius:5px;font:inherit;font-size:13px;cursor:pointer}
+.recipe-picker button small {color:#526749;font-size:11px}
+.recipe-picker button[aria-pressed=true] {border:2px solid #48715b;padding:4px 2px;background:#d9e4cd}
+.recipe-picker button>:first-child,.recipe-detail h3>:first-child {width:46px;height:46px;display:inline-block;background-size:contain}
+/* 配方的各区独立滚动。保留工位区，切换配方或开炉不会推移操作栏。 */
+.recipe-detail {
+  display:grid;grid-template-rows:minmax(0,1fr) 50px 36px;grid-template-columns:minmax(0,1fr);
+  min-height:0;min-width:0;overflow:hidden;box-sizing:border-box;padding:12px;
+  background:#f5efdf;color:#304739;border:1px solid #b7b298;border-radius:7px;
+}
+.recipe-information {
+  display:grid;grid-template-rows:var(--recipe-heading,48px) 46px minmax(0,1fr) 48px;
+  grid-template-columns:minmax(0,1fr);gap:4px;min-height:0;
+}
+.recipe-detail h3>:first-child {flex:none}
+.recipe-detail h3>span,.recipe-information>p,.recipe-batch-row output {
+  min-width:0;min-height:0;max-height:100%;overflow:auto;overscroll-behavior:contain;overflow-wrap:anywhere;
+}
+.recipe-detail>.alc-btn {margin:0;min-height:0}
+#forgePanel .forge-owned {max-height:100px;overflow-y:auto;overscroll-behavior:contain}
+.recipe-detail h3 {display:flex;align-items:center;gap:7px;margin:0}
+.recipe-detail p {margin:0;font-size:14px}
+.recipe-materials {--material-row:34px;--material-heading:28px;min-height:0;overflow-y:auto;overscroll-behavior:contain}
+.recipe-materials:focus-visible {outline:2px solid #54806d;outline-offset:2px}
+.recipe-detail table {width:100%;border-spacing:0;table-layout:fixed;font-size:14px}
+.recipe-detail .recipe-materials :is(th,td) {box-sizing:border-box;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;padding-block:0}
+.recipe-materials th {position:sticky;top:0;z-index:1;height:var(--material-heading);background:#f5efdf}
+.recipe-materials th:first-child {width:62%}
+.recipe-materials td {height:var(--material-row)}
+.recipe-materials td .alc-mi {width:24px;height:24px}
+.recipe-detail :is(th,td) {padding:5px 3px;text-align:right;border-bottom:1px solid #d8d3bb}
+.recipe-detail :is(th,td):first-child {text-align:left}
+.recipe-detail td .alc-mi {vertical-align:middle;margin-right:4px}
+.recipe-detail tr.short td:last-child {color:#963c28;font-weight:bold}
+@container game (max-width:650px){
+  #questTracker {width:min(292px,64cqw)}
+  html[data-skin] body :is(#forgePanel,#alchemyPanel) .alc-recipes.recipe-book {grid-template-columns:minmax(76px,.65fr) minmax(145px,1.35fr);gap:5px}
+  .recipe-detail {padding:6px}
+  .recipe-picker {grid-template-columns:repeat(auto-fit,minmax(62px,1fr))}
+}
+
+#skillRows .spell-column {grid-template-columns:90px minmax(0,1fr)}
+#skillRows .spell-ranks {display:grid;grid-template-columns:repeat(5,minmax(0,1fr));width:100%;max-width:400px;gap:4px}
+#skillRows .spell-rank {box-sizing:border-box;width:min(100%,68px);height:auto;min-height:0;aspect-ratio:1;line-height:1.05}
+#skillRows [data-learned=false] {filter:grayscale(1);color:#57605b}
+#skillRows [data-learned=false] img {opacity:.55}
+#skillRows [aria-pressed=true] {outline:2px solid #7c5731;outline-offset:-2px}
+#spellReadout {grid-column:1/-1;padding:7px 10px;border-left:3px solid #9a854f;background:#f7f1df}
+#spellReadout p {margin:3px 0;font-size:13px}
+@container game (max-width:640px){#skillRows .spell-column {grid-template-columns:1fr}#skillRows .spell-rank {font-size:11px}}
+
+/* Shared type scale and viewport budget for player-facing windows. */
+:root {
+  --play-font: GameUI, "Microsoft YaHei UI", sans-serif;
+  --play-title-size: clamp(22px,1.9cqw,38px);
+  --play-heading-size: clamp(19px,1.55cqw,31px);
+  --play-body-size: clamp(16px,1.25cqw,25px);
+  --play-caption-size: clamp(13px,.98cqw,19px);
+  --play-description-size: clamp(19px,1.6cqw,34px);
+  --play-detail-heading: clamp(23px,1.95cqw,40px);
+  --play-detail-label: clamp(17px,1.3cqw,27px);
+  --play-dialogue-size: clamp(20px,2.2cqw,30px);
+  --play-available-height: calc(100cqh - 2 * var(--play-gutter));
+  --play-panel-height: min(86cqh,900px,var(--play-available-height));
+  --play-panel-width: min(88cqw,1440px,calc(100cqw - 2 * var(--play-gutter)));
+}
+html[data-skin] body :is([role=dialog],dialog,#pausePanel,#questTracker,#playNav,#rightTop,#manaPanel) {
+  font-family: var(--play-font);
+  font-size: var(--play-body-size);
+}
+html[data-skin] body :is([role=dialog],dialog,#pausePanel) :is(button,select,input,textarea) {
+  font-family: var(--play-font);
+  font-size: var(--play-body-size);
+}
+html[data-skin] body :is([role=dialog],dialog,#pausePanel) :is(h2,.bag-title,.p-title,#sectName),
+html[data-skin] body :is(.alc-head,.farm-head,.ov-head,.bm-head)>b {
+  font-family: var(--play-font); font-size: var(--play-title-size); line-height: 1.35;
+}
+html[data-skin] body :is([role=dialog],dialog,#pausePanel) :is(h3,.bag-tip-name,.opening-topic) {
+  font-size: var(--play-heading-size); line-height: 1.4;
+}
+html[data-skin] body :is([role=dialog],dialog,#pausePanel) :is(p,blockquote,.bag-tip-desc,.quest-objective,.guild-service-option),
+html[data-skin] body #heroPanel #heroStats>div {
+  font-size: var(--play-body-size); line-height: 1.5;
+}
+html[data-skin] body :is([role=dialog],dialog,#pausePanel) :is(small,.sub,.p-tip,.quest-state,.alc-stat,.farm-stat,.bag-tip-type,.bag-tip-qty,#sectRole,.spell-rank span),
+html[data-skin] body :is(#clockSub,#playNav button) {font-size:var(--play-caption-size)}
+html[data-skin] body #rightTop #timeClock .clock-text b {font-size:var(--play-heading-size)}
+html[data-skin] body :is(#residenceHead strong,#beastNursery header strong,#sideGarden header strong,#questTracker button,
+  #heroPanel .hero-layout h3,#titleScreen #titleChoices button) {font-size:var(--play-heading-size)}
+html[data-skin] body :is(#questTracker p,#settingsPanel label,#pausePanel summary,#skillRows .spell-rule,
+  #calendarPanel .cal-cell b,#bigMapPanel .bm-legend,#travelPanel .travel-book label,
+  #sideGarden output,#beastNursery output,#beastNursery header select,#residenceTools label) {font-size:var(--play-body-size)}
+html[data-skin] body :is(#farmPanel .farm-foot,#beastNursery header span,#calendarPanel .cal-cell small,
+  #titleSaveInfo,#questTracker p>span,#bagPanel .bag-summary) {font-size:var(--play-caption-size)}
+
+html[data-skin] body :is(#calendarPanel,#settingsPanel,#pausePanel,#questJournal,#guildService,#gardenRoomChooser,#estateMap),
+html[data-skin] body:is(.hero-open,.forge-open,.alchemy-open) :is(#heroPanel,#forgePanel,#alchemyPanel),
+html[data-skin] body #travelPanel .travel-book {
+  box-sizing: border-box; height: var(--play-panel-height); min-height: 0;
+  overflow-y: auto; overscroll-behavior: contain;
+}
+html[data-skin] body :is(#spellDetails,#realmCelebration,.equipment-modal,.feed-tray,#meditationDialog:not(.playing)) {
+  box-sizing:border-box; height:min(300px,var(--play-available-height)); overflow:auto;
+  max-width:calc(100cqw - 2 * var(--play-gutter)); overscroll-behavior:contain;
+}
+html[data-skin] body:is(.bag-open,.skill-open) :is(#bagPanel,#skillPanel) {
+  width:var(--play-panel-width) !important;
+  height:min(var(--play-panel-height),calc(var(--play-available-height) - var(--hotbar-space))) !important;
+  min-height:0;
+}
+html[data-skin] body:is(.hero-open,.forge-open,.alchemy-open,.cal-open) :is(#heroPanel,#forgePanel,#alchemyPanel,#calendarPanel),
+html[data-skin] body :is(#questJournal,#gardenRoomChooser,#estateMap),
+html[data-skin] body #travelPanel .travel-book {width:var(--play-panel-width)}
+html[data-skin] body #settingsPanel {width:min(840px,var(--play-panel-width))}
+html[data-skin] body #pausePanel {width:min(520px,var(--play-panel-width));height:min(520px,var(--play-available-height))}
+html[data-skin] body.bag-open #bagPanel {grid-template-rows:auto auto minmax(0,1fr) auto;overflow-y:auto}
+html[data-skin] body #bagPanel #bagGrid {
+  align-content:start; min-height:0; max-height:100%; overflow-y:auto; overscroll-behavior:contain;
+}
+html[data-skin] body.skill-open #skillPanel {display:grid;grid-template-rows:auto minmax(0,1fr) auto;overflow:hidden}
+html[data-skin] body #skillPanel #skillRows {min-height:0;overflow-y:auto;overscroll-behavior:contain}
+#skillRows .spell-column {flex:none}
+#spellReadout {max-height:min(155px,25cqh);overflow:auto}
+html[data-skin] body :is(#forgePanel,#alchemyPanel)>:not(.alc-recipes) {flex:none}
+html[data-skin] body :is(#forgePanel,#alchemyPanel) .recipe-book {flex:1}
+#questJournal[open] [data-quest-list] {flex:1;min-height:0;align-content:start;overscroll-behavior:contain}
+#farmPanel #farmGrid {
+  width:min(100%,920px);aspect-ratio:auto;flex:1;min-height:0;overflow:auto;align-content:start;
+}
+#farmPanel #farmGrid .farm-plot {aspect-ratio:1}
+html[data-skin] body #sectDialogue:not([hidden]) {
+  display:grid;grid-template-areas:"menu" "conversation";grid-template-rows:minmax(0,1fr) min(24cqh,220px);
+  justify-items:center;gap:var(--play-gutter);box-sizing:border-box;position:fixed;inset:0;transform:none;
+  width:100%;height:100cqh;max-width:none;max-height:none;padding:var(--play-gutter);
+  background:transparent;border:0;box-shadow:none;overflow:hidden;
+}
+#sectDialogue .guild-conversation {
+  grid-area:conversation;display:flex;align-items:end;gap:var(--play-gutter);
+  box-sizing:border-box;width:min(100%,1520px);height:100%;min-height:0;padding:0;border:0;
+}
+#sectDialogue .guild-dialogue-copy {
+  flex:1;display:flex;flex-direction:column;box-sizing:border-box;min-width:0;height:100%;
+  padding:clamp(10px,2cqw,28px);border:1px solid var(--play-line);border-radius:10px;
+  background:var(--play-paper);box-shadow:var(--play-shadow);
+}
+#sectDialogue .guild-dialogue-copy header {display:flex;align-items:baseline;gap:4px 12px;flex-wrap:wrap}
+#sectDialogue .guild-dialogue-copy header>* {margin:0}
+#sectDialogue #guildBalance {margin:0 0 0 auto}
+#sectDialogue .guild-conversation #sectPortrait:not([hidden]) {
+  width:clamp(80px,18cqw,270px);height:min(32cqh,300px);max-height:none;object-fit:contain;object-position:bottom;
+  background:transparent;border:0;border-radius:0;
+}
+#sectDialogue #sectLine {min-height:0;overflow:auto;overscroll-behavior:contain;margin:8px 0 0}
+#sectDialogue .guild-menu {
+  grid-area:menu;align-self:center;display:flex;flex-direction:column;gap:6px;
+  width:min(52cqw,850px);max-height:100%;min-height:0;
+}
+#sectDialogue #guildRows {min-height:0;grid-auto-rows:max-content;align-content:start;overflow:auto;overscroll-behavior:contain;gap:6px}
+#sectDialogue #guildRows:empty {display:none}
+#sectDialogue #guildRows .guild-choice,#sectDialogue .guild-menu>:is(#sectDuty,#sectDialogueClose) {
+  position:static;float:none;width:100%;min-height:clamp(36px,5.5cqh,60px);margin:0;text-align:center;white-space:normal;overflow-wrap:anywhere;
+  padding:6px 12px;border:1px solid var(--play-line);border-radius:7px;background:var(--play-paper);color:var(--play-ink);
+  box-shadow:0 2px 5px #243e3440;
+}
+#sectDialogue .guild-menu>button {flex:none}
+#sectDialogue .guild-menu button:is(:hover,:focus-visible) {
+  outline:2px solid var(--play-jade);outline-offset:-3px;background:#e4ecda;
+}
+html[data-skin] body #guildService[open] {display:flex;flex-direction:column;overflow:hidden}
+#guildService>form {flex:none}
+#guildService .guild-service-body {
+  min-height:0;flex:1;grid-template-rows:minmax(0,1fr);align-items:stretch;overflow:hidden;
+}
+#guildService :is(#guildServiceChoices,#guildServiceDetail),
+#guildService.shop-service #guildServiceChoices {
+  min-height:0;max-height:none;overflow:auto;overscroll-behavior:contain;
+}
+#guildService.shop-service .guild-service-body {align-items:stretch}
+#guildService.commission-service #guildServiceChoices {flex:1;align-content:start}
+#guildService.commission-service #guildServiceDetail {flex:none;max-height:25%}
+#guildService.offer-service .guild-service-body {display:flex}
+#guildService.offer-service #guildServiceChoices {display:none}
+#guildService.offer-service #guildServiceDetail {flex:1}
+html[data-skin] body #guildService.offer-service {height:min(245px,var(--play-available-height))}
+
+#openingStory:not(.comic) article,
+#openingStory:not(.comic) section {box-sizing:border-box;height:min(192px,45cqh)}
+#openingStory:not(.comic) section {grid-template-rows:minmax(0,1fr);padding-block:clamp(8px,2cqh,18px)}
+#openingStory:not(.comic) article {overflow:hidden}
+#openingStory:not(.comic) .opening-speaker {display:grid;grid-template-rows:minmax(0,1fr) auto;align-items:end;height:100%;min-height:0}
+#openingStory:not(.comic) .opening-face {height:100%;min-height:0}
+#openingStory:not(.comic) .opening-copy {max-height:100%;overflow-y:auto;overscroll-behavior:contain}
+html[data-skin] body #openingStory:not(.comic) .opening-copy p,
+html[data-skin] body #sectDialogue #sectLine {font-size:var(--play-dialogue-size);line-height:1.5;overflow-wrap:anywhere}
+html[data-skin] body #bagPanel #bagTip.on {height:min(310px,100%);align-self:start}
+html[data-skin] body #bagTip .bag-tip-name {font-size:var(--play-detail-heading);line-height:1.25}
+html[data-skin] body #bagTip :is(.bag-tip-type,.bag-tip-qty) {font-size:clamp(15px,1.25cqw,18px);line-height:1.35}
+html[data-skin] body :is(#bagTip .bag-tip-desc,#guildServiceDetail p,#spellReadout p,#questJournal .quest-objective) {
+  font-size:var(--play-description-size);line-height:1.5;overflow-wrap:anywhere;overscroll-behavior:contain;
+}
+html[data-skin] body :is(#guildServiceDetail h3,#spellReadout strong,#alchemyPanel .recipe-detail h3,#forgePanel .recipe-detail h3) {
+  font-size:var(--play-detail-heading);line-height:1.25;
+}
+html[data-skin] body :is(#guildServiceDetail .shop-stats,#guildServiceDetail .btn,#guildService.shop-service h2,
+  #alchemyPanel .recipe-picker button,:is(#alchemyPanel,#forgePanel) .recipe-detail :is(table,label,input,button,label~p)) {
+  font-size:var(--play-detail-label);
+}
+html[data-skin] body #alchemyPanel .alc-head .alc-stat {font-size:clamp(15px,1.1cqw,20px)}
+html[data-skin] body :is(#forgePanel,#alchemyPanel) .recipe-information>.recipe-description {font-size:clamp(15px,1.12cqw,22px);line-height:1.4}
+.recipe-batch-row {display:flex;align-items:center;justify-content:space-between;gap:8px;min-width:0}
+.recipe-batch-row label {white-space:nowrap}
+.recipe-batch-row input {box-sizing:border-box;width:3.3em}
+.recipe-batch-row output {font-variant-numeric:tabular-nums;color:var(--play-muted)}
+html[data-skin] body #bagTip .bag-tip-acts button {font-size:clamp(17px,1.35cqw,20px);line-height:1.35}
+#openingStory.comic article {display:grid;grid-template-rows:minmax(0,1fr) auto;height:min(740px,86cqh)}
+#openingStory.comic .opening-art {height:100%;max-height:none;object-fit:contain}
+#openingStory.comic section {box-sizing:border-box;height:min(165px,40cqh);overflow:auto;align-content:start}
+@container game (max-width:760px) {
+  :root {--play-panel-width:calc(100cqw - 2 * var(--play-gutter))}
+  #sectDialogue .guild-menu {width:min(86cqw,480px)}
+  #sectDialogue .guild-conversation #sectPortrait:not([hidden]) {width:clamp(66px,18cqw,116px);height:min(25cqh,165px)}
+  html[data-skin] body.bag-open #bagPanel {grid-template-rows:auto auto auto minmax(80px,1fr) auto auto auto}
+  html[data-skin] body #bagPanel #bagTip.on {height:clamp(175px,35cqh,245px)}
+}
+@container game (max-width:760px) or (max-height:620px) {
+  #bagPanel #bagTip.on .bag-tip-body {grid-template-columns:auto minmax(0,1fr);grid-template-rows:auto auto auto minmax(0,1fr) auto;column-gap:8px}
+  #bagTip .bag-tip-gem {grid-area:1 / 1 / 4 / 2;align-self:center;width:36px;height:36px}
+  #bagTip :is(.bag-tip-name,.bag-tip-type,.bag-tip-qty) {grid-column:2;justify-self:start;text-align:left;padding-right:16px}
+  #bagTip :is(.bag-tip-desc,.bag-tip-acts) {grid-column:1/-1}
+}
+@container game (max-width:640px) {
+  #guildService:not(.commission-service):not(.offer-service) .guild-service-body {
+    grid-template-columns:minmax(0,1fr);grid-template-rows:minmax(0,1fr) minmax(0,1fr);
+  }
+}
+
+html[data-skin] body #meditationDialog.settled:not(.playing) {width:min(360px,92cqw);height:auto;padding:24px}
+.rest-result dl {display:grid;grid-template-columns:1fr auto;gap:8px 24px;text-align:left}
+.rest-result dd {margin:0;font-weight:bold;color:var(--play-jade);font-variant-numeric:tabular-nums}
+.rest-result button {margin-top:8px;padding:6px 24px}
+html[data-skin] body #guildService.shop-service[open] {
+  position:fixed;inset:0;margin:auto;transform:none;box-sizing:border-box;
+  width:80cqw;height:80cqh;max-width:none;max-height:none;
+  border:1px solid var(--play-line);border-radius:12px;box-shadow:var(--play-shadow);
+  background:var(--play-paper);color:var(--play-ink);padding:var(--play-gutter);
+}
+#guildService.shop-service::backdrop {background:rgba(30,48,43,.25);backdrop-filter:blur(6px)}
+body:has(#guildService.shop-service[open]) #sectDialogue {visibility:hidden}
+#guildService.shop-service>form {
+  display:flex;align-items:center;gap:12px;margin:0;padding:4px 0 12px;border-bottom:1px solid var(--play-line);
+}
+#guildService.shop-service h2 {margin:0 auto 0 0;min-width:0;overflow-wrap:anywhere}
+#shopWallet:not([hidden]) {display:inline-flex;align-items:center;gap:5px;color:#694e25;white-space:nowrap;font-variant-numeric:tabular-nums}
+#guildService.shop-service .guild-service-body {margin:12px 0 0;gap:var(--play-gutter)}
+#guildService.shop-service #guildServiceChoices,
+#guildService.shop-service #guildServiceDetail {border:1px solid var(--play-line);border-radius:8px;background:#f2eddc}
+#guildService.shop-service #guildServiceChoices {
+  --row-gap:clamp(3px,.65cqh,9px);display:grid;align-content:start;grid-template-columns:minmax(0,1fr);
+  grid-auto-rows:calc((100% - 4 * var(--row-gap)) / 4.5);gap:var(--row-gap);padding:0 4px;scrollbar-gutter:stable;
+}
+#guildService.shop-service .guild-service-option {
+  min-height:0;display:grid;grid-template-columns:auto minmax(0,1fr) auto;
+  align-items:center;gap:clamp(5px,1cqw,16px);padding:2px clamp(5px,1cqw,16px);margin:0;border-radius:5px;background:#fcf8eb;
+}
+#guildService.shop-service .guild-service-option[aria-pressed=true] {
+  background:#e3ecdc;border-color:var(--play-jade);box-shadow:inset 3px 0 var(--play-jade);
+}
+#guildService.shop-service .guild-service-option .alc-mi {height:min(95%,clamp(42px,9cqh,144px));width:auto;aspect-ratio:1}
+#guildService.shop-service .guild-service-option span {min-width:0;font-size:var(--play-detail-label);overflow-wrap:anywhere}
+#guildService.shop-service .guild-service-option b,#guildServiceDetail .shop-stats dd:first-of-type {
+  font-size:clamp(18px,1.8cqw,34px);font-weight:700;color:#785216;white-space:nowrap;font-variant-numeric:tabular-nums;
+}
+#guildService.shop-service #guildServiceDetail {
+  display:flex;flex-direction:column;gap:8px;padding:16px 20px;background:#fcf8eb;
+}
+#guildService.shop-service #guildServiceDetail > :not(p) {flex:none}
+#guildService.shop-service #guildServiceDetail p {margin:0;min-height:0;overflow:auto}
+#guildServiceDetail .shop-actions {display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin-top:auto}
+#guildServiceDetail .shop-actions .btn {margin:0;white-space:normal}
+#guildService.shop-service #guildServiceDetail h3 {margin:0;text-align:center}
+#guildServiceDetail .shop-preview {display:block;width:clamp(84px,18cqh,228px);height:auto;aspect-ratio:1;margin:0 auto}
+.shop-stats {display:grid;grid-template-columns:minmax(0,1fr) auto;margin:0}
+.shop-stats :is(dt,dd) {padding:6px 4px;border-bottom:1px solid #d6cfb7}
+.shop-stats dd {margin:0;text-align:right;font-variant-numeric:tabular-nums}
+@container game (max-width:640px) {
+  #guildService.shop-service>form {gap:6px;padding-bottom:7px}
+  #guildService.shop-service .guild-service-body {margin-top:7px}
+  #guildServiceDetail .shop-preview {width:72px;margin:6px auto}
+  #guildService.shop-service .guild-service-option {gap:4px}
+  #guildService.shop-service>form {flex-wrap:wrap}
+  #guildService.shop-service h2 {flex:1 1 40%}
+}
+@container game (max-height:480px) and (orientation:landscape) {
+  #guildService.shop-service:not(.commission-service):not(.offer-service) .guild-service-body {grid-template-columns:minmax(0,1.2fr) minmax(0,1fr);grid-template-rows:minmax(0,1fr)}
+}
+
+html[data-skin] body.alchemy-open #alchemyPanel {
+  width:min(94cqw,1080px);height:min(82cqh,594px);padding:clamp(8px,1.2cqw,16px);overflow:hidden;
+}
+html[data-skin] body.alchemy-open #alchemyPanel .recipe-book {
+  grid-template-columns:minmax(0,.92fr) minmax(0,1fr);grid-template-rows:minmax(0,1fr);
+  align-items:stretch;gap:12px;overflow:hidden;
+}
+#alchemyPanel .recipe-picker {grid-template-columns:repeat(3,minmax(0,1fr));gap:7px}
+#alchemyPanel .recipe-picker button {min-width:0;line-height:1.3;padding:5px;row-gap:3px}
+#alchemyPanel .recipe-picker button>:first-child {width:min(100%,clamp(56px,8.6cqh,85px));height:auto;aspect-ratio:1}
+#alchemyPanel .recipe-detail {--recipe-heading:64px;padding:clamp(7px,.8cqw,12px)}
+#alchemyPanel .recipe-detail h3>:first-child {width:58px;height:auto;aspect-ratio:1}
+#alchemyPanel .recipe-materials {--material-row:42px}
+#alchemyPanel .recipe-materials td .alc-mi {width:36px;height:36px}
+@container game (max-width:580px) and (orientation:portrait) {
+  html[data-skin] body.alchemy-open #alchemyPanel {height:min(88cqh,700px)}
+  html[data-skin] body.alchemy-open #alchemyPanel .recipe-book {
+    grid-template-columns:minmax(0,1fr);grid-template-rows:minmax(0,1fr) minmax(0,2fr);gap:7px;
+  }
+  #alchemyPanel .recipe-picker {grid-template-columns:repeat(3,minmax(0,1fr))}
+}
+@container game (max-height:550px) {
+  html[data-skin] body.alchemy-open #alchemyPanel {height:94cqh;max-height:calc(100cqh - 12px);padding:7px}
+  html[data-skin] body.alchemy-open #alchemyPanel>.alc-head {
+    grid-template-columns:auto minmax(0,1fr) auto;align-items:center;gap:7px;margin-bottom:5px;padding:4px 7px;
+  }
+  html[data-skin] body.alchemy-open #alchemyPanel .alc-head .alc-stat {grid-area:1/2;font-size:13px}
+  html[data-skin] body.alchemy-open #alchemyPanel .alc-head .btn {grid-area:1/3}
+  #alchemyPanel .recipe-detail {--recipe-heading:42px}
+  #alchemyPanel .recipe-detail h3>:first-child {width:42px}
+  #alchemyPanel .recipe-materials {--material-row:30px;--material-heading:24px;margin:3px 0}
+  #alchemyPanel .recipe-materials td .alc-mi {width:24px;height:24px}
+}

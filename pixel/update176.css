@@ -1,0 +1,52 @@
+html[data-skin="pixel"] #harvestSpells .spell-icon{width:30px;height:30px;image-rendering:auto}
+html[data-skin="pixel"] body:is(.alchemy-open,.forge-open) :is(#alchemyPanel,#forgePanel),
+html[data-skin="pixel"] body.hero-open #heroPanel{
+  box-sizing:border-box;inset:50% auto auto 50%;transform:translate(-50%,-50%);
+  width:min(820px,90cqw);max-height:82cqh;height:auto;overflow:auto;overscroll-behavior:contain;
+  padding:0;gap:0;justify-content:flex-start;align-items:stretch;
+  background:#263e3c!important;border:1px solid #bd9a63!important;border-radius:9px;
+  box-shadow:0 12px 52px #1e28296e!important;backdrop-filter:none
+}
+html[data-skin="pixel"] body.talisman-open #alchemyPanel{width:min(690px,88cqw)}
+html[data-skin="pixel"] :is(#forgePanel,#alchemyPanel,#heroPanel)>.alc-head{position:sticky;top:0;z-index:2;box-sizing:border-box;width:100%!important;background:#294640}
+html[data-skin="pixel"] :is(#forgePanel,#alchemyPanel) > :is(.alc-recipes,.forge-owned,.alc-foot){width:100%!important;max-width:none}
+html[data-skin="pixel"] body.hero-open #heroPanel{width:min(860px,94cqw);padding:16px;gap:14px;background:#f4ecd9!important;color:#30453e;border:2px solid #a79262!important}
+#heroPanel>.alc-head{padding:10px 14px;border-radius:5px}
+.hero-layout{display:grid;grid-template-columns:minmax(120px,1fr) minmax(96px,1.05fr) minmax(130px,1.1fr);align-items:stretch;gap:14px}
+.hero-layout h3{margin:0 0 8px;color:#3d5145;font:600 15px/1.3 "Microsoft YaHei UI",sans-serif}
+#heroPanel #heroSlots{display:grid;gap:4px}
+#heroPanel #heroSlots .alc-card{display:grid;grid-template-columns:1fr auto;text-align:left;align-items:center;gap:2px;padding:8px 9px;background:#e6dcc5!important;border:1px solid #c9ba96;border-radius:5px}
+#heroPanel #heroSlots .alc-pill{width:26px;height:26px;grid-column:2;grid-row:1/3;margin:0}
+#heroPanel #heroSlots .alc-name{font-size:13px;color:#31473f}
+#heroPanel #heroSlots .alc-cost{min-height:0;font-size:12px;color:#526153}
+#heroPanel #heroSlots .alc-btn{padding:3px 5px;margin:0;width:fit-content;min-height:22px;font-size:11px}
+.hero-figure{margin:0;display:grid;place-items:center;border-inline:1px solid #c4b089;background:radial-gradient(ellipse at 50% 55%,#d4ded1 0%,#e9e4cf 49%,#f4ecd9 71%)}
+.hero-figure img{width:85%;height:min(31cqh,256px);object-fit:contain;image-rendering:auto}
+#heroPanel #heroStats{display:grid;gap:0}
+#heroPanel #heroStats>div{display:flex;align-items:center;justify-content:space-between;gap:6px;border:0;border-bottom:1px solid #c5bb9f;padding:5px 0;font-size:13px;background:none!important;color:#394c41}
+#heroPanel #heroRealm{box-sizing:border-box;width:100%;margin:0}
+#heroPanel #heroStats b{font-variant-numeric:tabular-nums}
+#manaPanel .health-line{display:flex;justify-content:space-between;font-size:12px;font-weight:700;line-height:15px;color:#f3dbc4}
+#manaPanel #healthBar{display:block;width:100%;height:8px;border:0;appearance:none}
+#healthBar::-webkit-progress-bar{background:#49372f;border-radius:3px}
+#healthBar::-webkit-progress-value{background:linear-gradient(#ea9982,#b75a48);border-radius:3px}
+#beastNursery .beast-egg{background-size:contain;background-repeat:no-repeat;background-position:center;border:0}
+#skillRows .skill-row{gap:10px;flex-wrap:wrap}
+.farm-cast{position:fixed;width:210px;height:152px;z-index:200;pointer-events:none}
+html[data-skin="pixel"] #manaPanel .health-line{color:#59352e;font-size:13px}
+html[data-skin="pixel"] #heroPanel #heroRealm{background:#e4e8d9!important;border:1px solid #afa47e}
+#heroPanel #heroRealm :is(.realm-head,.realm-cost){color:#31473e}
+#heroPanel #heroRealm .realm-sub{color:#48584b}
+#heroPanel #heroRealm .cultivation-ready{color:#315943}
+#heroPanel #heroRealm .cultivation-needed{color:#8b4437}
+#heroPanel #heroRealm .realm-milestones span{background:#eae6d4;color:#514c3b}
+#heroPanel #heroRealm .realm-milestones .current{background:#33584a;color:#fffae6}
+#heroPanel #heroSlots .alc-btn,#heroPanel #btnBreakthrough{color:#f9f1da;background:#365847;border-color:#778574}
+#heroPanel #btnBreakthrough:disabled{color:#5e614e;background:#dbdcc9;opacity:1}
+#heroPanel [contenteditable]:focus{outline:2px solid #487961;outline-offset:2px}
+@container game (max-width:640px){.hero-layout{gap:5px;grid-template-columns:minmax(72px,1fr) minmax(52px,.68fr) minmax(95px,1.1fr)}
+#heroPanel #heroSlots .alc-card{padding:4px}#heroPanel #heroStats>div{font-size:11px}.hero-layout h3{font-size:13px}
+html[data-skin="pixel"] body.hero-open #heroPanel{padding:8px}
+html[data-skin="pixel"] :is(#alchemyPanel,#forgePanel) .alc-recipes{grid-template-columns:repeat(2,minmax(0,1fr))}
+}
+

@@ -1,0 +1,137 @@
+html body #harvestSpells button[aria-pressed="true"],html body #quickBar .qslot.armed-item{outline:3px solid #d49e34;outline-offset:-3px;box-shadow:inset 0 0 0 5px #e5c98566}
+body.pasture-open #quickBar{display:flex!important;visibility:visible!important;z-index:221;bottom:6px!important;top:auto!important}
+body.pasture-open #harvestSpells{display:none!important}
+body.pasture-open.bag-open #bagPanel{z-index:225!important}
+body.pasture-open #beastNursery{padding-bottom:84px}
+body.pasture-open #beastNursery .interior-viewport{width:min(100%,calc((100cqh - 179px)*1.7768))}
+#ringCapacity{font-weight:700;color:#345447;font-size:13px}
+dialog.game-pause-host[open]{position:fixed;inset:0;width:100cqw;height:100cqh;max-width:none;max-height:none;margin:0;padding:0;border:0;background:transparent;color:inherit}
+dialog.game-pause-host::backdrop{background:transparent}
+dialog.game-pause-host #pausePanel,dialog.game-pause-host #settingsPanel{max-height:93cqh;overflow-y:auto}
+body.settings-open dialog.game-pause-host #settingsPanel{z-index:40}
+
+
+#farmPanel .farm-plot {position:relative;overflow:hidden;container-type:inline-size;--pot-height:calc(94cqw * 121 / 832);}
+#farmPanel .farm-plot[hidden],#estateMap .estate-map-pin[hidden]{display:none!important}
+#farmPanel .farm-plot:is(.wild,.tilled,.planted,.watered){background:#36463d;border-color:#667a69}
+#farmPanel .farm-plot.ripe{border-color:#f0d37c}
+#farmPanel .farm-legend .wild{background:#858585}
+#farmPanel .farm-legend .tilled{background:#a5b9aa}
+#farmPanel .farm-legend .watered{width:8px;height:10px;border-radius:50%;background:#8edbff;border-color:#458dcc;box-shadow:0 0 4px #69beff}
+#farmPanel .farm-qi{display:none;position:absolute;z-index:3;left:3%;width:94%;bottom:calc(4% + var(--pot-height) * 1.21);aspect-ratio:1;transform:translateY(21.09375%);background:url("../garden-infusion-qi.webp?v=motes") left center/1600% 100% no-repeat;pointer-events:none}
+#farmPanel .watered .farm-qi{display:block;animation:pot-qi 1680ms steps(16,jump-none) infinite}
+@keyframes pot-qi{from{background-position-x:0%}to{background-position-x:100%}}
+@media(prefers-reduced-motion:reduce){#farmPanel .watered .farm-qi{animation:none}}
+#farmPanel .farm-plot::before {content:"";position:absolute;z-index:1;left:3%;width:94%;bottom:4%;aspect-ratio:832/121;background:url("../garden-pot-side-untilled.webp") center bottom/100% 100% no-repeat;pointer-events:none;}
+#farmPanel .farm-plot:is(.tilled,.planted,.watered)::before {aspect-ratio:832/151;background-image:url("../garden-pot-side-tilled.webp");}
+#farmPanel .farm-plot.watered::before {background-image:url("../garden-pot-side-watered.webp");}
+#farmPanel .farm-plant-art {position:absolute;z-index:2;inset:auto 10% calc(4% + var(--pot-height) * 130 / 121);height:min(80cqw,76%);transform-origin:50% 93.75%;transform:translateY(6.25%) scale(var(--plant-scale,1));clip-path:inset(0 0 6.25%);background-size:400% 100%;background-repeat:no-repeat;pointer-events:none;}
+#farmPanel [data-spell-area]{outline:2px solid #c89737;outline-offset:-3px}
+#sceneTerrainTools button[aria-pressed="true"]{color:#fffae3;background:#3c6052;border-color:#41634f}
+#bagPanel > #bagCoins{position:absolute;right:9%;top:3.5%;display:inline-flex;align-items:center;gap:6px;white-space:nowrap;pointer-events:none;padding:3px 10px;border:1px solid #a78c53;border-radius:5px;background:#fff3d2;color:#604322;font:600 14px/1.35 "Microsoft YaHei UI",sans-serif}
+#bagCoins img{height:21px;width:21px;object-fit:contain}
+#bagCoins strong{font-size:18px;font-variant-numeric:tabular-nums}
+html[data-skin="pixel"] #bagPanel > #bagCoins{position:relative;inset:auto;grid-area:close;justify-self:end;align-self:center;margin-right:44px}
+html body.bag-open #quickBar{display:flex!important;visibility:visible!important;z-index:226!important}
+html[data-skin="pixel"] body.bag-open #bagPanel{max-height:calc(100cqh - var(--hotbar-space) - 16px)!important}
+html[data-skin] body #quickBar .qslot{width:52px;height:52px;box-sizing:border-box;flex:0 0 52px}
+html body #harvestSpells button{--slot:58px}
+body.pasture-open #beastNursery,body.side-garden-open #sideGarden{padding-bottom:var(--hotbar-space)}
+body.pasture-open #beastNursery .interior-viewport,body.side-garden-open #sideGarden .interior-viewport{width:min(100%,calc((100cqh - var(--hotbar-space) - 96px)*16/9))}
+#estateMap{box-sizing:border-box;width:min(1100px,95cqw);max-height:90cqh;overflow:auto;padding:clamp(12px,2cqw,24px);border:2px solid #ab956c;border-radius:9px;color:#30483e;background:#f6f0df;font-family:"Microsoft YaHei UI",sans-serif}
+#estateMap::backdrop{background:#172c29ba}
+#estateMap header{display:flex;align-items:center;justify-content:space-between;gap:10px}
+#estateMap h2{margin:0;font:700 clamp(19px,2cqw,26px)/1.3 "Microsoft YaHei UI",sans-serif}
+#estateMap header button,#beastNursery [data-map]{border:1px solid #75856c;color:#fff9dc;background:#395b4e;border-radius:4px;padding:5px 10px;cursor:pointer}
+#estateMap [data-summary]{margin:.5em 0 1em;color:#546054}
+#estateMap section{display:grid;grid-template-columns:1fr 1fr;gap:5px clamp(10px,2.2cqw,25px);margin:.65em 0}
+#estateMap h3{grid-column:1/-1;margin:0;font-size:14px;letter-spacing:.12em;color:#665638}
+#estateMap .map-bank,#estateMap .map-extra{display:grid;grid-template-columns:repeat(8,minmax(0,1fr));gap:3px}
+#estateMap .map-bank.pen{grid-template-columns:1fr}
+#estateMap .map-cell{position:relative;min-width:0;display:grid;align-content:center;justify-items:center;gap:2px;padding:6px 2px;border:1px solid #cfcaba;border-radius:3px;background:#ece8db;font-size:12px;text-align:center}
+#estateMap .map-number{align-self:start;font-size:10px;color:#626558}
+#estateMap .map-state{font-size:11px}
+#estateMap .map-cell i{display:block;width:25px;height:25px;background-size:400% 100%;background-repeat:no-repeat}
+#estateMap .map-cell i:not([data-image]),#estateMap .map-cell i[data-image=""]{display:none}
+#estateMap .map-cell[data-tone="ready"]{background:#f6e7ae;border-color:#bfa458;color:#59451a}
+#estateMap .map-cell[data-tone="watered"]{background:#daebe6;border-color:#95b4ac}
+#estateMap .map-cell[data-tone="tilled"]{background:#edddc7;border-color:#c4a888}
+#estateMap .pen .map-cell{min-height:52px;font-size:15px}
+#estateMap .pen .map-number{position:absolute;top:6px;left:10px}
+#estateMap .pen .map-cell i{height:50px;width:50px}
+#estateMap details{margin-top:1em}#estateMap summary{cursor:pointer;color:#4b5c48;font-size:14px}
+#estateMap .map-extra{margin-top:6px;grid-template-columns:repeat(13,minmax(0,1fr))}
+@container game (max-width:720px){
+  #estateMap .map-bank{grid-template-columns:repeat(4,minmax(0,1fr))}
+  #estateMap .map-extra{grid-template-columns:repeat(6,minmax(0,1fr))}
+  #estateMap section{gap:4px 9px}
+  #bagPanel #ringActions{top:auto;bottom:3%;left:4%}
+}
+
+/* Keep time and the full spell bar together in both outdoor and indoor scenes. */
+html body #rightTop{display:grid;grid-template-columns:auto 1fr;gap:4px 8px;z-index:230;padding:6px 8px}
+#rightTop #btnSettings{grid-area:1/1;align-self:center}
+#rightTop #timeClock{grid-area:1/2;justify-self:end}
+html body #timeClock #clockSub{display:block!important}
+#skillPanel{width:min(94cqw,790px);max-width:94cqw}
+#skillRows{display:grid;grid-template-columns:repeat(7,minmax(78px,1fr));gap:8px;overflow-x:auto;padding:6px 2px}
+.spell-column{display:grid;align-content:start;justify-items:center;gap:5px;padding:7px 4px;background:#f6efdc;color:#293f36;border:1px solid #a2a791;border-radius:6px}
+.spell-column strong,.spell-column small{text-align:center;font-size:12px}
+.spell-rank{display:flex;align-items:center;justify-content:center;gap:3px;width:100%;border:1px solid #9aa58b;border-radius:4px;background:#e4ecd9;color:#283f33;padding:3px;font:inherit;font-size:12px;cursor:pointer}
+.spell-rank img{width:26px;height:26px;object-fit:contain}
+.spell-rank[data-learned="false"] img{opacity:.62}
+.spell-rank[data-rank="2"]{border-color:#5f8f72}
+.spell-rank[data-rank="3"]{border-color:#597f9b}
+.spell-rank[data-rank="4"]{border-color:#86659f}
+.spell-rank[data-rank="5"]{border-color:#b18437}
+.spell-rank[aria-current]{outline:2px solid #a46c29;outline-offset:-2px}
+#skillRows .spell-glossary{margin:0;width:100%;overflow:auto}
+#spellDetails{max-width:min(90cqw,480px);background:#fbf3de;color:#2d4337;border:1px solid #879477;border-radius:10px;padding:16px 20px}
+#spellDetails::backdrop{background:#14262399}
+#spellDetails form{display:flex;align-items:center;justify-content:space-between;gap:12px}
+#spellDetails h2,#spellDetails p{margin:6px 0}
+
+#gardenRoomChooser{max-width:min(90cqw,460px);background:#faf0d9;color:#253e35;border:1px solid #99a080;border-radius:9px;padding:16px}
+#gardenRoomChooser::backdrop{background:#1b3027a8}
+#gardenRoomChooser h2{margin:0 0 12px}
+#gardenRoomChooser button{margin:3px}
+#estateMap .estate-map-scene{position:relative;width:min(100%,calc(68cqh * 16 / 9));margin:auto;border-radius:6px;overflow:hidden;background:#394f46}
+.estate-map-scene>img,.estate-map-pins{position:absolute;inset:0;width:100%;height:100%}
+.estate-map-pin{position:absolute;transform:translate(-50%,-50%);border-radius:50%;width:6px;height:6px;background:#e9d5aa;border:1px solid #335144}
+.estate-map-pin[data-tone=tilled]{background:#a26b42}
+.estate-map-pin[data-tone=watered]{background:#73cadc}
+.estate-map-pin[data-tone=ready]{background:#ffd76c}
+.estate-map-pin[data-kind=portal]{width:13px;height:13px;background:#a1eee0;border:2px solid #315c53;box-shadow:0 0 0 1px #fff7d4}
+.estate-map-pin[data-kind=player]{width:13px;height:13px;background:#fff4b3;border:2px solid #4b4626;box-shadow:0 0 0 2px #fed46b}
+
+html body #sectDialogue{top:50%;bottom:auto;transform:translate(-50%,-50%);width:min(90cqw,760px);max-height:84cqh;padding:clamp(14px,3cqw,27px);z-index:245}
+.guild-conversation{display:flex;align-items:center;gap:clamp(12px,3cqw,24px);min-height:145px;padding:0 0 12px;border-bottom:1px solid #a88e6266}
+#sectDialogue .guild-conversation #sectPortrait:not([hidden]){float:none;margin:0;width:clamp(76px,17cqw,138px);height:auto;max-height:155px;object-fit:contain}
+#sectDialogue #sectName{font-size:24px}
+#sectDialogue #sectLine{font-size:16px;line-height:1.55}
+#sectDialogue #guildRows .guild-row{padding:8px 1px}
+#guildService{width:min(90cqw,825px);max-height:87cqh;box-sizing:border-box;padding:16px;background:#faf2dd;color:#253f36;border:1px solid #8c977b;border-radius:12px;overflow:auto}
+#guildService::backdrop{background:#1c332b9c}
+#guildService form,#guildService footer{display:flex;align-items:center;justify-content:space-between;gap:8px}
+#guildService footer[hidden]{display:none}
+#guildService h2,#guildService h3{margin:5px 0 12px}
+.guild-service-body{display:grid;grid-template-columns:minmax(0,1.2fr) minmax(0,1fr);gap:12px;margin:8px 0}
+#guildServiceChoices,#guildServiceDetail{min-width:0;padding:8px;background:#f2e7ce;border-radius:5px}
+.guild-stock-pages{display:flex;overflow:auto;scroll-snap-type:x mandatory}
+.guild-stock-page{scroll-snap-align:start;flex:0 0 100%;min-width:0}
+.guild-service-option{display:flex;width:100%;align-items:center;gap:7px;min-height:42px;padding:5px;margin:3px 0;border:1px solid #a39b7f;border-radius:5px;background:#fff8e7;color:#283d32;text-align:left;font:inherit;cursor:pointer}
+.guild-service-option b{margin-left:auto;color:#74521d;font-size:12px;text-align:right}
+.guild-service-option[aria-pressed=true]{border-color:#587c65;background:#e0ebd8}
+#guildServiceDetail{font-size:14px;line-height:1.55}
+.guild-costs{padding-left:0;list-style:none}
+.guild-costs li{margin:5px 0}
+
+html body #bagPanel .bag-slot{padding:0}
+html body #bagPanel .bag-slot .gem.icon{width:96%;max-width:none;max-height:96%;image-rendering:auto}
+html body #bagPanel .bag-slot .qty{z-index:1;right:2%;bottom:2%}
+
+
+.estate-map-plants{position:absolute;inset:0;width:100%;height:100%;pointer-events:none}
+.estate-map-pin[data-kind=plant]{width:3.45%;height:5%;transform:translate(-50%,-84%);border:0;background:transparent;border-radius:3px}
+.estate-map-pin[data-kind=plant]:hover{outline:1px solid #dac48a;outline-offset:1px}
+.estate-map-pin[data-kind=portal]{background:#caddbf;border-color:#5a796a;box-shadow:0 0 0 1px #dbc789}
