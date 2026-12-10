@@ -22,6 +22,7 @@
   // The anchor is the painted cutting edge, hammer face, or bottle mouth in its atlas cell.
   const tools={wood:[0,.23,.89],ore:[1,.52,.86],herb:[2,.22,.94],water:[3,.18,.62]};
   const implementsArt=new Image();implementsArt.src='pixel/casts/ritual-tools.webp';
+  const flyingSwordArt=new Image();flyingSwordArt.src='pixel/casts/flying-sword.webp';
   const tilledSoil=new Image();tilledSoil.src='pixel/garden-pot-side-tilled.webp';
   function implement(c,type,size){
     if(!implementsArt.naturalWidth)return;
@@ -31,18 +32,14 @@
   const ramp=(t,start,end)=>ease(clamp((t-start)/(end-start)));
   const accent={ore:'#d4a24d',wood:'#799762',herb:'#c08783',sky:'#699eae',land:'#c88753',till:'#ac8457',water:'#739ea5'};
   const leaf='M0 0 Q-3 -4 -9 -3 Q-7 1 0 0Z',petal='M0 0 Q-5 -1 -4 -5 Q-1 -7 1 -5 Q3 -2 0 0Z';
-  function sword(c,t=0){
-    c.save();c.lineJoin='round';c.lineCap='round';
-    wash(c,'M-6 0 Q-19 -7 -34 -1 Q-27 -2 -20 0 Q-31 -1 -38 4 Q-23 1 -12 3Z','#c1ddcc');
-    thread(c,'M-14 1 Q-24 4 -33 2','#799e98',.8);
-    wash(c,'M0 0 Q-8 -4 -20 -3 L-23 0 L-20 2.6 Q-10 2.4 0 0Z','#b4d9d4','#446c71');
-    wash(c,'M0 0 L-20 1.8 L-20 0Z','#76a69c');
-    thread(c,'M-20 -1 Q-13 -2 -4 -.5','#fff3cd',.85);
-    wash(c,'M-24 0 Q-26 -6 -22 -5 Q-21 -2 -19 -2 L-20 0 L-19 2 Q-22 2 -22 5 Q-26 4 -24 0Z','#ddbd79','#987348',.7);
-    line(c,-24,0,-29,0,'#7d7960',2.1);
-    const flutter=reduce.matches?0:Math.sin(t*2*Math.PI)*1.8;
-    c.translate(-29,0);c.rotate(flutter*.11);
-    wash(c,'M0 0 Q-3 -1 -5 1 Q-7 3 -10 2 Q-6 6 -3 3Z','#7ca69f');c.restore();
+  function sword(c){
+    if(!flyingSwordArt.naturalWidth)return;
+    const width=40,height=width*flyingSwordArt.naturalHeight/flyingSwordArt.naturalWidth;
+    c.save();
+    c.imageSmoothingEnabled=true;
+    // The painted tip is at the middle of the sprite's right edge, on the flight path.
+    c.drawImage(flyingSwordArt,-width,-height/2,width,height);
+    c.restore();
   }
   function harvestTool(c,cast,p){
     const strike=ramp(p,.33,recovery),lift=ramp(p,.08,.34),recoil=ramp(p,recovery,.92);
@@ -174,7 +171,7 @@
     if(cast.type==='sky'||cast.type==='land'){
       const f=ease(t),px=cast.x+(x-cast.x)*f,py=cast.y+(y-cast.y)*f;
       c.translate(px,py);c.rotate(Math.atan2(y-cast.y,x-cast.x));
-      sword(c,t);c.restore();return;
+      sword(c);c.restore();return;
     }
     c.restore();
   }
@@ -229,9 +226,9 @@
         }
         c.restore();
       }
-      c.save();c.globalAlpha=Math.min(1,(1-age)*4);c.font='bold '+(h.lethal?18:15)+'px "Microsoft YaHei UI"';
-      c.textAlign='center';c.strokeStyle='#483b30';c.lineWidth=3;c.fillStyle=h.lethal?'#ffe2a0':'#fff1d5';
-      const top=h.y-12-(reduce.matches?0:12*ease(age)),caption=h.lethal?'击破 −'+h.damage:'−'+h.damage;
+      c.save();c.globalAlpha=Math.min(1,(1-age)*4);c.font='bold 11px "Microsoft YaHei UI"';
+      c.textAlign='center';c.strokeStyle='#483b30';c.lineWidth=2;c.fillStyle=h.lethal?'#ffe2a0':'#fff1d5';
+      const top=h.y-10-(reduce.matches?0:10*ease(age)),caption='−'+h.damage;
       c.strokeText(caption,h.x,top);c.fillText(caption,h.x,top);c.restore();
     }
   }

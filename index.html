@@ -316,11 +316,6 @@ const gameViewport = (() => {
   .skill-bar{flex:1;height:10px;border-radius:5px;background:rgba(255,255,255,.1);overflow:hidden}
   .skill-bar i{display:block;height:100%;background:linear-gradient(90deg,#5ee0d0,#ffc27a)}
   .skill-row .val{width:150px;text-align:right;color:var(--muted);font-size:11px}
-  .harvest-list{width:100%;border-collapse:collapse;table-layout:auto;margin:4px 0 14px;font-size:13px;color:#f1e6c9}
-  .harvest-list th,.harvest-list td{padding:4px 6px;text-align:left;border-bottom:1px solid #78958b43}
-  .harvest-list th{color:#dbc18e;font-weight:500}
-  .harvest-list td:last-child,.harvest-list th:last-child{text-align:right}
-  @container game (max-width:520px){.harvest-list th,.harvest-list td{padding:4px 2px;font-size:12px}}
   .mana-bar{display:inline-block;width:88px;height:8px;border-radius:4px;background:rgba(255,255,255,.1);
     vertical-align:middle;margin-left:6px;overflow:hidden}
   .mana-bar i{display:block;height:100%;background:linear-gradient(90deg,#5ee0d0,#5aa8ff)}
@@ -1045,12 +1040,11 @@ body.side-garden-open #farmPanel{display:none!important}
 body.side-garden-open #sideGarden{padding-bottom:80px;z-index:210}
 body.side-garden-open #sideGarden .interior-viewport{width:min(100%,calc((100cqh - 170px)*16/9))}
 body.side-garden-open #bagPanel{z-index:214}
-</style><link rel="dongfu-style" href="pixel/edition177/ui.css?v=178-camera"><link rel="dongfu-style" href="pixel/edition178/play.css?v=178-plant-size"><script type="text/dongfu" data-game-src="pixel/edition178/feedback.js"></script><script type="text/dongfu" data-game-src="pixel/edition177/rules.js?v=gear10"></script><script type="text/dongfu" data-game-src="pixel/edition177/interior-view.js?v=178-garden-zoom"></script><script type="text/dongfu" data-game-src="pixel/edition178/estate-map.js?v=room-map2"></script><script type="text/dongfu" data-game-src="pixel/edition177/pasture.js?v=nurture9"></script><style>
+</style><link rel="dongfu-style" href="pixel/edition177/ui.css?v=178-camera"><link rel="dongfu-style" href="pixel/edition178/play.css?v=178-plant-size"><script type="text/dongfu" data-game-src="pixel/edition178/feedback.js"></script><script type="text/dongfu" data-game-src="pixel/edition177/rules.js?v=gear10"></script><script type="text/dongfu" data-game-src="pixel/edition177/interior-view.js?v=178-garden-zoom"></script><script type="text/dongfu" data-game-src="pixel/edition178/estate-map.js?v=room-map2"></script><script type="text/dongfu" data-game-src="pixel/edition177/pasture.js?v=nurture10"></script><style>
 body.skill-open #skillPanel{z-index:360;max-height:min(68cqh,650px);overflow:auto;top:43%}
 body.skill-open #quickBar{display:flex!important;visibility:visible!important;z-index:361!important}
 #skillRows .skill-row[draggable=true]{cursor:grab;border-left:3px solid #829d86}
 #skillRows .skill-row[draggable=true]:active{cursor:grabbing}
-#skillRows details{margin:0 0 5px 48px;color:#594e3f}#skillRows summary{cursor:pointer;font-size:12px}
 </style></head>
 <body data-region="world">
 <style>
@@ -1383,7 +1377,7 @@ html[data-preparing] body>:not(#assetPreparation) {visibility:hidden!important}
   <kbd>A</kbd><kbd>D</kbd> 左右移动 · <kbd>V</kbd> 上/下飞剑（飞行时 <kbd>WASD</kbd> 全向移动，无视重力）·
   <kbd>N</kbd> 游戏编辑（平台 / 场景 / 矿石 / 木材 / 花草 / 底层数据 6 页签）· <kbd>R</kbd> 重生 · <kbd>G</kbd> 分屏网格 ·
   编辑态 <kbd>Del</kbd> 删除 / <kbd>Ctrl+Z</kbd> 撤销 / <kbd>Ctrl+D</kbd> 复制 / 右键拖拽平移 ·
-  <kbd>空格</kbd> 跳跃 · <kbd>1–9</kbd> 选中快捷栏 · 左键施法，破锋诀可连击三段 ·
+  <kbd>空格</kbd> 跳跃 · <kbd>1–9</kbd> 选中快捷栏 · 左键施法 ·
   <kbd>B</kbd> 储物戒 / <kbd>K</kbd> 法术 / <kbd>T</kbd> 年份日历 ·
   大世界 <kbd>ESC</kbd> 暂停菜单（存档 / 读档 / 重新开始）· 存档含人物位置，读档回到上次存档点 · 仅每年结束自动存档一次，其余用顶栏 💾 手动存档 / ⬇ 备份 / ⬆ 恢复
 </div>
@@ -1700,8 +1694,8 @@ html[data-preparing] body>:not(#assetPreparation) {visibility:hidden!important}
 <script type="text/dongfu" data-game-src="pixel/regions/sect-courts.js?v=terraces7"></script>
 <script type="text/dongfu" data-game-src="pixel/regions/sect-floats.js?v=7"></script>
 <script type="text/dongfu" data-game-src="audio/music.js"></script>
-<script type="text/dongfu" data-game-src="pixel/edition178/hero-sequences.js?v=held-stride2"></script>
-<script type="text/dongfu" data-game-src="pixel/edition178/swordplay.js?v=qingyun9"></script>
+<script type="text/dongfu" data-game-src="pixel/edition178/hero-sequences.js?v=five-hit"></script>
+<script type="text/dongfu" data-game-src="pixel/edition178/swordplay.js?v=five-hit"></script>
 <link rel="dongfu-style" href="pixel/edition178/opening.css?v=cloudtour5">
 <script type="text/dongfu" data-game-src="pixel/edition178/opening.js?v=dialogue8"></script>
 <script type="text/dongfu" data-game-src="pixel/edition178/home-tour.js?v=qingyun9"></script>
@@ -1716,28 +1710,31 @@ html[data-preparing] body>:not(#assetPreparation) {visibility:hidden!important}
 <script type="text/dongfu" data-game-src="pixel/regions/home-island.js?v=178-cloudsea8"></script>
 
 <script type="text/dongfu" data-game-src="pixel/edition178/harvest-drops.js"></script>
-<script type="text/dongfu" data-game-src="pixel/casts/spells.js?v=ritual-tools1"></script>
+<script type="text/dongfu" data-game-src="pixel/casts/spells.js?v=painted-sword1"></script>
 <script type="text/dongfu" data-game-src="pixel/regions/path-network.js?v=bamboo-trail3"></script>
 <script type="text/dongfu" data-game-src="pixel/regions/footpaths.js?v=178-forks"></script>
 <script type="text/dongfu" data-game-src="pixel/regions/terrain-editor.js?v=terraces7"></script>
 <script type="text/dongfu" data-game-src="pixel/edition178/meditation.js?v=receipt3"></script>
-<script type="text/dongfu" data-game-src="pixel/garden.js?v=map10"></script>
-<script type="text/dongfu" data-game-src="pixel/regions/map-stream.js?v=terraces7"></script>
+<script type="text/dongfu" data-game-src="pixel/garden.js?v=map11"></script>
+<script type="text/dongfu" data-game-src="pixel/regions/reed-atlas.js?v=1"></script>
+<script type="text/dongfu" data-game-src="pixel/regions/reed-wind.js?v=2"></script>
+<script type="text/dongfu" data-game-src="pixel/regions/map-stream.js?v=lookahead1"></script>
 <link rel="dongfu-style" href="pixel/regions/estate-buildings/scenery.css">
 <script type="text/dongfu" data-game-src="pixel/regions/estate-buildings/art.js?v=6"></script>
 <script type="text/dongfu" data-game-src="pixel/regions/home-details.js?v=central-clouds3"></script>
 
 <script type="text/dongfu" data-game-src="pixel/xianlou/facades.js?v=161"></script>
-<script type="text/dongfu" data-game-src="pixel/regions.js?v=terraces7"></script>
+<script type="text/dongfu" data-game-src="pixel/regions.js?v=spirit-sites1"></script>
+<script type="text/dongfu" data-game-src="pixel/regions/wild-spirits.js"></script>
 <script type="text/dongfu" data-game-src="pixel/production-recipes.js"></script>
 <script type="text/dongfu" data-game-src="pixel/workshop.js?v=gear10"></script>
 <script type="text/dongfu" data-game-src="pixel/regions/seasons.js?v=178-world-air"></script>
 <script type="text/dongfu" data-game-src="pixel/regions/bamboo-life.js?v=bamboo-trail3"></script>
-<link rel="dongfu-style" href="pixel/regions/travel.css?v=149">
+<link rel="dongfu-style" href="pixel/regions/travel.css?v=home-preview1">
 
 <script type="text/dongfu" data-game-src="pixel/estate.js?v=first-workshops"></script>
 <script type="text/dongfu" data-game-src="pixel/sect-trades.js?v=6year2"></script>
-<script type="text/dongfu" data-game-src="pixel/edition178/market.js"></script>
+<script type="text/dongfu" data-game-src="pixel/edition178/market.js?v=beast-quality1"></script>
 <script type="text/dongfu" data-game-src="pixel/recipe-materials.js"></script>
 <script type="text/dongfu" data-game-src="pixel/recipe-icons.js"></script>
 <script type="text/dongfu" data-game-src="pixel/recipe-library.js"></script>
@@ -1745,7 +1742,7 @@ html[data-preparing] body>:not(#assetPreparation) {visibility:hidden!important}
 <link rel="dongfu-style" href="pixel/xianlou/interface.css?v=178-courts6">
 <link rel="dongfu-style" href="pixel/update176.css">
 <link rel="dongfu-style" href="pixel/edition178/dialogues.css?v=2">
-<link rel="dongfu-style" href="pixel/edition178/play-interface.css?v=readable14">
+<link rel="dongfu-style" href="pixel/edition178/play-interface.css?v=panel-review17">
 
 
 <script src="asset-loader.js" onerror="const p=document.getElementById('assetPreparation');p.querySelector('p').textContent='启动文件读取失败';const b=p.querySelector('button');b.hidden=false;b.onclick=()=>location.reload()"></script>
@@ -1782,7 +1779,7 @@ window.DongfuReady?.then(() => {
     { id:'scenery',  name:'建造模式',   def:'h', desc:'在洞府摆放、移动和收回景物' },
     { id:'hero',      name:'角色 / 装备',   def:'c', desc:'查看角色属性、装备与法宝' },
     { id:'quests',    name:'任务册',       def:'j', desc:'打开或关闭任务册', fixed:true },
-    { id:'attack',    name:'近战普攻',     def:'u', desc:'默认 U 键，连按三次施展三段剑招；也可选破锋诀后左键出剑' },
+    { id:'attack',    name:'近战普攻',     def:'u', desc:'地面连续按五次接出五段剑招，空中按下发出飞剑' },
     { id:'settings', name:'设置',       def:'p',      desc:'打开本设置面板（功能 / 按键说明）' },
     { id:'del',      name:'删除选中',   def:'delete', desc:'编辑模式删除选中平台 / 建筑（Backspace 亦可）', fixed:true },
     { id:'undo',     name:'撤销',       def:'z',      desc:'Ctrl+Z 撤销上一步编辑', fixed:true },
@@ -1815,7 +1812,7 @@ window.DongfuReady?.then(() => {
       if(def.id!=='quests'&&km[def.id]==='j')km[def.id]=def.def;
     }
     km.quests='j';
-    if(d?.keyMap?.attack==='j')kd.attack=KEY_DESC_DEFAULTS().attack;
+    if(d?.keyMap?.attack==='j'||kd.attack==='默认 U 键，连按三次施展三段剑招')kd.attack=KEY_DESC_DEFAULTS().attack;
     // 核心界面键互相撞键（多为改键误操作 / 存档损坏）时整组回落默认，避免多个界面都打不开
     const core = ['bag', 'pause', 'hero', 'editor', 'bigmap'];
     if (new Set(core.map(id => km[id])).size < core.length) {
@@ -2170,6 +2167,7 @@ GameRules.define("hero.hp","基础生命上限","人物",100,1,100000,1);
 GameRules.define("realm.hp","每层生命加成","修炼",12,0,100000,1);
 GameRules.define("realm.defEvery","每几层加一点防御","修炼",2,1,100000,1);
 GameRules.define("beast.baseHp","一阶灵兽生命","战斗",14,1,100000,1);
+GameRules.define("beast.landHpBonus","近战小怪额外生命","战斗",12,0,100000,1);
 GameRules.define("beast.hpStep","每阶灵兽生命加成","战斗",8,0,100000,1);
 GameRules.define("beast.atk","灵兽攻击基础值","战斗",13,0,100000,1);
 GameRules.define("beast.atkStep","每阶灵兽攻击加成","战斗",4,0,100000,1);
@@ -2186,6 +2184,8 @@ GameRules.define("item.harvest","丰登符收获次数","道具",6,0,100000,1);
 GameRules.define("item.vein","地脉符采集次数","道具",12,0,100000,1);
 GameRules.define("pet.hatch","灵兽孵化（秒）","灵兽园",60,1,999999,1);
 GameRules.define("pet.walk","灵兽行走速度","灵兽园",30,1,400,1);
+GameRules.define("pet.extraPerRank","御兽诀每级额外产出一份的概率（%）","灵兽园",10,0,20,1);
+GameRules.define("pet.finePerRank","御兽诀每级一份升为上品的概率（%）","灵兽园",5,0,20,1);
 GameRules.define("item.pose","道具动作（毫秒）","道具",650,160,3000,1);
 GameRules.define("cast.timeScale","法术时长倍率","法术",1.2,.25,4,.05);
 GameRules.define("cast.land","近战吟唱（毫秒）","法术",460,150,8000,1);
@@ -2204,7 +2204,10 @@ GameRules.define("combat.alert","警觉距离倍率","战斗",0.65,0,2,0.01);
 GameRules.define("combat.dodge","躲避所需位移","战斗",26,0,1000000,1);
 GameRules.define("combat.grace","力竭后保护（毫秒）","战斗",3000,0,1000000,1);
 GameRules.define("combat.airScale","飞剑伤害倍率","战斗",0.95,0.01,100,0.01);
+GameRules.define("combat.flyingSwordMana","每把飞剑消耗灵力","战斗",5,0,1000,1);
+GameRules.define("combat.flyingSwordInterval","飞剑发射间隔（毫秒）","战斗",500,0,10000,10);
 GameRules.define("combat.landScale","近战伤害倍率","战斗",1.1,0.01,100,0.01);
+GameRules.define("combat.swordRankBonus","剑诀每级伤害加成（%）","战斗",25,1,100,1);
 GameRules.define("combat.stormScale","逐风灵剑加成倍率","战斗",1.35,0.01,100,0.01);
 GameRules.define("realm.atkStep","每层攻击加成","修炼",1,0,1000000,1);
 GameRules.define("rest.recover","打坐每秒回灵","修炼",1,0,1000000,1);
@@ -2237,10 +2240,22 @@ GameRules.define("combat.armorCurve","护甲折算系数","战斗",20,1,1000000,
     water:{name:'注灵诀',color:'#8edaff'}
   };
   const fieldPotsByLevel = [0,1,2,4,6,8];
-  const SPELLS = {...HARVEST_SPELLS,...FIELD_SPELLS,nurture:{name:'养灵诀',color:'#9cd6b9',maxRank:1}};
+  const SPELLS = {...HARVEST_SPELLS,...FIELD_SPELLS,
+    nurture:{name:'御兽诀',color:'#9cd6b9',iconRank:1},
+    swordCombo:{name:'斩剑决',color:'#a2ecff',iconType:'land'},
+    flyingSword:{name:'飞剑决',color:'#9ddace',iconType:'sky'}
+  };
   const maxSpellRank=type=>SPELLS[type].maxRank??5;
+  const swordDamagePercent=rank=>100+(rank-1)*GameRules.get('combat.swordRankBonus');
+  function nurtureOdds(rank){
+    return {extra:rank*GameRules.get('pet.extraPerRank'),fine:rank*GameRules.get('pet.finePerRank')};
+  }
+  function nurtureEffect(rank){
+    const {extra,fine}=nurtureOdds(rank);
+    return '成兽每年进食产出 2 份，'+extra+'% 概率多收 1 份，'+fine+'% 概率将其中 1 份提升为上品。两项可同时触发。';
+  }
   
-  let melee=null,comboUntil=-1,comboStage=-1,jumpRequest=-1,jumping=false,stairDrop=false,groundAt=-1000,landingAt=-1000;
+  let melee=null,comboUntil=-1,comboStage=-1,comboSpell=null,jumpRequest=-1,jumping=false,stairDrop=false,groundAt=-1000,landingAt=-1000;
   let landingWeight=0;
   let groundStride=0, groundLean=0;
   let selectedSpell = null, usingSpellBar = true;
@@ -2259,8 +2274,10 @@ GameRules.define("combat.armorCurve","护甲折算系数","战斗",20,1,1000000,
     const key=/^(?:Digit|Numpad)([1-9])$/.exec(e.code)?.[1]||e.key;
     return /^[1-9]$/.test(key)?Number(key)-1:-1;
   }
-  const spellIcon=(type,rank=skills[type]?.lv)=>'pixel/spell-ranks/'+type+'-'+Math.max(1,Math.min(5,rank||1))+'.webp?v=qingyun8';
-  const SPELL_TYPES = Object.keys(SPELLS);
+  const spellIcon=(type,rank=skills[type]?.lv)=>'pixel/spell-ranks/'+(SPELLS[type].iconType??type)+'-'+(SPELLS[type].iconRank??Math.max(1,Math.min(5,rank||1)))+'.webp?v=qingyun8';
+  // Preserve retired ranks and books in saves without offering them for play.
+  const SAVED_SPELL_TYPES = Object.keys(SPELLS);
+  const SPELL_TYPES = SAVED_SPELL_TYPES.filter(type=>type!=='sky'&&type!=='land');
   function isActionBarSwitch(e){
     return !e.ctrlKey&&!e.metaKey&&!e.altKey&&(e.code==='Backquote'||e.key==='~'||e.key==='`');
   }
@@ -2468,11 +2485,17 @@ GameRules.define("combat.armorCurve","护甲折算系数","战斗",20,1,1000000,
   }
   const FADE_MS = 420;                         // 采集完淡出、刷新淡入时长
   let resEnabled = true, gameTime = 0;
-  const restoreSkills=raw=>Object.fromEntries(SPELL_TYPES.map(key=>[key,{lv:clamp(Math.floor(Number(raw?.[key]?.lv??(raw&&key!=='nurture'?1:0))||0),0,maxSpellRank(key))}]));
+  const restoreSkills=raw=>Object.fromEntries(SAVED_SPELL_TYPES.map(key=>{
+    const legacyRank=raw&&(HARVEST_SPELLS[key]||FIELD_SPELLS[key])?1:0;
+    return [key,{lv:clamp(Math.floor(Number(raw?.[key]?.lv??legacyRank)||0),0,maxSpellRank(key))}];
+  }));
   let skills=restoreSkills();
   let materials = { ore: [0,0,0,0,0,0], wood: [0,0,0,0,0,0], herb: [0,0,0,0,0,0],
     sky: [0,0,0,0,0,0], land: [0,0,0,0,0,0] };
   let nodes = [], nextNodeId = 1, gather = null;
+  let sparringBoar=null;
+  const swordReactions=new WeakMap();
+  const combatTargets=()=>sparringBoar?(resEnabled?[...nodes,sparringBoar]:[sparringBoar]):nodes;
   // Each row is one of the four main islands, west to east in the 1200-unit art survey.
   const homeDebrisSites=[
     [350,191,'ore'],[407,190,'herb'],[467,190,'wood'],[683,190,'herb'],[734,190,'herb'],
@@ -2485,7 +2508,7 @@ GameRules.define("combat.armorCurve","护甲折算系数","战斗",20,1,1000000,
   let clearedHome=new Set();
 
   function resCfg(p,type) {
-    if(currentRegion.startsWith('wild')&&isBeast(type))return null;
+    if(currentRegion.startsWith('wild')&&isBeast(type)&&!DongfuRegions.spiritKey(currentRegion,p?.id,type))return null;
     const cfg=p?.res?.[type];
     return cfg?.on?cfg:null;
   }
@@ -2526,12 +2549,37 @@ GameRules.define("combat.armorCurve","护甲折算系数","战斗",20,1,1000000,
     }
     return { x: x0 + spanX * tri, y: p.y - dy0 - rh * 0.5 + bob - h * 0.5, w, h };
   }
+  function wildSpirit(n){
+    return DongfuWildSpirits.kinds[DongfuRegions.spiritKey(currentRegion,n.pid,n.type)];
+  }
   function nodeRect(n,at=gameTime) {
+    const lift=isBeast(n.type)?DongfuSwordplay.lift(swordReactions.get(n),at):0;
+    if(n===sparringBoar)return {x:n.x-20,y:n.y-lift-36,w:40,h:36};
     const p = platforms.find(q => q.id === n.pid);
     if (!p) return null;
+    const kind=wildSpirit(n);
+    if(kind){
+      const h=resourceHeight(n),w=kind.width*h/kind.height;
+      const speed=resConfig[n.type].speeds[n.lv]/SPEED_DEFAULT;
+      const route=DongfuWildSpirits.patrol(kind,n,p,at,speed,w);
+      if(at===gameTime){n._dir=route.dir;n.walking=route.walking;n.patrolClock=route.clock;}
+      const thrust=DongfuWildSpirits.extension(n,at,beastStrikes.get(n));
+      const limit=kind.altitude?55:25;
+      const inset=Math.min(w/2,p.w/2);
+      let x=thrust?clamp(route.x+thrust*clamp(n.aimX-route.x,-limit,limit),p.x+inset,p.x+p.w-inset):route.x;
+      const recoil=n.contact ? (n.state==='fading'?1:clamp((240-(at-n.hitFxAt))/130,0,1)) : 0;
+      if(recoil)x+=(n.contact.x-x)*recoil;
+      const ground=DongfuRegions.groundForNode(currentRegion,p,x);
+      let altitude=kind.altitude ? kind.altitude+6*Math.sin(route.clock/390) : 0;
+      if(kind.altitude&&thrust)altitude=Math.max(1,altitude-thrust*clamp(n.aimY-(ground-altitude-h/2),-32,32));
+      if(kind.altitude&&recoil)altitude+=(ground-n.contact.feet-altitude)*recoil;
+      if(kind.altitude&&n.state==='fading')altitude*=Math.max(0,1-(at-n.fadeAt)/470);
+      return {x:x-w/2,y:ground-altitude-lift-h,w,h};
+    }
     const w = 26 + n.lv * 4, h = 26 + n.lv * 4;
     const r=isBeast(n.type)?beastRect(n,p,w,h,at):{x:p.x+n.off*Math.max(0,p.w-w),y:p.y-h,w,h};
     if(n.type!=='sky') r.y+=DongfuRegions.groundForNode(currentRegion,p,r.x+w/2)-p.y;
+    r.y-=lift;
     return r;
   }
   function spawnNode(p, type, excludeId) {
@@ -2539,20 +2587,24 @@ GameRules.define("combat.armorCurve","护甲折算系数","战斗",20,1,1000000,
     const min = clamp(Number(cfg.min) || 1, 1, 5);
     const max = clamp(Number(cfg.max) || min, min, 5);
     const lv = min + Math.floor(Math.random() * (max - min + 1));
+    if(DongfuRegions.spiritKey(currentRegion,p.id,type)){
+      return {id:nextNodeId++,pid:p.id,type,lv,off:.5,state:'ready',hits:0,
+        phase:Math.random()*8,hitFxAt:-9999,spawnAt:gameTime};
+    }
     const w = 26 + lv * 4, span = Math.max(0, p.w - w);
-    const others = nodes.filter(n => n.pid === p.id && n.id !== excludeId);
+    const others = nodes.filter(n => n.pid === p.id && n.id !== excludeId && !wildSpirit(n));
     const count = clamp(Number(cfg.count) || 1, 1, MAX_RES_COUNT);
     // 多个节点同时刷新时放宽该类的分布区间、增加重试次数；末尾 12 次降级到全平台随机
     const Z = count > 1
       ? { ore:[0.05,0.30], wood:[0.35,0.30], herb:[0.65,0.30], sky:[0.10,0.80], land:[0.08,0.84] }
       : { ore:[0.22,0.16], wood:[0.42,0.16], herb:[0.62,0.30], sky:[0.10,0.80], land:[0.08,0.84] };
     const zone = Z[type];
-    const tries = count > 1 ? 64 : 24;
-    const planted = DongfuRegions.hasPlantedSpacing(currentRegion,p,type,count);
+    const planted = DongfuRegions.plantedOffsets(currentRegion,p,type);
+    const tries = planted ? planted.length : count > 1 ? 64 : 24;
     let off = 0.5, ok = false;
     // 同平台其它节点之间保持间距；并避开角色出生点，重试不出就放弃本次刷新
     for (let i = 0; i < tries; i++) {
-      off = planted && i<count ? (i+.5)/count : i < tries - 12
+      off = planted ? planted[i] : i < tries - 12
         ? zone[0] + Math.random() * zone[1]
         : 0.03 + Math.random() * 0.94;
       const x = p.x + off * span, cx = x + w / 2;
@@ -2598,6 +2650,9 @@ GameRules.define("combat.armorCurve","护甲折算系数","战斗",20,1,1000000,
         nodes = nodes.filter(n => !drop.has(n.id));
         mine = nodes.filter(n => !n.once && n.pid === p.id && n.type === type);
       }
+      // Re-anchor saved nodes in place, including partially gathered and cooling nodes.
+      const planted=DongfuRegions.plantedOffsets(currentRegion,p,type);
+      if(planted)mine.sort((a,b)=>a.off-b.off).forEach((n,i)=>{n.off=planted[i];});
       for (let i = mine.length; i < want; i++) {
         const n = spawnNode(p, type);       // 一次可同时刷出多个
         if (n) nodes.push(n); else break;   // 位置暂时放不下，留到下次补
@@ -2620,11 +2675,13 @@ GameRules.define("combat.armorCurve","护甲折算系数","战斗",20,1,1000000,
           n.respawnAt=n.fadeAt+defaultInterval(n.type,n.lv)*1000;
         n.intervalVersion=1;markDirty();
       }
-      if (n.state === 'fading' && gameTime - (n.fadeAt || 0) >= FADE_MS) { n.state = 'cooldown'; markDirty(); }
+      const fadeMs=wildSpirit(n)?DongfuWildSpirits.deathMs:FADE_MS;
+      if (n.state === 'fading' && gameTime - (n.fadeAt || 0) >= fadeMs) { n.state = 'cooldown'; markDirty(); }
       if (n.once || n.state !== 'cooldown' || gameTime < n.respawnAt) continue;
       const p = platforms.find(q => q.id === n.pid);
       const fresh = p ? spawnNode(p, n.type, n.id) : null;
       if (fresh) {
+        delete n.stillUntil;delete n.stillDebt;delete n.defeatFace;delete n.contact;
         n.lv = fresh.lv; n.off = fresh.off; n.state = 'ready';delete n.hp;delete n.strikeAt;delete n.alert;delete n.braceAt;delete n.patrolDebt;delete n.nextStrike;
         n.hits = 0; n.hitFxAt = -9999; n.spawnAt = gameTime;   // 重新出现时淡入
         markDirty();
@@ -2655,8 +2712,8 @@ GameRules.define("combat.armorCurve","护甲折算系数","战斗",20,1,1000000,
   function cancelGather() { gather=null;airCast=null; }
   function startGather(point) {
     if(altarRepair||altarMeditating||!selectedSpell)return;
-    if(selectedSpell==='land')return meleeInput(point);
-    if(melee||airCast)return;
+    if(selectedSpell==='land'||selectedSpell==='swordCombo')return meleeInput();
+    if(melee||(airCast&&!(selectedSpell==='flyingSword'&&airCast.spell==='flyingSword')))return;
     if(isBeast(selectedSpell)&&currentRegion.startsWith('wild')){
       DongfuHit.prime();
       if(point&&gather&&isBeast(gather.type)&&gather.duration-gather.t<=125){
@@ -2667,7 +2724,11 @@ GameRules.define("combat.armorCurve","护甲折算系数","战斗",20,1,1000000,
     if (gather || editMode || paused || panelOpen || settingsOpen || bootPending || recovering) return;
     const type = selectedSpell;
     if(!skills[type].lv)return showToast('先研读'+SPELLS[type].name+'秘籍');
-    if(type==='nurture')return showToast('养灵诀需对灵兽园内的幼兽或成长体施放');
+    if(type==='flyingSword'){
+      if(COMBAT_ENABLED&&point)launchAirSword(point,type);
+      return;
+    }
+    if(type==='nurture')return showToast(SPELLS.nurture.name+'需对灵兽园内的幼兽或成长体施放');
     if(type==='herb'&&point&&!usesIllustratedHome()){
       const field=nearFarm(),a=field&&fieldBounds(field);
       if(a&&point.x>=a.x&&point.x<a.x+a.w&&point.y>=a.y&&point.y<a.y+a.h)return castFieldSpell(type,point);
@@ -2698,7 +2759,10 @@ GameRules.define("combat.armorCurve","护甲折算系数","战斗",20,1,1000000,
     return clamp(Number(g?.scales?.[lv]) || Number(g?.scale) || RES_SCALE_DEFAULT[type],RES_SCALE_MIN,RES_SCALE_MAX);
   }
   function resourceHeight(n) {
+    if(n===sparringBoar)return 36;
     const g=resConfig[n.type],scale=resourceScale(n.type,n.lv);
+    const kind=wildSpirit(n);
+    if(kind)return kind.height*scale/RES_SCALE_DEFAULT[n.type];
     let base=RES_WORLD_HEIGHT[n.type] || RES_BASE_H;
     if(activeSkin==='pixel' && !g?.icons?.[n.lv]){
       if(n.type==='ore')base=36;
@@ -2707,7 +2771,7 @@ GameRules.define("combat.armorCurve","护甲折算系数","战斗",20,1,1000000,
     return (base+n.lv*2)*scale*(isBeast(n.type)?1.7:1);
   }
   function nodeFootY(n,r,platform=platforms.find(p=>p.id===n.pid)){
-    if(!platform||n.type==='sky'||mode==='platform'||DongfuRegionTerrain[currentRegion])return r.y+r.h;
+    if(!platform||n.type==='sky'||mode==='platform'||DongfuRegionTerrain[currentRegion]||usesIllustratedHome())return r.y+r.h;
     if(activeSkin==='pixel')return pixelTerrainContact(platform,r.x+r.w/2)??platform.y;
     if(activeSkin==='paper')return PaperGround.floor(platform,r.x+r.w/2,buildings,spriteSrc,getImg);
     return r.y+r.h;
@@ -2730,19 +2794,30 @@ GameRules.define("combat.armorCurve","护甲折算系数","战斗",20,1,1000000,
     const rect = spellTargetRect(cast);
     if (rect) spellImpact = {type:cast.type,x:cast.hitX,y:cast.hitY,face:cast.face,fxScale:cast.fxScale,plots:cast.plots,at:gameTime};
     if (cast.field) return farmAction(cast.index,cast.type==='herb'?'harvest':cast.type,cast.plant);
-    const n = nodes.find(q => q.id === cast.id);
+    const n = combatTargets().find(q => q.id === cast.id);
     if (!n || n.state !== 'ready') return;
     const fighting=isWildBeast(n);
+    const kind=wildSpirit(n);
     const need = fighting?1:gatherNeed(n.type, n.lv);
     const advance=!fighting&&isBeast(n.type)?1+Math.floor(Math.max(0,skills[n.type].lv-n.lv)/2):1;
     if(cast.price&&!spendSpellMana(cast.price))return;
-    n.hits=Math.min(need,(n.hits||0)+advance);
+    n.hits=fighting?(n.hits||0)+1:Math.min(need,(n.hits||0)+advance);
     n.lastHitFace=cast.face;n.hitFxAt = gameTime;                    // 每次敲击：振动 + 白闪（不显示次数）
     if(fighting){
       const damage=dealBeastHit(n,cast.type,cast.power);
+      if(kind){
+        if(rect)n.contact={x:rect.x+rect.w/2,feet:rect.y+rect.h+DongfuSwordplay.lift(swordReactions.get(n),gameTime)};
+        endBeastWindup(n);beastStrikes.delete(n);
+        DongfuWildSpirits.pause(n,gameTime,240);
+        if(!n.hp)n.defeatFace=-cast.face;
+      }
       DongfuHit.hit(cast.type,n.hp<=0 || cast.finisher);
       if(spellImpact){spellImpact.damage=damage;spellImpact.lethal=n.hp<=0;spellImpact.face=cast.face;}
       if(n.hp>0){markDirty();return;}
+      if(n===sparringBoar){
+        n.state='fading';n.fadeAt=gameTime;
+        showToast('试剑完成 · 可在竹溪引渡阵再次挑战');return;
+      }
       kills++;
     }
     if (!fighting && n.hits < need) {
@@ -2751,10 +2826,10 @@ GameRules.define("combat.armorCurve","护甲折算系数","战斗",20,1,1000000,
       return;
     }
     const ev = yearEvent();
-    const veinBonus=isBeast(n.type) && currentRegion.startsWith('wild') && workshop.vein>0;
+    const veinBonus=!kind && isBeast(n.type) && currentRegion.startsWith('wild') && workshop.vein>0;
     const gain = GameRules.get('gather.base') + (ev?.bonus || 0) + Number(senseActive()) + (veinBonus?GameRules.get('gather.vein'):0);
     if(veinBonus)workshop.vein--;
-    const drops=awardHarvest(n.type,n.lv,gain-1);
+    const drops=kind?awardHarvest('spirit:'+kind.loot.key):awardHarvest(n.type+':'+n.lv,gain-1);
     if(n.once)clearedHome.add(n.id);
     n.state = 'fading';                      // 采完先淡出，再进入冷却
     n.fadeAt = gameTime;
@@ -2764,7 +2839,7 @@ GameRules.define("combat.armorCurve","护甲折算系数","战斗",20,1,1000000,
     const resource=gatheringTypes.includes(n.type);
     const seconds=Number(interval)||defaultInterval(n.type,n.lv);
     const delay=clamp(Math.round(seconds*(resource?1:(ev?.allCd||1))),1,MAX_COOLDOWN_SEC);
-    n.respawnAt=gameTime+delay*1000+(resource?0:FADE_MS);
+    n.respawnAt=gameTime+delay*1000+(kind?DongfuWildSpirits.deathMs:resource?0:FADE_MS);
     n.intervalVersion=1;
     if(spellImpact&&rect){
       spellImpact.collected=true;
@@ -2774,7 +2849,7 @@ GameRules.define("combat.armorCurve","护甲折算系数","战斗",20,1,1000000,
         else loots.push({key:drop.key,x:spellImpact.x,y:spellImpact.y,t:0,ox:Math.random()*30-15,oy:35});
       }
     }
-    showToast(harvestEntry(n.type,n.lv).source+' · '+dropSummary(drops));
+    if(!kind)showToast(harvestEntry(n.type,n.lv).source+' · '+dropSummary(drops));
     markDirty();
   }
   function updateGather() {
@@ -2804,7 +2879,7 @@ GameRules.define("combat.armorCurve","护甲折算系数","战斗",20,1,1000000,
       const field = nearFarm();
       return field?.id === cast.field ? fieldPlotRect(fieldBounds(field),cast.index) : null;
     }
-    const node = nodes.find(n => n.id === cast.id && n.state === 'ready');
+    const node = combatTargets().find(n => n.id === cast.id && n.state === 'ready');
     return node && nodeRect(node);
   }
   function drawHarvestSpell() {
@@ -2857,6 +2932,15 @@ GameRules.define("combat.armorCurve","护甲折算系数","战斗",20,1,1000000,
     // Keep tall or enlarged silhouettes visible when their roots are outside the camera.
     const inView = activeSkin === 'paper' || activeSkin === 'pixel' ? visible(centerX - dh, r.y + r.h - dh, dh * 2, dh + r.h) : visible(r.x, r.y, r.w, r.h);
     if (!inView) return;
+    const kind=wildSpirit(n);
+    if(kind){
+      if(n.state!=='ready'&&n.state!=='fading')return;
+      const key=DongfuRegions.spiritKey(currentRegion,n.pid,n.type);
+      const url='pixel/regions/spirits/'+key+'.webp';
+      DongfuWildSpirits.draw(ctx,getImg(url,url),kind,n,r,gameTime,beastStrikes.get(n));
+      if(n.state==='ready'&&n.alert)drawBeastVitals(ctx,n,r);
+      return;
+    }
     ctx.save();
     if (n.state === 'cooldown' || n.state === 'gone') {
       ctx.strokeStyle = 'rgba(160,180,200,.22)'; ctx.lineWidth = 1; ctx.setLineDash([3,4]);
@@ -2960,8 +3044,15 @@ GameRules.define("combat.armorCurve","护甲折算系数","战斗",20,1,1000000,
     ctx.restore();
   }
   function drawNodes() {
-    if (!resEnabled) return;
-    for (const n of nodes) drawNode(n);
+    if(resEnabled)for (const n of nodes)drawNode(n);
+    if(sparringBoar){
+      const n=sparringBoar,r=nodeRect(n);
+      ctx.save();
+      if(n.state==='fading')ctx.globalAlpha*=clamp(1-(gameTime-n.fadeAt)/450,0,1);
+      DongfuSwordplay.drawBoar(ctx,n,gameTime,swordReactions.get(n),beastStrikes.get(n));
+      if(n.state==='ready')drawBeastVitals(ctx,n,r);
+      ctx.restore();
+    }
     // 靠近时不再显示「F 采集 Lv...」等提示文字，采集失败仍由顶部 toast 反馈
   }
 
@@ -3348,13 +3439,15 @@ GameRules.define("combat.armorCurve","护甲折算系数","战斗",20,1,1000000,
   const canPlant=key=>gardenKinds.has(key)||(items[seedKey(key)]||0)>0;
   const seedItems=allPlants.map(p=>({key:seedKey(p.key),name:p.name+'种子',seed:true,plant:p.key,desc:'播进松过土的花盆，成熟后收获'+p.product+'。'}));
   const eggItems=Object.entries(eggKinds).map(([egg,name])=>({key:eggItem(egg),name:name+'蛋',egg,kind:'灵兽蛋',desc:'放进灵兽园的空栏，孵化后可喂养'+name+'。'}));
-  const spellUses={ore:'开采矿脉',wood:'采集木材',herb:'采集灵草或收获成熟灵植',sky:'御剑攻击空中灵兽',land:'近身攻击陆地灵兽',till:'为花盆松土',water:'为花盆注入灵气',nurture:'护养一只未成年的灵兽一个游戏年。灵兽当年进食且受到护养时成长，护养到期后可再次施放'};
+  const spellUses={ore:'开采矿脉',wood:'采集木材',herb:'采集灵草或收获成熟灵植',sky:'御剑攻击空中灵兽',land:'近身攻击陆地灵兽',till:'为花盆松土',water:'为花盆注入灵气',nurture:'护养一只未成年的灵兽一年。受护养的灵兽进食后成长',
+    swordCombo:'在地面向角色面朝的方向逐击出剑。每点一下出一招，连点五下依次打出横斩、回斩、突刺、上挑、跃起下劈，全程不消耗灵力',
+    get flyingSword(){return '向鼠标点击的位置发出一把飞剑，远程攻击沿途遇到的第一只敌兽。'+flyingSwordTerms();}};
   const beginnerSpells=['wood','herb','ore'];
   const gardenManuals=['till','water'];
   const deliveryCost=total=>['wood','ore','herb'].map(type=>({type,lv:1,n:total/3}));
   const manuals=SPELL_TYPES.flatMap(spell=>Array.from({length:maxSpellRank(spell)},(_,i)=>i+1).map(rank=>({
     key:bookKey(spell,rank),spell,rank,price:120*rank,kind:'技能书',name:SPELLS[spell].name+' · '+['一','二','三','四','五'][rank-1]+'级秘籍',
-    desc:'研读后掌握'+rank+'级'+SPELLS[spell].name+'，可'+spellUses[spell]+(FIELD_SPELLS[spell]?'，单次最多覆盖 '+fieldPotsByLevel[rank]+' 盆':'')+'。'
+    get desc(){return '研读后掌握'+rank+'级'+SPELLS[spell].name+'，可'+spellUses[spell]+(FIELD_SPELLS[spell]?'，单次最多覆盖 '+fieldPotsByLevel[rank]+' 盆':'')+'。'+(spell==='nurture'?nurtureEffect(rank):'')+(['swordCombo','flyingSword'].includes(spell)?'本级伤害为一级的 '+swordDamagePercent(rank)+'%。':'');}
   })));
   const estateWrits=Object.entries(DongfuEstate.buildings).map(([upgrade,building])=>({
     key:'estateWrit_'+upgrade, name:building.label+'营造符', upgrade, talisman:true,
@@ -3367,16 +3460,19 @@ GameRules.define("combat.armorCurve","护甲折算系数","战斗",20,1,1000000,
     {key:'gardenPlanter',name:'青釉花盆',kind:'园艺',desc:'每累计买满 8 个，下一档每盆涨 20 灵石。在药园点击虚线盆位即可摆放。'},
     ...seedItems,...eggItems,...manuals,
     ...SectTrades.goods, ...DongfuWorkshop.goods, ...DongfuMarket.items,
-    ...DongfuRecipeMaterials.miscGoods
+    ...DongfuRecipeMaterials.miscGoods,...Object.values(DongfuWildSpirits.kinds).map(kind=>kind.loot)
   ];
   const defaultItems=()=>Object.fromEntries(ITEM_DEFS.map(def=>[def.key,0]));
   const harvestSources=RES_TYPES.flatMap(type=>[1,2,3,4,5].map(lv=>[type+':'+lv,harvestEntry(type,lv).source+' · '+lv+'级']));
-  const harvestDrops=createHarvestDrops(harvestSources,[
+  const wildSpirits=Object.values(DongfuWildSpirits.kinds);
+  const spiritDropSources=wildSpirits.map(kind=>['spirit:'+kind.loot.key,kind.name]);
+  const spiritRewards=new Map(wildSpirits.map(kind=>['spirit:'+kind.loot.key,kind.loot.key]));
+  const harvestDrops=createHarvestDrops([...harvestSources,...spiritDropSources],[
     ...harvestSources.map(([id])=>{const [type,lv]=id.split(':');return ['mat:'+id,harvestEntry(type,+lv).material];}),
     ...ITEM_DEFS.map(d=>[d.key,d.name]),...cropItems.map(d=>[d.key,d.name])
-  ]);
-  function awardHarvest(type,lv,bonus=0){
-    const drops=harvestDrops.roll(type+':'+lv,bonus);
+  ],spiritRewards);
+  function awardHarvest(source,bonus=0){
+    const drops=harvestDrops.roll(source,bonus);
     for(const d of drops){
       const mat=quickMaterial(d.key);
       if(mat)materials[mat.type][mat.lv]+=d.qty;
@@ -3465,8 +3561,15 @@ GameRules.define("combat.armorCurve","护甲折算系数","战斗",20,1,1000000,
   const targetRange=type=>type==='land'?GameRules.get('combat.swordReach'):spellRange();
   const spellRange = () => GameRules.get('core.harvest_range')+(senseActive()?GameRules.get('gather.senseReach'):0)+GameRules.get('gather.refineReach')*refinement('weapon')+cultivationBenefits().range;
   const gatherMana = () => GameRules.get('core.spell_mana');
-  function spendSpellMana(cost=gatherMana()){
+  function flyingSwordTerms(){
+    return '每把飞剑消耗 '+GameRules.get('combat.flyingSwordMana')+' 点灵力，发射间隔 '+GameRules.get('combat.flyingSwordInterval')/1000+' 秒';
+  }
+  function hasSpellMana(cost){
     if(mana<cost){showToast('灵力不足，施法需要 '+cost+' 点');return false;}
+    return true;
+  }
+  function spendSpellMana(cost=gatherMana()){
+    if(!hasSpellMana(cost))return false;
     mana-=cost;markDirty();return true;
   }
   let mana = GameRules.get('core.mana_max'), manaAcc = 0, cultivateAcc = 0;
@@ -3518,7 +3621,7 @@ GameRules.define("combat.armorCurve","护甲折算系数","战斗",20,1,1000000,
 
   // ---------- 主界面下方 9 格快捷道具栏 ----------
   const QUICK_SLOT_COUNT = 9;
-  const spellKey=key=>typeof key==='string'&&key.startsWith('spell:')&&Object.hasOwn(SPELLS,key.slice(6))?key.slice(6):null;
+  const spellKey=key=>typeof key==='string'&&key.startsWith('spell:')&&SPELL_TYPES.includes(key.slice(6))?key.slice(6):null;
   let armedItem=null, itemPose=null, manualStudy=null;
   let quickSlots = normalizeQuickSlots();   // 每格存 ITEM_DEFS 的 key 或 null
   let spellSlots=Array(QUICK_SLOT_COUNT).fill(null);
@@ -3601,7 +3704,7 @@ GameRules.define("combat.armorCurve","护甲折算系数","战斗",20,1,1000000,
         const active=type===selectedSpell;
         cell.type='button';cell.dataset.index=String(i);
         cell.className='qslot'+(spell?(active?' armed-item':''):' empty');
-        cell.title=spell?spell.name+' · '+skills[type].lv+' 级 · '+spellUses[type]:'空法术栏位';
+        cell.title=spell?spell.name+' · '+skills[type].lv+' 级 · '+spellUses[type]+(type==='nurture'?'。'+nurtureEffect(skills[type].lv):''):'空法术栏位';
         cell.ondragover=e=>{if(e.dataTransfer.types.includes('application/x-dongfu-spell-slot')||(panelOpen==='skill'&&e.dataTransfer.types.includes(learnedSpellDrag))){e.preventDefault();cell.classList.add('dragover');}};
         cell.ondragleave=()=>cell.classList.remove('dragover');
         cell.ondrop=e=>{e.preventDefault();cell.classList.remove('dragover');const from=e.dataTransfer.getData('application/x-dongfu-spell-slot');if(/^[0-8]$/.test(from))moveSpell(Number(from),i);else bindSpell(e.dataTransfer.getData(learnedSpellDrag),i);};
@@ -3912,6 +4015,7 @@ GameRules.define("combat.armorCurve","护甲折算系数","战斗",20,1,1000000,
     const recipeIcon=DongfuRecipeLibrary.generatedIcon(key);
     if(recipeIcon)return 'url("'+recipeIcon+'") center / contain no-repeat';
     const marketItem=DongfuMarket.items.find(item=>item.key===key);
+    if(marketItem?.baseMaterial)return itemArt(marketItem.baseMaterial)+', radial-gradient(ellipse at center, #edbd56a6, transparent 72%)';
     if(marketItem?.artKey)key=marketItem.artKey;
     if(key.startsWith('eq:')){
       const gear=EQUIP_DEFS.find(d=>d.key===key);
@@ -3923,7 +4027,7 @@ GameRules.define("combat.armorCurve","护甲折算系数","战斗",20,1,1000000,
     if(key==='altarRepairKit')return itemArt('arrayJade');
     if(key==='initiationGift')return 'url("pixel/builtin-chest.webp") center / contain no-repeat';
     if(key.startsWith('crop:'))key=key.slice(5);
-    if(key==='book_water'||/^book_water_[1-5]$/.test(key))return 'url("pixel/edition176/book.webp") center / contain no-repeat';
+    if(key==='book_water'||/^book_(water|nurture)_[1-5]$/.test(key))return 'url("pixel/edition176/book.webp") center / contain no-repeat';
     if(key==='gardenPlanter')return 'url("'+DongfuGardenLayout.potArt.src+'") center / contain no-repeat';
     if(key.startsWith('estateWrit_')){
       const role=key.slice('estateWrit_'.length);
@@ -3931,8 +4035,10 @@ GameRules.define("combat.armorCurve","护甲折算系数","战斗",20,1,1000000,
       const level=estateMeta[role].start?0:1;
       return 'url("pixel/regions/estate-buildings/'+sprite+'-'+level+'.webp?v=6") center / contain no-repeat';
     }
-    if(key==='book_nurture_1')return 'url("pixel/edition176/book.webp") center / contain no-repeat';
-    if(key.startsWith('book_'))key=key.replace(/_[1-5]$/,'');
+    if(key.startsWith('book_')){
+      const type=key.slice(5).replace(/_[1-5]$/,'');
+      key='book_'+(SPELLS[type]?.iconType??type);
+    }
     if(/^(book_|egg_|seed_|eq:relic)/.test(key))return 'url("pixel/edition176/'+key.replace('eq:','')+'.webp'+(/^(seed_|egg_)/.test(key)?'?v=178-spirits':'')+'") center / contain no-repeat';
     return 'url("pixel/xianlou/items/'+key.replace(/^eq:/,'')+'.webp?v='+ (allPlants.some(plant=>plant.key===key)?'178-plants':'166') +'") center / contain no-repeat';
   }
@@ -3984,7 +4090,7 @@ GameRules.define("combat.armorCurve","护甲折算系数","战斗",20,1,1000000,
       $('bagSelQty').textContent = '数量：' + qty;
       const entry=harvestEntry(s.type,s.lv);
       $('bagSelDesc').textContent=entry.desc;
-      $('bagSelType').title=DongfuRegions.harvestLocation(s.type,s.lv)+' · '+entry.source+' · '+HARVEST_SPELLS[s.type].name;
+      $('bagSelType').title=[DongfuRegions.harvestLocation(s.type,s.lv),entry.source,SPELL_TYPES.includes(s.type)&&HARVEST_SPELLS[s.type].name].filter(Boolean).join(' · ');
       useBtn.style.display = 'none';      // 材料无法直接服用
       dropBtn.disabled = false;
       return;
@@ -4371,25 +4477,53 @@ GameRules.define("combat.armorCurve","护甲折算系数","战斗",20,1,1000000,
     return g&&(Number.isFinite(buildingScore(gateBounds(g)))||
       Math.abs(player.x+player.w/2-g.x)<=84&&Math.abs(player.y+player.h-g.y)<=66)?g:null;
   }
+  function addHomePreview(button){
+    const home=sceneForSave('world');
+    if(!home)return;
+    const layer=document.createElement('canvas');
+    layer.width=960;layer.height=540;layer.setAttribute('aria-hidden','true');
+    button.append(layer);
+    const c=layer.getContext('2d');
+    c.scale(layer.width/1920,layer.height/1080);
+    c.imageSmoothingQuality='high';
+    function paint(){
+      c.clearRect(0,0,1920,1080);
+      paintHomeOverlay(c,home.buildings);
+    }
+    paint();
+    // A first trip from the sect can precede the first render of the estate.
+    const loading=[];
+    for(const [key,im] of imgCache){
+      if(!im.complete&&(key==='home-cliff-light'||key.startsWith('estate-art:')))loading.push(im.decode());
+    }
+    if(loading.length)Promise.allSettled(loading).then(()=>{
+      if(layer.isConnected&&panelOpen==='travel')paint();
+    });
+  }
   function openTravel() {
     const routes=$('travelRoutes'); routes.replaceChildren();
     $('travelTitle').textContent=DongfuRegionTerrain[currentRegion]?.portal.name || '山门传送';
     $('travelFrom').textContent='当前所在 · '+DongfuRegions.title(currentRegion);
     for (const id of playableRegions) {
-      if (id===currentRegion) continue;
+      const practice=id==='wild2'&&currentRegion===id;
+      if (id===currentRegion&&!practice) continue;
       const btn=document.createElement('button'),img=document.createElement('img'),label=document.createElement('strong'),sub=document.createElement('span');
-      btn.type='button';btn.dataset.destination=id;
+      btn.type='button';btn.dataset.destination=practice?'sparring':id;
       img.src=DongfuMapStream.thumb(id,worldSeason());img.alt='';
-      label.textContent=DongfuRegions.title(id);
+      label.textContent=practice?'灵豕试剑':DongfuRegions.title(id);
       const lv=DongfuRegions.grade(id);
-      sub.textContent=id==='wild2'?'1–2 级采集区 · ↑↓ 攀竹梯':lv?lv+' 级采集区':'';
-      btn.append(img,sub,label); btn.onclick=async()=>{
+      sub.textContent=practice?'近身连击 · '+keyLabel(keyMap.attack):id==='wild2'?'1–2 级采集区 · 引渡阵可试剑':lv?lv+' 级采集区':'';
+      btn.append(img);
+      if(id==='world')addHomePreview(btn);
+      btn.append(sub,label); btn.onclick=async()=>{
         if (panelOpen!=='travel' || !sectGate() || btn.disabled) return;
+        if(practice){startSparring();return;}
         const season=worldSeason(),name=DongfuMapStream.key(id,season);
         const homeGate=id==='world' && sceneForSave('world')?.buildings.find(b=>DongfuHome.siteOf(b)==='gate');
         const arrival=id==='world'?(homeGate?DongfuHomeDetails.contact(homeGate):DongfuHomeTerrain.sites.gate):
           id==='sect'?DongfuSectIsland.gate:DongfuRegionTerrain[id].gate;
-        if(arrival && (id!=='world' || worldBg?.key==='realm:sky')) {
+        const streamed=arrival && (id!=='world' || worldBg?.key==='realm:sky');
+        if(streamed) {
           const options=[...routes.children];options.forEach(option=>option.disabled=true);
           sub.textContent='正在载入传送阵周围的地形…';
           const ready=await DongfuMapStream.prepare(name,{
@@ -4397,9 +4531,11 @@ GameRules.define("combat.armorCurve","护甲折算系数","战斗",20,1,1000000,
           });
           if(!btn.isConnected || panelOpen!=='travel')return;
           if(!ready){DongfuMapStream.cancel();options.forEach(option=>option.disabled=false);sub.textContent='地形未载入 · 点击重试';return;}
-          DongfuMapStream.enter(name);
         }
         fadeTo(()=>{
+          if(!btn.isConnected||panelOpen!=='travel')return;
+          // The outgoing scene still draws during the fade. Swap its tiles only at arrival.
+          if(streamed)DongfuMapStream.enter(name);
           setPanel(null);switchRegion(id);respawn(true);markDirty();updateHud();
           showToast('抵达'+DongfuRegions.title(id)+' · '+(DongfuRegionTerrain[id]?.portal.name||'山门'));
         });
@@ -4575,7 +4711,7 @@ GameRules.define("combat.armorCurve","护甲折算系数","战斗",20,1,1000000,
     }
     if(service==='forge')addGearServices(npc);
     const stock=service==='seeds'?[['gardenPlanter',0,GameRules.get('shop.planter')],...PLANT_DEFS.map(p=>[seedKey(p.key),0,GameRules.get('shop.seed')])]:
-      service==='beasts'?[...pastureKinds.map(k=>[eggItem(k),0,GameRules.get('shop.egg')]),[bookKey('nurture',1),0,GameRules.get('price.book_nurture_1')],...SectTrades.stock.beasts]:
+      service==='beasts'?[...pastureKinds.map(k=>[eggItem(k),0,GameRules.get('shop.egg')]),...manuals.filter(d=>d.spell==='nurture').map(d=>[d.key,0,d.price]),...SectTrades.stock.beasts]:
       service==='arrays'?[...SectTrades.stock.arrays,...manuals.map(d=>[d.key,0,d.price])]:
       service==='forge'?[...SectTrades.stock.forge,...equipmentShopStock()]:
       service==='alchemy'?[...SectTrades.stock.alchemy,...['pill10','pill30','pill50'].map(k=>[k,0,DongfuMarket.sellPrices[k]*2]),...DongfuRecipeMaterials.breakthroughStock()]:SectTrades.stock[service]||[];
@@ -4664,7 +4800,7 @@ GameRules.define("combat.armorCurve","护甲折算系数","战斗",20,1,1000000,
     }
     if(currentRegion==='world'){
       add('nursery',estate.levels.nursery?'进入灵兽园':'待修缮 · 灵兽园',nurseryDoor);
-      add('altar',altarLevel?(altarMeditating?'收功':'在修炼阵打坐'):'待修缮 · 修炼阵',customAltar,null,48,22);
+      add('altar',altarLevel?'在修炼阵打坐':'待修缮 · 修炼阵',customAltar,null,48,22);
       const place=nearEstate();
       if(place){
         const t=place.type;
@@ -5193,19 +5329,30 @@ GameRules.define("combat.armorCurve","护甲折算系数","战斗",20,1,1000000,
   // ---------- 炼丹：消耗采集材料产出丹药 ----------
   const ALCHEMY_RECIPES = DongfuWorkshop.recipes.alchemy;
   const cropKeys = () => [...allPlants.map(p=>p.key),'spiritHerb'];
-  function recipeStock(c) {
+  function recipeStock(c,cost=[],batches=1) {
     if(c.type==='coin')return estate.ledger.coins;
     if(c.type==='plant')return Number(crops[c.key])||0;
-    if(c.type==='item')return Number(items[c.key])||0;
+    if(c.type==='item'){
+      const ordinary=Number(items[c.key])||0,fineKey=DongfuMarket.fineByKey.get(c.key);
+      if(!fineKey)return ordinary;
+      // Custom recipes may explicitly require both grades. Reserve the fine portion first.
+      const reserved=(cost.find(part=>part.type==='item'&&part.key===fineKey)?.n||0)*batches;
+      return ordinary+Math.max(0,(items[fineKey]||0)-reserved);
+    }
     return c.type==='crop' ? cropKeys().reduce((sum,key)=>sum+(Number(crops[key])||0),0) : materials[c.type][c.lv] || 0;
   }
   const recipeLabel = c => (c.type==='coin'?'灵石':c.type==='plant'?cropName(c.key):c.type==='item'?itemName(c.key):c.type==='crop'?'任意灵田收成':materialLabel(c.type,c.lv))+' ×'+c.n;
   function spendRecipe(recipe) {
-    if (!recipe.cost.every(c=>recipeStock(c)>=c.n)) return false;
+    if (!recipe.cost.every(c=>recipeStock(c,recipe.cost)>=c.n)) return false;
     for (const c of recipe.cost) {
       if(c.type==='coin'){estate.ledger.coins-=c.n;continue;}
       if(c.type==='plant'){crops[c.key]-=c.n;continue;}
-      if(c.type==='item'){items[c.key]-=c.n;continue;}
+      if(c.type==='item'){
+        const ordinary=Math.min(items[c.key]||0,c.n);
+        items[c.key]-=ordinary;
+        if(ordinary<c.n)items[DongfuMarket.fineByKey.get(c.key)]-=c.n-ordinary;
+        continue;
+      }
       if (c.type!=='crop') {
         materials[c.type][c.lv]-=c.n;
         continue;
@@ -5221,7 +5368,7 @@ GameRules.define("combat.armorCurve","护甲折算系数","战斗",20,1,1000000,
     return true;
   }
   function furnaceFee(r){return currentRegion==='sect'&&recipeTrack(r)==='alchemy'?GameRules.get('shop.furnace'):0;}
-  function canAlchemize(r) { return estate.ledger.coins>=furnaceFee(r) && DongfuWorkshop.rank(workshop,recipeTrack(r))>=(r.rank||1) && r.cost.every(c=>recipeStock(c)>=c.n); }
+  function canAlchemize(r) { return estate.ledger.coins>=furnaceFee(r) && DongfuWorkshop.rank(workshop,recipeTrack(r))>=(r.rank||1) && r.cost.every(c=>recipeStock(c,r.cost)>=c.n); }
   function recipeTrack(r) {
     return TALISMAN_RECIPES.includes(r)?'talismans':DongfuWorkshop.recipes.forge.includes(r)?'forge':'alchemy';
   }
@@ -5484,7 +5631,7 @@ GameRules.define("combat.armorCurve","护甲折算系数","战斗",20,1,1000000,
       item.textContent=label+['',' · 采集距离 +24',' · 采集距离 +48'][stage];
       stages.append(item);
     }
-    stages.title='当前采集距离额外 +'+benefits.range+'，每次施法消耗 '+gatherMana()+' 点灵力';
+    stages.title='当前采集距离额外 +'+benefits.range+'，每次采集施法消耗 '+gatherMana()+' 点灵力';
     box.appendChild(stages);if(keepFocus&&!btn.disabled)btn.focus({preventScroll:true});
   }
   function renderHero() {
@@ -5549,43 +5696,94 @@ GameRules.define("combat.armorCurve","护甲折算系数","战斗",20,1,1000000,
   const beastName = key => { const d = BEAST_DEFS.find(x => x.key === key); return d ? d.name : '灵兽'; };
 
   let lastFireAt=-9999,hitFlash=0,incomingDamage=0,combatGrace=0,queuedAttackUntil=0;
+  let heroVitalsUntil=0;
+  const combatVitalsLinger=1800;
   let queuedStrike=null;
   const enemies=[],bullets=[],airSwords=[];
+  let nextFlyingSwordAt=-Infinity;
   const beastStrikes=new WeakMap();
   const isWildBeast=n=>currentRegion.startsWith('wild')&&isBeast(n.type);
   function beastStats(n){
-    return {hp:GameRules.get('beast.baseHp')+GameRules.get('beast.hpStep')*(n.lv-1),atk:GameRules.get('beast.atk')+GameRules.get('beast.atkStep')*n.lv,def:(n.lv-1)*GameRules.get('beast.defStep'),reach:n.type==='sky'?GameRules.get('combat.airReach'):GameRules.get('combat.groundReach')};
+    if(n===sparringBoar)return {hp:n.maxHp,atk:GameRules.get('beast.atk'),def:0,reach:GameRules.get('combat.groundReach')};
+    const ground=n.type==='land',minHits=ground?5:3;
+    const baseHp=GameRules.get('beast.baseHp')+GameRules.get('beast.hpStep')*(n.lv-1);
+    return {hp:Math.max(minHits,baseHp+(ground?GameRules.get('beast.landHpBonus'):0)),minHits,
+      atk:GameRules.get('beast.atk')+GameRules.get('beast.atkStep')*n.lv,def:(n.lv-1)*GameRules.get('beast.defStep'),
+      reach:GameRules.get(ground?'combat.groundReach':'combat.airReach')};
   }
   const damageAfterArmor=(attack,defense)=>Math.max(1,Math.round(attack*GameRules.get('combat.armorCurve')/(GameRules.get('combat.armorCurve')+defense)));
+  function beastDamage(type,power,defense){
+    const rank=SPELL_TYPES.includes(type)?skills[type].lv:1;
+    const scale=GameRules.get(type==='sky'?'combat.airScale':'combat.landScale');
+    const storm=type==='sky'&&equipped.weapon==='eq:stormsword'?GameRules.get('combat.stormScale'):1;
+    return damageAfterArmor(power*(playerStats().atk+rank-1)*scale*storm,defense);
+  }
   function dealBeastHit(n,type,power=1){
-    const stats=beastStats(n),rank=skills[type].lv;
-    const damage=damageAfterArmor(power*(playerStats().atk+rank-1)*(type==='sky'?GameRules.get('combat.airScale'):GameRules.get('combat.landScale'))*(type==='sky'&&equipped.weapon==='eq:stormsword'?GameRules.get('combat.stormScale'):1),stats.def);
-    n.hp=Math.max(0,(n.hp??stats.hp)-damage);n.alert=true;n.nextStrike=gameTime+Math.max(300,(n.nextStrike||0)-gameTime);
+    const stats=beastStats(n),health=n.hp??stats.hp;
+    let damage=beastDamage(type,power,stats.def);
+    if(stats.minHits){
+      // Reserve some health for each remaining contact, while stronger blows still take a larger share.
+      const remaining=Math.max(0,stats.minHits-n.hits);
+      const reserve=remaining*Math.max(1,Math.floor(stats.hp/(2*stats.minHits)));
+      damage=Math.min(damage,health,Math.max(1,health-reserve));
+    }
+    n.hp=Math.max(0,health-damage);n.alert=true;n.nextStrike=gameTime+Math.max(300,(n.nextStrike||0)-gameTime);
+    heroVitalsUntil=gameTime+combatVitalsLinger;
     return damage;
   }
-  function fireForward(){if(usingSpellBar&&selectedSpell==='land')meleeInput();}
-  function meleeInput(point){
-    if(altarRepair||altarMeditating||!COMBAT_ENABLED||!skills.land.lv||editMode||paused||panelOpen||settingsOpen||bootPending||recovering||gather||airCast)return;
-    if(!player.onGround){
-      launchAirSword(point);
-      return;
-    }
-    const face=point&&Math.abs(point.x-player.x-player.w/2)>2?Math.sign(point.x-player.x-player.w/2):player.face;
-    if(melee){
-      if(melee.stage+melee.followUps.length<2)melee.followUps.push(face);
-      return;
-    }
-    beginSwing(gameTime<=comboUntil?comboStage+1:0,face);
+  function fireForward(){meleeInput();}
+  function startSparring(){
+    const gate=gatePoint(),x=gate.x-33;
+    const y=DongfuFootpaths.closest('wild2',x,gate.y);
+    if(y===null){showToast('引渡阵附近缺少可落脚的地面');return;}
+    setPanel(null);respawn(true);player.face=-1;
+    const maxHp=DongfuSwordplay.forms.reduce((sum,f)=>sum+beastDamage('land',f.power,0),0);
+    sparringBoar={id:'sparring-boar',type:'land',lv:1,x,y,face:-1,maxHp,hp:maxHp,
+      state:'ready',alert:true,nextStrike:gameTime+2500};
+    showToast(skills.swordCombo.lv?'面向灵豕，选中斩剑决，连续点击五下打完整套剑招':'面向灵豕，连按 '+keyLabel(keyMap.attack)+' 或连续点按灵豕，接出五段剑招');
   }
-  function launchAirSword(point) {
-    const x=player.x+player.w/2,y=player.y+player.h*.42;
-    const dx=point?point.x-x:player.face,dy=point?point.y-y:0;
-    const length=Math.hypot(dx,dy);
-    if(length<.01||!spendSpellMana())return;
+  function attackFacing(){
+    const left=keys.has(keyMap.left)||keys.has('arrowleft'),right=keys.has(keyMap.right)||keys.has('arrowright');
+    return Number(right)-Number(left)||player.face;
+  }
+  function meleeInput(){
+    if(altarRepair||altarMeditating||!COMBAT_ENABLED||editMode||paused||panelOpen||settingsOpen||bootPending||recovering||gather||airCast)return;
+    const spell=usingSpellBar&&selectedSpell==='swordCombo'?'swordCombo':null;
+    if(melee&&melee.spell!==spell)return;
+    if(spell){
+      if(!skills[spell].lv)return;
+      if(!player.onGround||player.sword)return showToast('请先落地，再施放斩剑决');
+    }else if(!player.onGround){
+      launchAirSword();
+      return;
+    }
+    if(melee){
+      if(melee.stage+melee.followUps<DongfuSwordplay.forms.length-1)melee.followUps++;
+      return;
+    }
+    beginSwing(gameTime<=comboUntil&&comboSpell===spell?comboStage+1:0,spell);
+  }
+  function launchAirSword(point=null,spell=null) {
+    if(playClock()<nextFlyingSwordAt||!hasSpellMana(GameRules.get('combat.flyingSwordMana')))return;
+    const face=point ? (Math.sign(point.x-(player.x+player.w/2))||player.face) : attackFacing();
+    const origin=DongfuCasting.hand(player,'land',face);
+    const dx=point?point.x-origin.x:face,dy=point?point.y-origin.y:0,length=Math.hypot(dx,dy);
+    const ux=length>.01?dx/length:face,uy=length>.01?dy/length:0;
     restStop();stopAltarMeditation();DongfuHit.prime();
     melee=null;comboUntil=-1;comboStage=-1;
-    if(Math.abs(dx)>2)player.face=Math.sign(dx);
-    airCast={start:gameTime,duration:castDuration('land'),face:player.face,feetDistance:player.walk/.09,ux:dx/length,uy:dy/length,released:false};
+    player.face=face;
+    const duration=castDuration('land');
+    airCast={spell,start:gameTime-(spell?duration*DongfuCasting.release:0),duration,face,feetDistance:player.walk/.09,ux,uy,released:false};
+    if(spell)releaseAirSword(airCast);
+  }
+  function releaseAirSword(cast){
+    cast.released=true;
+    if(!spendSpellMana(GameRules.get('combat.flyingSwordMana')))return;
+    nextFlyingSwordAt=playClock()+GameRules.get('combat.flyingSwordInterval');
+    const origin=DongfuCasting.hand(player,'land',cast.face);
+    const shot={...origin,ux:cast.ux,uy:cast.uy};
+    if(cast.spell)airSwords.push({...shot,type:'sky',power:swordDamagePercent(skills[cast.spell].lv)/100});
+    else airSwords.push({...shot,type:'land',power:1,pierced:new Set()});
   }
   // Return the first point of contact along this frame's segment, including side walls.
   function flightContact(x,y,dx,dy,box){
@@ -5602,24 +5800,29 @@ GameRules.define("combat.armorCurve","护甲折算系数","战斗",20,1,1000000,
     if(airCast){
       const elapsed=gameTime-airCast.start;
       if(!airCast.released&&DongfuCasting.phase(elapsed/airCast.duration)!=='windup'){
-        airCast.released=true;
-        airSwords.push({...DongfuCasting.hand(player,'land',airCast.face),ux:airCast.ux,uy:airCast.uy,hit:new Set()});
+        releaseAirSword(airCast);
       }
       if(elapsed>=airCast.duration)airCast=null;
     }
     for(let i=airSwords.length-1;i>=0;i--){
       const sword=airSwords[i],{x,y,ux,uy}=sword,travel=ms*.73,dx=ux*travel,dy=uy*travel;
-      let stop=Infinity;
+      let stop=Infinity,firstHit=null;
       for(const platform of platforms)stop=Math.min(stop,flightContact(x,y,dx,dy,platform));
-      if(resEnabled)for(const node of nodes){
-        if(node.state!=='ready'||sword.hit.has(node.id)||!(isWildBeast(node)||node.type==='land'))continue;
+      if(resEnabled||sparringBoar)for(const node of combatTargets()){
+        if(node.state!=='ready'||sword.pierced?.has(node.id))continue;
+        if(!isWildBeast(node)&&!(sword.pierced&&node.type==='land'))continue;
         const r=nodeRect(node);if(!r)continue;
-        const h=resourceHeight(node),w=Math.min(h*.7,Math.max(r.w,h*.4));
+        const h=resourceHeight(node),w=wildSpirit(node)?r.w:Math.min(h*.7,Math.max(r.w,h*.4));
         const contact=flightContact(x,y,dx,dy,{x:r.x+(r.w-w)/2,y:r.y+r.h-h,w,h});
         if(contact>=Math.min(stop,1+Number.EPSILON))continue;
-        sword.hit.add(node.id);
-        finishGather({type:'land',id:node.id,price:0,face:Math.sign(ux)||player.face,hitX:x+dx*contact,hitY:y+dy*contact,melee:true,power:1});
+        const impact={type:sword.type,id:node.id,price:0,face:Math.sign(ux)||player.face,hitX:x+dx*contact,hitY:y+dy*contact,power:sword.power};
+        if(sword.pierced){
+          sword.pierced.add(node.id);finishGather(impact);
+        }else{
+          firstHit=impact;stop=contact;
+        }
       }
+      if(firstHit)finishGather(firstHit);
       sword.x=x+dx;sword.y=y+dy;
       if(stop<=1||sword.x<0||sword.x>WORLD_W||sword.y<0||sword.y>WORLD_H)airSwords.splice(i,1);
     }
@@ -5627,43 +5830,55 @@ GameRules.define("combat.armorCurve","护甲折算系数","战斗",20,1,1000000,
   function drawAirSwords(){
     for(const {x,y,ux,uy} of airSwords){
       ctx.save();ctx.translate(x,y);ctx.rotate(Math.atan2(uy,ux));
-      DongfuCasting.sword(ctx,gameTime/320);ctx.restore();
+      DongfuCasting.sword(ctx);ctx.restore();
     }
   }
-  function beginSwing(stage,face,previous=melee){
-    if(!spendSpellMana())return;
+  function beginSwing(stage,spell=null,followUps=0){
+    if(spell!=='swordCombo'&&!spendSpellMana())return;
     restStop();stopAltarMeditation();DongfuHit.prime();
-    player.face=face;comboStage=stage;
-    const feetDistance=previous?.face===face?previous.feetDistance:player.walk/.09;
-    melee={stage,face,start:gameTime,timeScale:castDuration('land')/460,checked:0,hit:new Set(),followUps:previous?.followUps??[],feetDistance};
+    const face=attackFacing();
+    player.face=face;comboStage=stage;comboSpell=spell;
+    const power=spell==='swordCombo'?swordDamagePercent(skills[spell].lv)/100:1;
+    melee={stage,face,spell,power,start:gameTime,timeScale:castDuration('land')/460,checked:0,hit:new Set(),followUps};
   }
   function advanceSwing(){
     if(!melee)return;
     const a=melee,f=DongfuSwordplay.forms[a.stage],elapsed=(gameTime-a.start)/a.timeScale;
-    const origin={x:player.x+player.w/2,y:player.y+player.h};
-    if(resEnabled&&elapsed>=f.wind&&a.checked<=f.wind+f.cut){
-      for(const n of nodes){
+    const x=player.x+player.w/2,feetY=player.y+player.h;
+    const origin={x,y:activeSkin==='pixel'?pixelPlayerFoot(x,feetY):feetY};
+    if((resEnabled||sparringBoar)&&elapsed>=f.wind&&a.checked<=f.wind+f.cut){
+      for(const n of combatTargets()){
         if(n.state!=='ready'||a.hit.has(n.id)||!(isWildBeast(n)||n.type==='land'))continue;
         const r=nodeRect(n);if(!r)continue;
-        const h=resourceHeight(n),cx=r.x+r.w/2,feet=r.y+r.h,width=Math.min(h*.7,Math.max(r.w,h*.4));
-        if(!DongfuSwordplay.intersects(a,a.checked,elapsed,HERO_DRAW_H,origin,{x:cx-width/2,y:feet-h,w:width,h}))continue;
-        a.hit.add(n.id);if(a.stage===2)endBeastWindup(n);
-        finishGather({type:'land',id:n.id,price:0,face:a.face,strikeX:0,strikeY:-h*.48,hitX:cx,hitY:feet-h*.48,melee:true,finisher:a.stage===2,power:f.power});
+        const h=resourceHeight(n),cx=r.x+r.w/2,feet=r.y+r.h,width=wildSpirit(n)?r.w:Math.min(h*.7,Math.max(r.w,h*.4));
+        const hit=DongfuSwordplay.contact(a,a.checked,elapsed,HERO_DRAW_H,origin,{x:cx-width/2,y:feet-h,w:width,h});
+        if(!hit)continue;
+        a.hit.add(n.id);
+        if(isWildBeast(n)){
+          const height=DongfuSwordplay.lift(swordReactions.get(n),gameTime);
+          swordReactions.set(n,{stage:a.stage,at:gameTime,scale:a.timeScale,height});
+          if(n===sparringBoar)n.face=a.face;
+          if(f.launch||f.finisher)endBeastWindup(n);
+        }
+        finishGather({type:'land',id:n.id,price:0,face:a.face,hitX:hit.x,hitY:hit.y,melee:true,finisher:f.finisher,power:f.power*a.power});
       }
     }
     a.checked=elapsed;
-    if(elapsed<DongfuSwordplay.duration(f))return;
-    melee=null;comboUntil=a.stage<2?gameTime+285:-1;
-    if(a.followUps.length)beginSwing(a.stage+1,a.followUps.shift(),a);
+    if(elapsed<f.end)return;
+    melee=null;comboUntil=f.finisher?-1:gameTime+285;
+    if(a.followUps>0)beginSwing(a.stage+1,a.spell,a.followUps-1);
   }
   function resetAction(){
+    heroVitalsUntil=0;hitFlash=0;
+    sparringBoar=null;
     openingChest=null;
     melee=null;comboUntil=-1;comboStage=-1;jumpRequest=-1;jumping=false;stairDrop=false;groundAt=-1000;landingAt=-1000;
     landingWeight=0;groundStride=0;groundLean=0;
     airSwords.length=0;airCast=null;
   }
   function updateCombat(){
-    if(!currentRegion.startsWith('wild')||!resEnabled||editMode||paused||panelOpen||gameTime<combatGrace)return;
+    if(sparringBoar?.state==='fading'&&gameTime-sparringBoar.fadeAt>=450)sparringBoar=null;
+    if(!currentRegion.startsWith('wild')||(!resEnabled&&!sparringBoar)||editMode||paused||panelOpen||gameTime<combatGrace)return;
     if(queuedAttackUntil&&!gather){
       const buffered=queuedAttackUntil>=gameTime;queuedAttackUntil=0;
       const aim=queuedStrike;queuedStrike=null;
@@ -5672,24 +5887,33 @@ GameRules.define("combat.armorCurve","护甲折算系数","战斗",20,1,1000000,
         if(r)startGather({x:r.x+r.w/2,y:r.y+r.h-resourceHeight(n)*.45});
       }else if(buffered&&!aim&&(nearbyNode('land')||nearbyNode('sky')))fireForward();
     }
-    for(const n of nodes){
+    for(const n of combatTargets()){
       if(n.state!=='ready'||!isBeast(n.type))continue;
+      if(DongfuSwordplay.lift(swordReactions.get(n),gameTime)>0)continue;
       const r=nodeRect(n);if(!r)continue;
-      const stats=beastStats(n),distance=harvestDistance(r);
-      if(!n.alert && distance<stats.reach*GameRules.get('combat.alert'))n.alert=true;
+      const stats=beastStats(n),distance=harvestDistance(r),kind=wildSpirit(n);
+      const reach=kind?Math.min(stats.reach,(r.w+player.w)/2+(kind.altitude?55:25)):stats.reach;
+      if(n===sparringBoar&&!swordReactions.get(n))n.face=player.x+player.w/2<n.x?1:-1;
+      if(!n.alert && distance<reach*GameRules.get('combat.alert'))n.alert=true;
       if(!n.alert)continue;
       if(distance>GameRules.get('combat.leash')){n.alert=false;endBeastWindup(n);continue;}
+      heroVitalsUntil=gameTime+combatVitalsLinger;
       if(n.strikeAt===undefined){
-        if(distance<=stats.reach&&gameTime>=(n.nextStrike||0)){
+        if(distance<=reach&&gameTime>=(n.nextStrike||0)){
           n.strikeAt=gameTime+GameRules.get('combat.warn');n.braceAt=gameTime;
           n.aimX=player.x+player.w/2;n.aimY=player.y+player.h*.55;
+          if(kind){
+            n.windFace=n.aimX<r.x+r.w/2?-1:1;
+            DongfuWildSpirits.pause(n,gameTime,n.strikeAt-gameTime+300);
+          }
         }
         continue;
       }
       if(gameTime<n.strikeAt)continue;
-      beastStrikes.set(n,{at:gameTime,face:n.aimX<r.x+r.w/2?-1:1});
+      beastStrikes.set(n,{at:gameTime,face:n.windFace||(n.aimX<r.x+r.w/2?-1:1)});
       endBeastWindup(n);n.nextStrike=gameTime+GameRules.get('combat.recover');
-      if(distance>stats.reach+12||Math.hypot(player.x+player.w/2-n.aimX,player.y+player.h*.55-n.aimY)>GameRules.get('combat.dodge'))continue;
+      if(kind&&(player.x>r.x+r.w+4||player.x+player.w<r.x-4||player.y>r.y+r.h+4||player.y+player.h<r.y-4))continue;
+      if(distance>reach+12||Math.hypot(player.x+player.w/2-n.aimX,player.y+player.h*.55-n.aimY)>GameRules.get('combat.dodge'))continue;
       const damage=damageAfterArmor(stats.atk,playerStats().def);
       hp=Math.max(0,hp-damage);incomingDamage=damage;hitFlash=gameTime+520;DongfuHit.hit('hurt');markDirty();
       if(!hp){
@@ -5703,7 +5927,7 @@ GameRules.define("combat.armorCurve","护甲折算系数","战斗",20,1,1000000,
   }
   function endBeastWindup(n){
     if(Number.isFinite(n.braceAt))n.patrolDebt=(n.patrolDebt||0)+Math.max(0,gameTime-n.braceAt);
-    delete n.strikeAt;delete n.braceAt;
+    delete n.strikeAt;delete n.braceAt;delete n.windFace;
   }
   function drawBeastAttackPose(c,n,x,feet,height){
     const strike=beastStrikes.get(n);
@@ -5735,11 +5959,22 @@ GameRules.define("combat.armorCurve","护甲折算系数","战斗",20,1,1000000,
     c.restore();
   }
   function drawCombat(){
+    if(editMode||gameTime>=heroVitalsUntil)return;
+    let x=player.x+player.w/2;
+    let feet=activeSkin==='pixel'?pixelPlayerFoot(x,player.y+player.h):player.y+player.h;
+    if(melee&&!gather&&!airCast){
+      const pose=DongfuSwordplay.actorPose(melee,(gameTime-melee.start)/melee.timeScale,HERO_DRAW_H);
+      x+=pose.x;feet-=pose.lift;
+    }
+    const barY=Math.max(cam.y+2,feet-HERO_DRAW_H-8);
+    ctx.save();ctx.fillStyle='#473d32';ctx.fillRect(x-19,barY,38,6);
+    ctx.fillStyle='#f3ddb0';ctx.fillRect(x-18,barY+1,36,4);
+    ctx.fillStyle='#aa4436';ctx.fillRect(x-18,barY+1,36*clamp(hp/playerStats().maxHp,0,1),4);ctx.restore();
     if(hitFlash<=gameTime)return;
     const age=1-(hitFlash-gameTime)/520;
-    ctx.save();ctx.textAlign='center';ctx.font='bold 13px GameUI,sans-serif';
-    ctx.globalAlpha=Math.min(1,(1-age)*2);ctx.lineWidth=2.5;ctx.strokeStyle='#48372f';ctx.fillStyle='#ffc3a1';
-    const x=player.x+player.w/2,y=player.y-12-age*10;
+    ctx.save();ctx.textAlign='center';ctx.font='bold 10px GameUI,sans-serif';
+    ctx.globalAlpha=Math.min(1,(1-age)*2);ctx.lineWidth=2;ctx.strokeStyle='#48372f';ctx.fillStyle='#ffc3a1';
+    const y=barY-3-age*10;
     const message='−'+incomingDamage;
     ctx.strokeText(message,x,y);ctx.fillText(message,x,y);ctx.restore();
   }
@@ -5783,7 +6018,7 @@ GameRules.define("combat.armorCurve","护甲折算系数","战斗",20,1,1000000,
       const row=body.insertRow();row.insertCell().append(inlineItem(art),name);
       row.insertCell().textContent=need;row.insertCell().textContent=have;row.classList.toggle('short',have<need);
     }
-    for(const c of r.cost)material(recipeLabel(c).split(' ×')[0],ingredientIcon(c),c.n,recipeStock(c));
+    for(const c of r.cost)material(recipeLabel(c).split(' ×')[0],ingredientIcon(c),c.n,recipeStock(c,r.cost));
     const fee=furnaceFee(r);if(fee)material('借炉费',itemArt('spiritCoin'),fee,estate.ledger.coins);
     const action=document.createElement('button');action.type='button';action.className='alc-btn';
     const allowed=canAlchemize(r);
@@ -5799,7 +6034,7 @@ GameRules.define("combat.armorCurve","护甲折算系数","战斗",20,1,1000000,
       const valid=Number.isSafeInteger(count)&&count>=1&&count<=999;
       const years=workYears(r,track);
       timing.textContent=valid?'共 '+Number((years*count).toPrecision(12))+' 游戏年 · '+count*(r.out||1)+' 件':years+' 游戏年／批';
-      action.disabled=!!busy||!allowed||!valid||r.cost.some(c=>recipeStock(c)<c.n*count)||estate.ledger.coins<fee*count;
+      action.disabled=!!busy||!allowed||!valid||r.cost.some(c=>recipeStock(c,r.cost,count)<c.n*count)||estate.ledger.coins<fee*count;
       if(busy)action.textContent=slots.some(slot=>workshop.jobs[slot]?.key===r.key)?'此配方加工中':'工位已满';
     }
     batches.oninput=updateBatch;updateBatch();
@@ -6045,14 +6280,15 @@ GameRules.define("combat.armorCurve","护甲折算系数","战斗",20,1,1000000,
       (ev ? ' · ★' + ev.name : ''));
   }
   function showSpellDetails(type,rank,button) {
-    const row=button.closest('.spell-column'),readout=$('spellReadout');
+    const readout=$('spellReadout');
     $('skillRows').querySelector('[aria-pressed=true]')?.setAttribute('aria-pressed','false');
     button.setAttribute('aria-pressed','true');
-    row.insertBefore(readout,row.querySelector('.spell-glossary'));readout.hidden=false;
+    readout.hidden=false;readout.scrollTop=0;
     const spell=SPELLS[type],manual=manuals.find(book=>book.spell===type&&book.rank===rank);
     $('spellDetailsTitle').textContent=spell.name+' · '+rank+' 级';
     let effect=manual.desc;
-    if(type==='land')effect+=' 连点左键可依次施展横掠、挑月、破云。';
+    if(type==='swordCombo')effect+=' 选中法术后，点击鼠标左键或按 '+keyLabel(keyMap.attack)+' 出招。连招中断后从横斩重新起手。';
+    if(type==='land')effect+=' 连续普攻可依次横斩、回斩、突刺、上挑和跃起下劈。';
     if(type==='land'||type==='sky')effect+=' 本级计入伤害的攻击加成为 '+(rank-1)+' 点。';
     else if(Object.hasOwn(HARVEST_SPELLS,type))effect+=' 本级可采集最高 '+rank+' 级的目标。';
     if(Object.hasOwn(harvestHitCounts,type))effect+=' 采尽本级目标需施法 '+gatherNeed(type,rank)+' 次。';
@@ -6063,11 +6299,11 @@ GameRules.define("combat.armorCurve","护甲折算系数","战斗",20,1,1000000,
     if(type==='nurture')$('spellDetailsSource').textContent='御兽峰白栖云、阵法阁苏照雪均出售此秘籍，售价 '+price+' 灵石。';
     if(FIELD_SPELLS[type])$('spellDetailsEffect').textContent+=' 本级覆盖同排 '+fieldPotsByLevel[rank]+' 盆。';
     if(rank===1&&gardenManuals.includes(type))$('spellDetailsSource').textContent+=' 葛青禾在灵植园入门任务中也会赠予这本秘籍。';
-
+    button.closest('.spell-column').scrollIntoView({block:'nearest'});
   }
   function renderSkills() {
-    const box=$('skillRows'),readout=$('spellReadout');readout.hidden=true;$('skillPanel').append(readout);box.replaceChildren();
-    for(const type of ['ore','wood','herb','till','water','sky','land','nurture']){
+    const box=$('skillRows');$('spellReadout').hidden=true;box.replaceChildren();
+    for(const type of SPELL_TYPES){
       const level=skills[type].lv,row=document.createElement('section');
       row.className='spell-column';
       const title=document.createElement('strong');
@@ -6097,21 +6333,6 @@ GameRules.define("combat.armorCurve","护甲折算系数","战斗",20,1,1000000,
         ranks.append(icon);
       }
       box.append(row);
-      if(!harvestCatalog[type])continue;
-      const table=document.createElement('table');table.className='harvest-list';
-      table.setAttribute('aria-label',RES_SKILL[type]+'图鉴');
-      const heading=table.createTHead().insertRow();
-      for(const label of ['产地','采集物','获得材料','库存']){
-        const th=document.createElement('th');th.scope='col';th.textContent=label;heading.append(th);
-      }
-      const body=table.createTBody();
-      harvestCatalog[type].forEach(({source,material},index)=>{
-        const lv=index+1,location=DongfuRegions.harvestLocation(type,lv);
-        const line=body.insertRow();
-        for(const label of ['Lv'+lv+' '+location,source,material,materials[type][lv]||0])
-          line.insertCell().textContent=label;
-      });
-      const details=document.createElement('details'),summary=document.createElement('summary');summary.textContent=RES_SKILL[type]+'图鉴';details.className='spell-glossary';details.append(summary,table);row.append(details);
     }
   }
 
@@ -6571,6 +6792,7 @@ GameRules.define("combat.armorCurve","护甲折算系数","战斗",20,1,1000000,
     stopAltarMeditation();
     storedScenes[currentRegion]={platforms,buildings,nodes};
     resetAction();currentRegion=region; setRegionBounds(region); pathCursor=null;
+    if(region==='wild2')DongfuSwordplay.prepareBoar();
     if(region==='world' && !usesIllustratedHome())DongfuMapStream.reset();
     if(!editMode&&!bootPending&&!recovering)questBook.visit(region);
     document.body.dataset.region=region;
@@ -6593,7 +6815,7 @@ GameRules.define("combat.armorCurve","护甲折算系数","战斗",20,1,1000000,
   function coreSnapshot() {
     const main=sceneForSave('world');
     // savedAt 是「本次打开游戏后累计的游戏内毫秒」，不是真实时钟；暂停 / 关闭页面时不推进
-    return { v:2, worldEdition:DongfuRegions.version, baseSceneBuild:bundledScene.baseSceneBuild, regionVersion:1, homeIslandVersion:1, baguaVersion:1, homeLayoutVersion:8, sectIslandVersion:DongfuSectIsland.version, walkVersion:3, wildIllustrationVersion:2, bambooGroveVersion:2, bambooSuppliesVersion:1, savedAt: Math.round(gameTime), savedYear: worldYear(),
+    return { v:2, worldEdition:DongfuRegions.version, baseSceneBuild:bundledScene.baseSceneBuild, regionVersion:1, homeIslandVersion:1, baguaVersion:1, homeLayoutVersion:8, sectIslandVersion:DongfuSectIsland.version, walkVersion:3, wildIllustrationVersion:2, bambooGroveVersion:2, bambooSuppliesVersion:1, bambooSpiritsVersion:1, savedAt: Math.round(gameTime), savedYear: worldYear(),
       savedSeason: SEASONS[worldSeason()], platforms:main.platforms, buildings:main.buildings, sectScene:sceneForSave('sect'), wildScenes:wildSnapshot(), backgrounds,
       spriteSize, spriteScaleMap, gridSize, bgDim, bgFit, worldBg, worldFit,
       baseStamp:activeBase.writtenAt||0,skills,starterResourceLayout,homeIsletResources:1,clearedHome:[...clearedHome],nursery:pendingNurserySnapshot(),heroName, materials, nodes:main.nodes, resEnabled, resourceSizes:sizeSnapshot(), gameTime, spriteNames, mana, items,
@@ -6652,7 +6874,7 @@ GameRules.define("combat.armorCurve","护甲折算系数","战斗",20,1,1000000,
     skills=restoreSkills(d.skills||{});
     items = {...defaultItems(),...d.items};
     const oldBooks={};
-    for(const spell of SPELL_TYPES){
+    for(const spell of SAVED_SPELL_TYPES){
       const limit=maxSpellRank(spell),old='book_'+spell,n=Math.max(0,Math.floor(Number(items[old])||0)),first=Math.min(limit,skills[spell].lv+1);
       oldBooks[old]=bookKey(spell,first);
       for(let rank=first,left=n;rank<=limit&&left;rank++){
@@ -6762,7 +6984,7 @@ GameRules.define("combat.armorCurve","护甲折算系数","战斗",20,1,1000000,
   }
   function configSnapshot() {
     const main=sceneForSave('world'), sect=sceneForSave('sect');
-    return { app:'wb-2d-game-config', v:1, worldEdition:DongfuRegions.version, baseSceneBuild:bundledScene.baseSceneBuild, writtenAt:Date.now(), regionVersion:1, homeIslandVersion:1, baguaVersion:1, homeLayoutVersion:8, sectIslandVersion:DongfuSectIsland.version, walkVersion:3, wildIllustrationVersion:2, bambooGroveVersion:2, bambooSuppliesVersion:1, savedAt: Math.round(gameTime),
+    return { app:'wb-2d-game-config', v:1, worldEdition:DongfuRegions.version, baseSceneBuild:bundledScene.baseSceneBuild, writtenAt:Date.now(), regionVersion:1, homeIslandVersion:1, baguaVersion:1, homeLayoutVersion:8, sectIslandVersion:DongfuSectIsland.version, walkVersion:3, wildIllustrationVersion:2, bambooGroveVersion:2, bambooSuppliesVersion:1, bambooSpiritsVersion:1, savedAt: Math.round(gameTime),
       savedYear: worldYear(), savedSeason: SEASONS[worldSeason()],
       platforms:main.platforms, buildings:main.buildings, sectScene:{platforms:sect.platforms,buildings:sect.buildings}, wildScenes:wildSnapshot(true),
       backgrounds, spriteSize, spriteScaleMap, spriteNames,
@@ -7545,9 +7767,10 @@ GameRules.define("combat.armorCurve","护甲折算系数","战斗",20,1,1000000,
         groundStride=player.onGround?Math.min(8,Math.hypot(dx,player.y-beforeGroundY)):0;
         if(groundStride>.02){
           player.walk+=groundStride*.09;
-          const action=melee||gather||airCast;
+          const action=gather||airCast;
           if(action)action.feetDistance+=groundStride*(Math.abs(dx)>.02?Math.sign(dx)*action.face:1);
-          if(Math.abs(dx)>.02&&!melee)player.face=Math.sign(dx);
+          // Each swing locks its own facing; movement sets the facing for the next input.
+          if(Math.abs(dx)>.02)player.face=Math.sign(dx);
         }
         // On a reversal, keep the feet planted while the upper body shifts its weight.
         const leanTarget=player.onGround&&ax ? ax*.12 : 0;
@@ -7691,14 +7914,18 @@ GameRules.define("combat.armorCurve","护甲折算系数","战斗",20,1,1000000,
   }
   function bakedSite(b) {
     if (currentRegion==='sect') return usesSectFacade(b) && DongfuSectIsland.baked(b);
-    return usesIllustratedHome() && (b.key===DongfuHome.baguaKey ||
-      !!DongfuHome.siteOf(b) && spriteAssets[b.key]===stockArt.spriteAssets[b.key]);
+    return usesIllustratedHome() && isHomeSite(b);
+  }
+  function isHomeSite(b) {
+    return b.key===DongfuHome.baguaKey ||
+      !!DongfuHome.siteOf(b) && spriteAssets[b.key]===stockArt.spriteAssets[b.key];
   }
   function paintRegion(c,x,y,w,h) {
     const season=worldSeason(),name=DongfuMapStream.key(currentRegion,season);
     const preview=getImg('terrain-preview:'+name,DongfuMapStream.terrainThumb(currentRegion,season));
     if(c===ctx) {
-      DongfuMapStream.draw(c,name,{x:cam.x,y:cam.y,w:CAM_W,h:CAM_H},preview);
+      const wind=mode==='play'&&!editMode&&!reduceSwordMotion.matches;
+      DongfuMapStream.draw(c,name,{x:cam.x,y:cam.y,w:CAM_W,h:CAM_H,keepAll:panelOpen==='bigmap'},preview,wind?playClock():null);
     } else if(c.canvas===$('bigMap') && c.canvas.width>512) {
       c.save();c.translate(x,y);c.scale(w/WORLD_W,h/WORLD_H);
       DongfuMapStream.draw(c,name,{x:0,y:0,w:WORLD_W,h:WORLD_H},preview);
@@ -7711,21 +7938,24 @@ GameRules.define("combat.armorCurve","护甲折算系数","战斗",20,1,1000000,
   }
   function paintHome(c,x,y,w,h) {
     paintRegion(c,x,y,w,h);
-    const relief=getImg('home-cliff-light','pixel/regions/courtyard-relief.webp');
-    if(usable(relief))c.drawImage(relief,x,y,w,h);
     c.save();c.translate(x,y);c.scale(w/1920,h/1080);
-    for(const building of buildings){
-      if(!bakedSite(building) || building.alpha===0)continue;
+    paintHomeOverlay(c,buildings);
+    c.restore();
+  }
+  function paintHomeOverlay(c,homeBuildings) {
+    const relief=getImg('home-cliff-light','pixel/regions/courtyard-relief.webp');
+    if(usable(relief))c.drawImage(relief,0,0,1920,1080);
+    for(const building of homeBuildings){
+      if(!isHomeSite(building) || building.alpha===0)continue;
       const role=building.key===DongfuHome.baguaKey?'bagua':DongfuHome.siteOf(building);
       const level=role==='terrace'?altarLevel:role==='bagua'?estateStage('talismans'):estateMeta[role]?estateStage(role):0;
       const stock=DongfuHomeTerrain.sites[role].rect;
-      drawEstateArt(c,role,level,role==='terrace'?customAltar:illustratedHomeContact(building),building.flip,building.alpha,
+      drawEstateArt(c,role,level,role==='terrace'?customAltar:DongfuHomeDetails.contact(building),building.flip,building.alpha,
         Math.min(building.w/stock.w,building.h/stock.h));
     }
     drawEstateArt(c,'nursery',estate.levels.nursery,nurseryDoor);
     drawScenery(c);
     DongfuHomeDetails.drawCloudSteps(c,'world');
-    c.restore();
   }
   function drawEstateArt(c,role,level,anchor,flip=false,alpha=1,scale=1){
     const variants=DongfuEstateArt[role];
@@ -8313,13 +8543,10 @@ GameRules.define("combat.armorCurve","护甲折算系数","战斗",20,1,1000000,
       if(airCast){
         const progress=(gameTime-airCast.start)/airCast.duration,hand=DongfuCasting.hand(player,'land',airCast.face);
         DongfuCasting.windup(ctx,'land',hand.x,hand.y,airCast.face,progress/DongfuCasting.release);
-        DongfuCasting.label(ctx,SPELLS.land.name,cx,y+h-HERO_DRAW_H-5,progress);
       }
     }else if(melee){
-      const gait=moving?DongfuHeroSequence.runPhase(melee.feetDistance):undefined;
       const elapsed=(gameTime-melee.start)/melee.timeScale;
-      poseDrawn=DongfuSwordplay.draw(ctx,cx,y+h,HERO_DRAW_H,melee,elapsed,gait);
-      DongfuCasting.label(ctx,SPELLS.land.name,cx,y+h-HERO_DRAW_H-5,elapsed/DongfuSwordplay.duration(DongfuSwordplay.forms[melee.stage]));
+      poseDrawn=DongfuSwordplay.draw(ctx,cx,y+h,HERO_DRAW_H,melee,elapsed);
     }else if((manualStudy||!resting)&&drawHeldHero(ctx,cx,y+h+bob,HERO_DRAW_H,flightFace,moving&&player.onGround?DongfuHeroSequence.runPhase(player.walk/.09):undefined)){
       poseDrawn=true;
     }else if(!player.sword&&!resting&&!recall){
@@ -8387,6 +8614,7 @@ GameRules.define("combat.armorCurve","护甲折算系数","战斗",20,1,1000000,
     ctx.save(); ctx.scale(zoom, zoom);
     const density=zoom*dpr;
     ctx.translate(-Math.round(cam.x*density)/density,-Math.round(cam.y*density)/density);
+    if(!paused&&!editMode)DongfuHit.shake(ctx,zoom);
 
     drawCellBackgrounds();
     const bambooLife=currentRegion==='wild2' && mode==='play' && activeSkin==='pixel' && !editMode;
@@ -8846,7 +9074,7 @@ GameRules.define("combat.armorCurve","护甲折算系数","战斗",20,1,1000000,
     hudText('regionName',DongfuRegions.title(currentRegion));
     const fh = $('farmHint');
     if(fh){
-      const active=!openingActive()&&!editMode&&!panelOpen&&!paused&&!gardenActive&&!pastureActive;
+      const active=!altarMeditating&&!openingActive()&&!editMode&&!panelOpen&&!paused&&!gardenActive&&!pastureActive;
       const interaction=active?worldInteraction():null;
       const target=interaction?.kind==='altar'&&!altarLevel?null:interaction;
       fh.classList.toggle('on',!!target);
@@ -8906,8 +9134,11 @@ GameRules.define("combat.armorCurve","护甲折算系数","战斗",20,1,1000000,
       hudText('manaBigSub',text);
       manaStatus.title = realmName() + (need ? ' · 修为 ' + Math.floor(realmExp) + ' / ' + need : ' · 圆满');
     } else {
-      hudText('manaBigSub',flyingNow ? '御剑飞行中 · 灵力 -' + swordDrain + '/秒' : inside?'每次施法消耗 '+gatherMana()+' 点灵力 · 播种消耗种子':
-        '施法每次 -' + gatherMana() + ' 点 · 御剑 -' + swordDrain + '/秒 · 修仙台 +' + cultivateRecovery + '/秒');
+      let castHint='采集施法每次 -'+gatherMana()+' 点';
+      if(usingSpellBar&&selectedSpell==='swordCombo')castHint='斩剑决不消耗灵力';
+      if(usingSpellBar&&selectedSpell==='flyingSword')castHint=flyingSwordTerms();
+      hudText('manaBigSub',flyingNow ? '御剑飞行中 · 灵力 -' + swordDrain + '/秒' : inside?'园内施法每次消耗 '+gatherMana()+' 点灵力 · 播种消耗种子':
+        castHint+' · 御剑 -' + swordDrain + '/秒 · 修仙台 +' + cultivateRecovery + '/秒');
       manaStatus.removeAttribute('title');
     }
     renderClock();
@@ -9277,7 +9508,15 @@ GameRules.define("combat.armorCurve","护甲折算系数","战斗",20,1,1000000,
     if (ae && isTyping(ae)) ae.blur();
     if(sceneryOpen){sceneryClick(e);return;}
     if (!editMode) {
-      if(e.button===0&&usingSpellBar)startGather(toWorld(e));
+      if(e.button!==0)return;
+      const point=toWorld(e);
+      if(sparringBoar?.state==='ready'&&!(usingSpellBar&&selectedSpell==='flyingSword')){
+        const r=nodeRect(sparringBoar);
+        if(Math.abs(point.x-sparringBoar.x)<=r.w/2+8&&point.y>=r.y-8&&point.y<=sparringBoar.y+6){
+          meleeInput();return;
+        }
+      }
+      if(usingSpellBar)startGather(point);
       return;
     }
     const v = toView(e), w = toWorld(e);
@@ -10360,6 +10599,13 @@ GameRules.define("combat.armorCurve","护甲折算系数","战斗",20,1,1000000,
     itemPose={key:'crop:'+beastFeedKey,mode:'投料',at:performance.now()};
     renderQuickBar();markDirty();return true;
   }
+  function rollPetProduce(rank,random=Math.random){
+    if(!rank)return {ordinary:2,fine:0};
+    const odds=nurtureOdds(rank);
+    const total=2+Number(random()<odds.extra/100);
+    const fine=Number(random()<odds.fine/100);
+    return {ordinary:total-fine,fine};
+  }
   function settlePetMeal(pet,year,at){
     if(pet.fedYear!==year||pet.settledYear===year)return;
     if(pet.growth<3){
@@ -10368,12 +10614,20 @@ GameRules.define("combat.armorCurve","护甲折算系数","战斗",20,1,1000000,
     }
     pet.settledYear=year;
     const product=pet.growth===3&&DongfuProduction.animals.find(a=>a.beast===eggKinds[pet.kind]);
-    if(product){items[product.key]=(items[product.key]||0)+2;notifyGain(product.name,2);}
+    if(!product)return;
+    const {ordinary,fine}=rollPetProduce(skills.nurture.lv);
+    items[product.key]=(items[product.key]||0)+ordinary;
+    notifyGain(product.name,ordinary);
+    if(fine){
+      const key=DongfuMarket.fineByKey.get(product.key);
+      items[key]=(items[key]||0)+fine;
+      notifyGain(itemName(key),fine);
+    }
   }
   function nurturePet(index){
     const pet=nursery.pens[index];
     if(!pet?.hatched||pet.growth>=3)return '请选择已破壳的幼兽或成长体';
-    if(!usingSpellBar||selectedSpell!=='nurture'||!skills.nurture.lv)return '请先选中养灵诀';
+    if(!usingSpellBar||selectedSpell!=='nurture'||!skills.nurture.lv)return '请先选中'+SPELLS.nurture.name;
     if(!spendSpellMana())return '灵力不足，施法需要 '+gatherMana()+' 点';
     pet.caredUntil=gameTime+YEAR_MS;
     settlePetMeal(pet,Math.floor(gameTime/YEAR_MS),gameTime);
@@ -10404,7 +10658,7 @@ GameRules.define("combat.armorCurve","护甲折算系数","战斗",20,1,1000000,
         if(sprite)drawResourceFrame(c,sprite,0,x-w/2,y-h,w,h);
       },
       rank:type=>skills[type]?.lv||1,gatherTool:()=>usingSpellBar?selectedSpell:null,
-      nurture:i=>nurturePet(offset+i),isCared:p=>p.caredUntil>gameTime,
+      nurtureName:SPELLS.nurture.name,nurture:i=>nurturePet(offset+i),isCared:p=>p.caredUntil>gameTime,
       clearDebris(i,type){
         const bit=type==='ore'?1:type==='wood'?2:0,id=offset+i;
         if(!bit||!(nursery.debris[id]&bit))return '';
@@ -10414,7 +10668,7 @@ GameRules.define("combat.armorCurve","护甲折算系数","战斗",20,1,1000000,
         nursery.debrisHits[id][type]=hits;markDirty();updateHud();
         if(hits<need)return {hit:true,message:harvestEntry(type,1).source+' · '+hits+' / '+need};
         nursery.debris[id]&=~bit;nursery.debrisHits[id][type]=0;
-        const drops=awardHarvest(type,1,GameRules.get('gather.base')-1);markDirty();renderBag();updateHud();
+        const drops=awardHarvest(type+':1',GameRules.get('gather.base')-1);markDirty();renderBag();updateHud();
         return {hit:true,message:dropSummary(drops)+(nursery.debris[id]?'':' · 兽栏已清理，可安放灵兽蛋')};
       },
       pens,species:eggKinds,availableKinds:[...pastureKinds,...Object.keys(eggKinds).filter(k=>!pastureKinds.includes(k)&&items[eggItem(k)]>0)],
@@ -10459,7 +10713,7 @@ GameRules.define("combat.armorCurve","护甲折算系数","战斗",20,1,1000000,
     keys.clear();player.vx=0;
     DongfuMeditation.choose(gameTime,YEAR_MS,CYCLE_YEARS,duration=>{
       const gains=meditationGains={exp:0,qi:0,mana:0};
-      if(duration===0){altarMeditating=true;restingInPlace=false;estate.ledger.milestones.meditate=true;markDirty();invalidateScene();updateHud();headNotice('入定 · 按 '+keyLabel(keyMap.interact)+' 起身');return;}
+      if(duration===0){altarMeditating=true;restingInPlace=false;estate.ledger.milestones.meditate=true;markDirty();invalidateScene();updateHud();return;}
       altarMeditating=atAltar;restingInPlace=!atAltar;restClock=cultivateAcc=0;
       // Advance one second at a time so boosts and annual harvests expire at their proper dates.
       for(let remaining=duration;remaining>0;remaining-=1000){
@@ -11046,7 +11300,23 @@ GameRules.define("combat.armorCurve","护甲折算系数","战斗",20,1,1000000,
   }
   // 启动提示带版本号，便于确认浏览器加载的是最新 index.html；键位以当前默认值为准
 
-
+  // 本地客户端退出探测：每 2 秒发心跳，关闭窗口时发退出信标。
+  // 客户端据此结束后台服务，避免关掉 EXE 后残留进程；普通浏览器打开时请求失败会被静默忽略。
+  (function clientHeartbeat() {
+    const ping = () => {
+      try { fetch('./__ping', { cache: 'no-store' }).catch(() => {}); } catch (e) {}
+    };
+    ping();
+    setInterval(ping, 2000);
+    const bye = () => {
+      try {
+        if (navigator.sendBeacon) navigator.sendBeacon('./__bye', '');
+        else fetch('./__bye', { cache: 'no-store', keepalive: true }).catch(() => {});
+      } catch (e) {}
+    };
+    window.addEventListener('pagehide', bye);
+    window.addEventListener('beforeunload', bye);
+  })();
 });
 </script>
 <style>

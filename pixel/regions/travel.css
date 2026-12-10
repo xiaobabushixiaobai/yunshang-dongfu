@@ -7,7 +7,7 @@
 #travelClose{color:#f7ddae;border:1px solid #786c55;border-radius:4px;padding:5px 13px;background:#353a34;cursor:pointer}
 #travelRoutes{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px}
 #travelRoutes button{cursor:pointer;position:relative;display:flex;flex-direction:column;justify-content:end;aspect-ratio:1.8;overflow:hidden;text-align:left;border:1px solid #887857;border-radius:4px;color:#fff4d7;background:#354242;padding:8px 12px;font-family:inherit}
-#travelRoutes button img{width:100%;height:100%;position:absolute;inset:0;object-fit:cover}
+#travelRoutes button :is(img,canvas){width:100%;height:100%;position:absolute;inset:0;object-fit:cover;pointer-events:none}
 #travelRoutes button::before{content:"";position:absolute;inset:0;z-index:1;background:linear-gradient(transparent 20%,rgba(14,24,24,.9) 100%)}
 #travelRoutes button span,#travelRoutes button strong{position:relative;z-index:2;text-shadow:0 1px 3px #15180f}
 #travelRoutes button strong{font-size:clamp(16px,2.2cqw,22px);letter-spacing:.08em}

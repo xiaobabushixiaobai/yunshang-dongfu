@@ -235,6 +235,8 @@ window.openDongfuGarden=api=>{
     p.step+=groundTravel;
     if(cast)cast.feetDistance+=groundTravel*dx*cast.face;
     view.frame(p.x,p.y,dt);
+    // Keep the upper two rows of the right bank clickable under the quest tracker.
+    room.classList.toggle('near-tracker',p.x>1100&&p.y<floors[1]+100);
     const hovered=hit(pointer);aim=hovered<0?null:hovered;
     const focus=cast?.index??aim,anchor=cells[focus],activeTool=cast?.type??tool;
     const span=anchor&&activeTool&&Math.hypot(anchor.x+anchor.w/2-p.x,anchor.y-p.y)<=api.reach(activeTool)?api.span(focus,activeTool):[];

@@ -84,7 +84,9 @@ window.DongfuMapStream = (() => {
 
     while(inFlight<2 && queue.length){
 
-      const {t,decode,finish}=queue.shift();
+      // An arrival view or a tile that just entered the camera takes priority over lookahead.
+      const urgent=queue.findIndex(job=>!job.t.cancelled&&!job.t.ahead);
+      const {t,decode,finish}=queue.splice(Math.max(0,urgent),1)[0];
 
       if(t.cancelled){finish(false);continue;}
 
@@ -114,15 +116,18 @@ window.DongfuMapStream = (() => {
   }
 
 
-  function load(s,row,col){
+  function load(s,row,col,ahead=false){
 
     const id=row*cols+col;
 
     const old=s.tiles.get(id);
 
-    if(old && (!old.failedAt || performance.now()-old.failedAt<3500))return old;
+    if(old && (!old.failedAt || performance.now()-old.failedAt<3500)){
+      old.ahead=ahead;
+      return old;
+    }
 
-    const t={id,col,row,image:null,inputs:[],ready:false,cancelled:false,failedAt:0};
+    const t={id,col,row,ahead,image:null,inputs:[],ready:false,cancelled:false,failedAt:0};
 
     s.tiles.set(id,t);
 
@@ -166,9 +171,17 @@ window.DongfuMapStream = (() => {
 
     for(let row=top;row<bottom;row++)for(let col=left;col<right;col++)batch.push(load(s,row,col));
 
-    // Release outgoing decoded surfaces first. Keep a small margin for reversing direction.
-
-    const keep=new Set(batch.map(t=>t.id)), limit=Math.max(6,batch.length);
+    // Start decoding half a tile before the camera reaches a seam. Keep only this
+    // neighbourhood plus a short reverse margin, never wait on it to enter a map.
+    const keep=new Set(batch.map(t=>t.id));
+    const x0=Math.max(0,Math.floor(view.x/tileW-.5)),y0=Math.max(0,Math.floor(view.y/tileH-.5));
+    const x1=Math.min(cols,Math.ceil((view.x+view.w)/tileW+.5)),y1=Math.min(rows,Math.ceil((view.y+view.h)/tileH+.5));
+    for(let row=y0;row<y1;row++)for(let col=x0;col<x1;col++){
+      if(keep.has(row*cols+col))continue;
+      keep.add(load(s,row,col,true).id);
+    }
+    // The full map and the camera draw from the same sheet while that panel is open.
+    const limit=view.keepAll?rows*cols:Math.max(9,keep.size);
 
     for(const [id,t] of s.tiles){
 
@@ -202,12 +215,15 @@ window.DongfuMapStream = (() => {
 
   function reset(){cancel();drop(active);active=null;}
 
-  function draw(c,name,view,preview){
+  function draw(c,name,view,preview,windTime){
 
     const batch=visible(activate(name),view);
 
     const missing=batch.some(t=>!t.ready);
 
+    c.save();
+    c.imageSmoothingEnabled=true;
+    c.imageSmoothingQuality='high';
     if(missing){
 
       if(preview?.complete && preview.naturalWidth)c.drawImage(preview,0,0,W,H);
@@ -221,10 +237,6 @@ window.DongfuMapStream = (() => {
     const snapX=x=>(Math.round(transform.a*x+transform.e)-transform.e)/transform.a;
 
     const snapY=y=>(Math.round(transform.d*y+transform.f)-transform.f)/transform.d;
-
-    c.save();
-
-    c.imageSmoothingEnabled=transform.a<pixelsW/tileW || transform.d<pixelsH/tileH;
 
     c.imageSmoothingQuality='medium';
 
@@ -242,6 +254,7 @@ window.DongfuMapStream = (() => {
 
     c.restore();
 
+    if(windTime!=null)DongfuReedWind.draw(c,active,view,windTime);
     return !missing;
 
   }

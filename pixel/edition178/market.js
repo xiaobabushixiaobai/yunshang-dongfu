@@ -27,10 +27,16 @@
     copperRing:'frostCore',mapleChest:'starCore',copperDisk:'sealBlank',fireCharm:'rainSeal',
     mapleFireCharm:'harvestSeal',copperWard:'veinSeal',ironQiCharm:'qiTalisman'
   };
+  const fineByKey=new Map();
   for(const animal of DongfuProduction.animals){
+    const fineKey=animal.key+'Fine';
+    fineByKey.set(animal.key,fineKey);
     items.push({key:animal.key,name:animal.name,kind:'养殖材料',artKey:icons[animal.key],
-      desc:'灵兽园内的'+animal.beast+'成年后，每年食用稻谷可产出两份。'});
+      desc:animal.beast+'成年后每年进食产出两份。习得御兽诀后有机会增产或收获上品。'});
+    items.push({key:fineKey,name:'上品·'+animal.name,kind:'养殖材料',artKey:icons[animal.key],baseMaterial:animal.key,
+      desc:animal.beast+'产出的上品材料。可高价出售，也可代替普通'+animal.name+'，制作时优先使用普通材料。'});
     sellPrices[animal.key]=30;
+    sellPrices[fineKey]=45;
   }
   for(const r of DongfuProduction.all){
     sellPrices[r.key]=r.price;
@@ -62,7 +68,7 @@
   GameRules.table('market.raw','各级原料收购价',rawPrices);
   GameRules.table('market.gear','装备收购价',gearPrices);
   window.DongfuMarket={
-    items,scrapByType,sellPrices,rawPrices,gearPrices,
+    items,scrapByType,sellPrices,rawPrices,gearPrices,fineByKey,
     get qualityPercent(){return GameRules.get('market.quality');},
     get corePrice(){return GameRules.get('market.core');}
   };

@@ -1,5 +1,5 @@
 // A depleted gathering node rolls each item separately. Beasts use their own tables.
-window.createHarvestDrops=function(sources,rewards){
+window.createHarvestDrops=function(sources,rewards,spiritRewards=new Map()){
   const choices=new Map(rewards),sourcesByKey=new Map(sources);
   let custom={};
   function gatheringRows(id){
@@ -9,6 +9,7 @@ window.createHarvestDrops=function(sources,rewards){
     return {count:GameRules.get('gather.count.'+id),chance:override<0?DongfuMarket.qualityPercent:override,override,scrap};
   }
   function defaults(key){
+    if(spiritRewards.has(key))return [{key:spiritRewards.get(key),qty:1,chance:50}];
     const [type,lv]=key.split(':');
     const bonus=type==='wood'?'seed_goldTree':type==='ore'?'mat:wood:'+lv:'pill10';
     return [{key:'mat:'+key,qty:type==='ore'||type==='wood'?2:1,chance:100},
@@ -67,7 +68,7 @@ window.createHarvestDrops=function(sources,rewards){
       dlg.querySelector('[data-add]').hidden=Boolean(gathering);
       dlg.querySelector('p').textContent=gathering?'采完一处才结算。每件单独抽取正材或杂料。概率留空时沿用通用设置。':'每项独立判定，100% 必得，0% 停用。';
     }
-    select.onchange=refresh;dlg.querySelector('[data-add]').onclick=()=>add({key:'mat:'+select.value,qty:1,chance:100});
+    select.onchange=refresh;dlg.querySelector('[data-add]').onclick=()=>add({key:spiritRewards.get(select.value)||'mat:'+select.value,qty:1,chance:100});
     dlg.querySelector('[data-close]').onclick=()=>dlg.close();
     form.onsubmit=e=>{e.preventDefault();
       if(gatheringRows(select.value)){

@@ -18,6 +18,20 @@
   const limit = (n,min,max) => Math.max(min,Math.min(n,max));
 
   const grade = id => wildIds.indexOf(id)+1;
+  // Existing bamboo ledges, including a short patrol just west of the arrival gate.
+  const spiritSites={
+    202201:['land','mushroom'],202002:['land','bamboo'],202117:['land','turtle'],
+    202084:['sky','moth'],202093:['sky','ray']
+  };
+  function spiritKey(region,pid,type){
+    const site=region==='wild2'&&spiritSites[pid];
+    return site&&site[0]===type ? site[1] : null;
+  }
+  function addSpiritSite(region,p){
+    const site=region==='wild2'&&spiritSites[p.id];
+    if(!site||p.res?.[site[0]]?.on)return p;
+    return {...p,res:{...p.res,[site[0]]:{on:true,min:1,max:1,count:1}}};
+  }
   function harvestLocation(type,level) {
     if (['ore','wood','herb'].includes(type) && level<=2)
       return level===1 ? [title('world')+'外围浮岛',title('wild2')].join('、') : title('wild2');
@@ -41,7 +55,7 @@
 
       }
 
-      return {id:200000+1000*lv+(d.sourceIndex??i),x:d.x,y:d.y,w:d.w,h:16,res:d.types ? res : null};
+      return addSpiritSite(id,{id:200000+1000*lv+(d.sourceIndex??i),x:d.x,y:d.y,w:d.w,h:16,res:d.types ? res : null});
 
     }), buildings:[], nodes:[]};
 
@@ -55,7 +69,7 @@
 
     return withIsletResources({app:'wb-2d-game-config',v:1,worldEdition:version,baseSceneBuild:156,homeLayoutVersion:8,baguaVersion:1,sectIslandVersion:DongfuSectIsland.version,regionVersion:1,homeIslandVersion:1,walkVersion:3,wildIllustrationVersion:2,bambooGroveVersion:2,bambooSuppliesVersion:1,
 
-      platforms,buildings,sectScene,wildScenes:newWilds(),backgrounds:{},spriteNames,
+      bambooSpiritsVersion:1,platforms,buildings,sectScene,wildScenes:newWilds(),backgrounds:{},spriteNames,
 
       gridSize:40,bgDim:0,bgFit:'cover',worldFit:'stretch',worldBg:{type:'asset',key:'realm:sky'},resEnabled:true,
 
@@ -107,10 +121,23 @@
 
   }
 
-  function hasPlantedSpacing(id,p,type,count) {
-    if (id!=='wild2') return false;
+  // World-space centres on painted ledges. Keep roots off step edges and spikes,
+  // and interleave the two herb beds sharing the same walk.
+  const bambooSites={
+    201:[1460,1622],202:[1168,1328],203:[1160,1236,1310],
+    207:[430,548,618],208:[746,902,998],209:[454,584,710],
+    1:[175,290,405],127:[1430,1600,1730],205:[1688,1844],
+    3:[918,1058,1190],105:[178,398],204:[1244,1520],
+    4:[1524],132:[519,649],206:[452,566]
+  };
+  function plantedOffsets(id,p,type) {
+    if (id!=='wild2')return null;
     const deck=survey(id).get(p.id);
-    return deck?.count===count && deck.types.includes(type) && stockSupport(id,p);
+    const rule=p.res?.[type],sites=bambooSites[deck?.sourceIndex];
+    if(!sites||!deck.types.includes(type)||!rule?.on||rule.count!==sites.length||
+       rule.min!==deck.level||rule.max!==deck.level||!stockSupport(id,p))return null;
+    const width=26+deck.level*4;
+    return sites.map(x=>(x-p.x-width/2)/(p.w-width));
   }
 
   // Build 158 stock supports, keyed by region and the stock platform id suffix.
@@ -241,6 +268,12 @@
     return {...data,platforms,homeIsletResources:1};
   }
   function migrate(data) {
+    const result=migrateBambooSupplies(data),scene=result.wildScenes?.wild2;
+    if(result.bambooSpiritsVersion>=1||!Array.isArray(scene?.platforms))return result;
+    const platforms=scene.platforms.map(p=>stockSupport('wild2',p)?addSpiritSite('wild2',p):p);
+    return {...result,bambooSpiritsVersion:1,wildScenes:{...result.wildScenes,wild2:{...scene,platforms}}};
+  }
+  function migrateBambooSupplies(data) {
     const result=migrateBambooRoutes(data);
     const scene=result.wildScenes?.wild2;
     if(result.bambooSuppliesVersion>=1||!Array.isArray(scene?.platforms))return result;
@@ -338,7 +371,7 @@
 
   }
 
-  window.DongfuRegions={stockSupport,groundForNode,hasPlantedSpacing,migrate,ids,playable,wildIds,title,bounds,grade,version,landscape,freshBase,harvestLocation};
+  window.DongfuRegions={stockSupport,groundForNode,plantedOffsets,spiritKey,migrate,ids,playable,wildIds,title,bounds,grade,version,landscape,freshBase,harvestLocation};
 
 })();
 

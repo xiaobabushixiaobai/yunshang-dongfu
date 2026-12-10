@@ -3,7 +3,7 @@ window.DongfuHeroSequence=(()=>{
   const files=new Map();
   const count=30,cell=480,columns=6;
   const loops=new Set(['run','run-feet','idle','flight','recall','meditate']);
-  const drawn=new Set(['run','run-feet','jump','swing0','swing1','swing2','swing0-upper','swing1-upper','swing2-upper']);
+  const drawn=new Set(['run','run-feet','jump']);
   const names=[...drawn,'idle','land','flight','cast','standing-cast','recall','meditate'];
   const runSheet=new Image();
   runSheet.src=new URL('run-cycle.webp',base).href;
@@ -99,11 +99,5 @@ window.DongfuHeroSequence=(()=>{
     return draw(c,'land',x,y,height,face,progress,compression) ||
       draw(c,'jump',x,y,height,face,.8+.2*progress,compression);
   }
-  function movingSwing(c,name,x,y,height,face,progress,feetProgress){
-    const upper=files.get(name+'-upper'),feet=files.get('run-feet');
-    if(!upper?.naturalWidth||!feet?.naturalWidth)return draw(c,name,x,y,height,face,progress);
-    draw(c,'run-feet',x,y,height,face,feetProgress);
-    return draw(c,name+'-upper',x,y,height,face,progress);
-  }
-  return {draw,count,runPhase,drawCarry,drawCast,drawJump,drawLanding,movingSwing};
+  return {draw,count,runPhase,drawCarry,drawCast,drawJump,drawLanding};
 })();

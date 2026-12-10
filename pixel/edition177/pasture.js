@@ -99,11 +99,11 @@ window.openPasture=function(api){
     if(careCast||clearing||api.studying())return;
     const pet=api.pens[i];
     if(!pet?.hatched||pet.growth===3)return say('请选择已破壳的幼兽或成长体');
-    if(!grounded()||stage!==pens[i].row||Math.abs(x-animals[i].x)>165)return say('靠近这只灵兽再施放养灵诀');
+    if(!grounded()||stage!==pens[i].row||Math.abs(x-animals[i].x)>165)return say('靠近这只灵兽再施放'+api.nurtureName);
     face=animals[i].x<x?-1:1;
     careCast={i,t:0,resolved:false,face};
   }
-  function careStatus(p){return p.growth>=3?'':api.isCared(p)?' · 护养中':' · 待施养灵诀';}
+  function careStatus(p){return p.growth>=3?'':api.isCared(p)?' · 护养中':' · 待施'+api.nurtureName;}
   canvas.onclick=e=>{
     if(api.paused()||api.bagOpen())return;
     const pos=view.worldPoint(view.screenPoint(e));
@@ -384,7 +384,7 @@ window.openPasture=function(api){
       const t=careCast.t/840,i=careCast.i;
       c.save();c.translate(animals[i].x,pens[i].y-32*beastScale);c.globalAlpha=Math.sin(Math.PI*t);c.fillStyle='#a8e6ba';
       for(let j=0;j<9;j++){const a=t*4+j*Math.PI*2/9;c.beginPath();c.ellipse(Math.cos(a)*43*beastScale,Math.sin(a)*12*beastScale-30*t,4,2,a,0,Math.PI*2);c.fill();}
-      c.restore();DongfuCasting.label(c,'养灵诀',x,y-actorH-5,t);
+      c.restore();DongfuCasting.label(c,api.nurtureName,x,y-actorH-5,t);
     }
     if(impact){
       const age=(now-impact.at)/400;
