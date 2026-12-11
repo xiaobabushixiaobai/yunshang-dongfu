@@ -5,6 +5,7 @@
 <title>配方编辑器 · 云上洞府</title>
 <link rel="stylesheet" href="pixel/recipe-editor.css">
 <script defer src="pixel/edition177/rules.js"></script>
+<script defer src="pixel/regions/wild-spirits.js"></script>
 <script defer src="pixel/production-recipes.js"></script>
 <script defer src="pixel/workshop.js"></script>
 <script defer src="pixel/sect-trades.js"></script>
@@ -36,7 +37,7 @@
 <div class="price-grid"><div><small>每批材料总成本</small><strong id="total">—</strong><small>灵石</small></div>
 <label>价格倍率<input id="multiplier" type="number" required min="0.000001" max="10000" step="any" value="2"></label>
 <div><small>成品单价</small><strong id="price">—</strong><small>灵石／件</small></div></div>
-<p>单价按「材料总成本 × 倍率 ÷ 每批产量」四舍五入，最低 1 灵石。材料按宗门收购价计成本，专售材料取购买价。</p></section>
+<p>单价按「材料总成本 × 倍率 ÷ 每批产量」四舍五入，最低 1 灵石。材料按宗门收购价计成本，专售材料取购买价，野怪掉落按一级原料估价。</p></section>
 <footer><output id="status" role="status" aria-live="polite"></output><button class="primary" type="submit" id="saveBtn">生成并保存配方</button></footer>
 </form></main>
 </body></html>

@@ -48,6 +48,9 @@ window.DongfuRecipeLibrary=(()=>{
     }
     add({type:'plant',key:'spiritHerb'},'灵草','灵田收成',GameRules.get('shop.harvest'));
     const item=(key,label,group,price)=>add({type:'item',key},label,group,price);
+    for(const {loot} of Object.values(DongfuWildSpirits.kinds)){
+      item(loot.key,loot.name,'野怪掉落',DongfuMarket.rawPrices[0]);
+    }
     for(const [key,,price] of [...SectTrades.stock.arrays,...DongfuRecipeMaterials.breakthroughStock()]){
       const def=originalItems.find(d=>d.key===key);
       item(key,def.name,def.kind,price);
