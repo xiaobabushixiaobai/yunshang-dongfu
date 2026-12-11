@@ -2804,7 +2804,7 @@ GameRules.define("combat.armorCurve","护甲折算系数","战斗",20,1,1000000,
     n.hits=fighting?(n.hits||0)+1:Math.min(need,(n.hits||0)+advance);
     n.lastHitFace=cast.face;n.hitFxAt = gameTime;                    // 每次敲击：振动 + 白闪（不显示次数）
     if(fighting){
-      const damage=dealBeastHit(n,cast.type,cast.power);
+      const damage=dealBeastHit(n,cast);
       if(kind){
         if(rect)n.contact={x:rect.x+rect.w/2,feet:rect.y+rect.h+DongfuSwordplay.lift(swordReactions.get(n),gameTime)};
         endBeastWindup(n);beastStrikes.delete(n);
@@ -5718,12 +5718,14 @@ GameRules.define("combat.armorCurve","护甲折算系数","战斗",20,1,1000000,
     const storm=type==='sky'&&equipped.weapon==='eq:stormsword'?GameRules.get('combat.stormScale'):1;
     return damageAfterArmor(power*(playerStats().atk+rank-1)*scale*storm,defense);
   }
-  function dealBeastHit(n,type,power=1){
+  function dealBeastHit(n,cast){
     const stats=beastStats(n),health=n.hp??stats.hp;
-    let damage=beastDamage(type,power,stats.def);
+    let damage=beastDamage(cast.type,cast.power??1,stats.def);
     if(stats.minHits){
       // Reserve some health for each remaining contact, while stronger blows still take a larger share.
       const remaining=Math.max(0,stats.minHits-n.hits);
+      // Three flying swords defeat a full-health ranged monster, even at the lowest rank.
+      if(cast.flyingSword&&n.type==='sky')damage=Math.max(damage,Math.ceil(stats.hp/stats.minHits));
       const reserve=remaining*Math.max(1,Math.floor(stats.hp/(2*stats.minHits)));
       damage=Math.min(damage,health,Math.max(1,health-reserve));
     }
@@ -5815,7 +5817,7 @@ GameRules.define("combat.armorCurve","护甲折算系数","战斗",20,1,1000000,
         const h=resourceHeight(node),w=wildSpirit(node)?r.w:Math.min(h*.7,Math.max(r.w,h*.4));
         const contact=flightContact(x,y,dx,dy,{x:r.x+(r.w-w)/2,y:r.y+r.h-h,w,h});
         if(contact>=Math.min(stop,1+Number.EPSILON))continue;
-        const impact={type:sword.type,id:node.id,price:0,face:Math.sign(ux)||player.face,hitX:x+dx*contact,hitY:y+dy*contact,power:sword.power};
+        const impact={type:sword.type,id:node.id,price:0,face:Math.sign(ux)||player.face,hitX:x+dx*contact,hitY:y+dy*contact,power:sword.power,flyingSword:true};
         if(sword.pierced){
           sword.pierced.add(node.id);finishGather(impact);
         }else{

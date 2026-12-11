@@ -51,20 +51,8 @@ window.DongfuSwordplay=(()=>{
     return {cel:p.cel,x:action.face*p.x*s,lift:p.lift*s};
   }
   function draw(c,x,y,h,action,time){
-    const f=forms[action.stage],p=actorPose(action,time,h),s=h/220,face=action.face;
-    if(!drawCel(c,atlas,p.cel,x+p.x,y-p.lift,s,face))return false;
-    if(time<f.wind||time>f.wind+f.cut)return true;
-    const first=Math.max(f.wind,time-52);
-    c.save();c.translate(x,y);c.scale(face*s,s);
-    c.globalAlpha*=Math.sin(Math.PI*(time-f.wind)/f.cut)*.8;
-    c.lineCap='round';c.lineJoin='round';c.beginPath();
-    for(let i=0;i<=7;i++){
-      const [, ,tx,ty]=blade(f,mix(first,time,i/7));
-      if(i===0)c.moveTo(tx,ty);else c.lineTo(tx,ty);
-    }
-    c.strokeStyle='#91c5ba';c.lineWidth=action.stage===2?6:11;c.stroke();
-    c.strokeStyle='#fff5d5';c.lineWidth=3;c.stroke();c.restore();
-    return true;
+    const p=actorPose(action,time,h);
+    return drawCel(c,atlas,p.cel,x+p.x,y-p.lift,h/220,action.face);
   }
   // Sweep the guard-to-tip segment in both time and space, including skipped frames.
   function contact(action,from,to,h,origin,box){
