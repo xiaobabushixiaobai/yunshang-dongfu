@@ -3440,7 +3440,7 @@ GameRules.define("combat.armorCurve","护甲折算系数","战斗",20,1,1000000,
   const seedItems=allPlants.map(p=>({key:seedKey(p.key),name:p.name+'种子',seed:true,plant:p.key,desc:'播进松过土的花盆，成熟后收获'+p.product+'。'}));
   const eggItems=Object.entries(eggKinds).map(([egg,name])=>({key:eggItem(egg),name:name+'蛋',egg,kind:'灵兽蛋',desc:'放进灵兽园的空栏，孵化后可喂养'+name+'。'}));
   const spellUses={ore:'开采矿脉',wood:'采集木材',herb:'采集灵草或收获成熟灵植',sky:'御剑攻击空中灵兽',land:'近身攻击陆地灵兽',till:'为花盆松土',water:'为花盆注入灵气',nurture:'护养一只未成年的灵兽一年。受护养的灵兽进食后成长',
-    swordCombo:'在地面向角色面朝的方向逐击出剑。每点一下出一招，连点五下依次打出横斩、回斩、突刺、上挑、跃起下劈，全程不消耗灵力',
+    swordCombo:'在地面向角色面朝的方向出剑。每招收势后及时点击，依次接出横斩、回斩、突刺、上挑和跃起下劈。提前点击无效，全程不消耗灵力',
     get flyingSword(){return '向鼠标点击的位置发出一把飞剑，远程攻击沿途遇到的第一只敌兽。'+flyingSwordTerms();}};
   const beginnerSpells=['wood','herb','ore'];
   const gardenManuals=['till','water'];
@@ -5733,7 +5733,7 @@ GameRules.define("combat.armorCurve","护甲折算系数","战斗",20,1,1000000,
     heroVitalsUntil=gameTime+combatVitalsLinger;
     return damage;
   }
-  function fireForward(){meleeInput();}
+  function fireForward(){meleeInput({allowBuffer:true});}
   function startSparring(){
     const gate=gatePoint(),x=gate.x-33;
     const y=DongfuFootpaths.closest('wild2',x,gate.y);
@@ -5742,16 +5742,16 @@ GameRules.define("combat.armorCurve","护甲折算系数","战斗",20,1,1000000,
     const maxHp=DongfuSwordplay.forms.reduce((sum,f)=>sum+beastDamage('land',f.power,0),0);
     sparringBoar={id:'sparring-boar',type:'land',lv:1,x,y,face:-1,maxHp,hp:maxHp,
       state:'ready',alert:true,nextStrike:gameTime+2500};
-    showToast(skills.swordCombo.lv?'面向灵豕，选中斩剑决，连续点击五下打完整套剑招':'面向灵豕，连按 '+keyLabel(keyMap.attack)+' 或连续点按灵豕，接出五段剑招');
+    showToast(skills.swordCombo.lv?'面向灵豕，选中斩剑决。每招收势后再点一下，接出五段剑招':'面向灵豕，连按 '+keyLabel(keyMap.attack)+'，或在每招收势后点按灵豕，接出五段剑招');
   }
   function attackFacing(){
     const left=keys.has(keyMap.left)||keys.has('arrowleft'),right=keys.has(keyMap.right)||keys.has('arrowright');
     return Number(right)-Number(left)||player.face;
   }
-  function meleeInput(){
+  function meleeInput({allowBuffer=false}={}){
     if(altarRepair||altarMeditating||!COMBAT_ENABLED||editMode||paused||panelOpen||settingsOpen||bootPending||recovering||gather||airCast)return;
     const spell=usingSpellBar&&selectedSpell==='swordCombo'?'swordCombo':null;
-    if(melee&&melee.spell!==spell)return;
+    if(melee&&(!allowBuffer||melee.spell!==spell))return;
     if(spell){
       if(!skills[spell].lv)return;
       if(!player.onGround||player.sword)return showToast('请先落地，再施放斩剑决');
