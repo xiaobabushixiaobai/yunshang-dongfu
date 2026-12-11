@@ -5839,6 +5839,7 @@ GameRules.define("combat.armorCurve","护甲折算系数","战斗",20,1,1000000,
     if(spell!=='swordCombo'&&!spendSpellMana())return;
     restStop();stopAltarMeditation();DongfuHit.prime();
     const face=attackFacing();
+    player.vx=0;
     player.face=face;comboStage=stage;comboSpell=spell;
     const power=spell==='swordCombo'?swordDamagePercent(skills[spell].lv)/100:1;
     melee={stage,face,spell,power,start:gameTime,timeScale:castDuration('land')/460,checked:0,hit:new Set(),followUps};
@@ -7704,10 +7705,11 @@ GameRules.define("combat.armorCurve","护甲折算系数","战斗",20,1,1000000,
       if(altarMeditating&&(left||right||up||down||jumpRequest>=gameTime)){jumpRequest=-1;stopAltarMeditation(true);return;}
       if(left||right||up||down)restStop();
 
+      // Keep held directions available to aim the next strike while this one plants the feet.
+      const ax = melee ? 0 : Number(right) - Number(left);
+      const ay = melee ? 0 : Number(down) - Number(up);
       if (player.sword) {
         stairDrop=false;
-        const ax = (right ? 1 : 0) - (left ? 1 : 0);
-        const ay = (down ? 1 : 0) - (up ? 1 : 0);
         moveVelocity(player,ax,ay,true,dt);
         if (ax) player.face = ax;
         player.x = clamp(player.x + player.vx * dt, 0, WORLD_W - player.w);
@@ -7719,7 +7721,6 @@ GameRules.define("combat.armorCurve","护甲折算系数","战斗",20,1,1000000,
             life: 1, size: 2 + Math.random() * 3 });
         }
       } else {
-        const ax = (right ? 1 : 0) - (left ? 1 : 0);
         const beforeGroundX=player.x,beforeGroundY=player.y,wasGrounded=player.onGround;
         moveVelocity(player,ax,0,false,dt);
 
@@ -7729,7 +7730,7 @@ GameRules.define("combat.armorCurve","护甲折算系数","战斗",20,1,1000000,
           landingAt=-1000;
           stopAltarMeditation();restStop();
         }
-        if(!walkPaintedPath(ax,Number(down)-Number(up),dt)){
+        if(!walkPaintedPath(ax,ay,dt)){
           player.vy = Math.min(GameRules.get('core.max_fall'), player.vy + GameRules.get('core.grav') * dt);
           const beforeX = player.x;
           player.x = clamp(player.x + player.vx * dt, 0, WORLD_W - player.w);
@@ -7771,7 +7772,6 @@ GameRules.define("combat.armorCurve","护甲折算系数","战斗",20,1,1000000,
           player.walk+=groundStride*.09;
           const action=gather||airCast;
           if(action)action.feetDistance+=groundStride*(Math.abs(dx)>.02?Math.sign(dx)*action.face:1);
-          // Each swing locks its own facing; movement sets the facing for the next input.
           if(Math.abs(dx)>.02)player.face=Math.sign(dx);
         }
         // On a reversal, keep the feet planted while the upper body shifts its weight.
@@ -7781,7 +7781,7 @@ GameRules.define("combat.armorCurve","护甲折算系数","战斗",20,1,1000000,
       // 跑步序列帧：地面移动时按速度推进；静止 / 空中 / 御剑停在第 0 帧
       if (!player.sword && player.onGround && Math.abs(player.vx) > 0.35)
         player.anim = (player.anim + (0.16 + Math.abs(player.vx) * 0.055) * dt) % HERO_STEPS;
-      else if(!pathCursor?.edge.stair || !(up||down))player.anim = 0;
+      else if(!pathCursor?.edge.stair || !ay)player.anim = 0;
       const stepMs = dt * 16.6667;   // 本帧游戏内毫秒步长；只在大世界运行且未暂停时累计
       tickWorldCalendar(stepMs);
       updateMana(stepMs);
