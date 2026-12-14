@@ -1,18 +1,118 @@
-#travelPanel[hidden]{display:none}
-#travelPanel{position:fixed;inset:0;z-index:65;display:grid;place-items:center;padding:12px;background:rgba(13,22,25,.75);color:#fff2ca;font-family:GameUI,"Microsoft YaHei",sans-serif}
-#travelPanel .travel-book{width:min(850px,96cqw);max-height:94cqh;overflow:auto;padding:clamp(16px,2.5cqw,30px);box-sizing:border-box;background:#252c2c;border:2px solid #ab8754;box-shadow:0 0 0 3px #303435,0 16px 60px #101819aa;border-radius:8px}
-.travel-head{display:flex;justify-content:space-between;align-items:center;margin-bottom:15px}
-.travel-head h2{margin:2px 0;font-size:clamp(20px,3cqw,30px);color:#ffdf9d;letter-spacing:.1em}
-#travelFrom{font-size:13px;color:#e4cda4}
-#travelClose{color:#f7ddae;border:1px solid #786c55;border-radius:4px;padding:5px 13px;background:#353a34;cursor:pointer}
-#travelRoutes{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px}
-#travelRoutes button{cursor:pointer;position:relative;display:flex;flex-direction:column;justify-content:end;aspect-ratio:1.8;overflow:hidden;text-align:left;border:1px solid #887857;border-radius:4px;color:#fff4d7;background:#354242;padding:8px 12px;font-family:inherit}
-#travelRoutes button :is(img,canvas){width:100%;height:100%;position:absolute;inset:0;object-fit:cover;pointer-events:none}
-#travelRoutes button::before{content:"";position:absolute;inset:0;z-index:1;background:linear-gradient(transparent 20%,rgba(14,24,24,.9) 100%)}
-#travelRoutes button span,#travelRoutes button strong{position:relative;z-index:2;text-shadow:0 1px 3px #15180f}
-#travelRoutes button strong{font-size:clamp(16px,2.2cqw,22px);letter-spacing:.08em}
-#travelRoutes button span{font-size:12px;color:#f2d69d}
-#travelRoutes button:hover,#travelRoutes button:focus-visible,#travelClose:focus-visible{outline:2px solid #f4cf87;outline-offset:1px}
-@container game (max-width:640px){#travelRoutes{grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}#travelRoutes button{padding:6px 9px}.travel-head{margin-bottom:10px}}
-@container game (max-height:440px) and (min-width:641px){#travelRoutes button{aspect-ratio:2.8}}
-
+/* All landmarks share the painted atlas' coordinate system, including on letterboxed screens. */
+#travelPanel[hidden]{display:none!important}
+html[data-skin] body #travelPanel{
+  position:fixed;inset:0;z-index:245;padding:0;margin:0;overflow:hidden;
+  color:#183f33;background:#e4efe9;font-family:KaiTi,"Kaiti SC",STKaiti,var(--xl-title)
+}
+.travel-atlas{position:absolute;inset:0;isolation:isolate;container-type:size}
+.travel-atlas .atlas-a11y{position:absolute;width:1px;height:1px;clip-path:inset(50%);overflow:hidden;margin:0}
+.atlas-paper,#travelRoutes{position:absolute;inset:0;width:100%;height:100%}
+.atlas-paper{display:block;pointer-events:none}
+html[data-skin] body #travelPanel :is(#travelClose,#travelRoutes button){
+  position:absolute;min-width:0;min-height:0;padding:0;margin:0;cursor:pointer;
+  border:0;background:none;box-shadow:none;text-shadow:none;outline:none!important;
+  opacity:1;color:inherit;font-family:inherit;line-height:1;overflow:visible;touch-action:manipulation
+}
+html[data-skin] body #travelPanel #travelClose{
+  z-index:2;left:95.1%;top:1.2%;width:4.2%;height:7.1%;border-radius:50%
+}
+html[data-skin] body #travelPanel #travelClose:is(:hover,:focus-visible){box-shadow:0 0 .9cqw .22cqw #fff8b3,inset 0 0 .55cqw #fbd980}
+#travelPanel #travelRoutes button{
+  left:var(--x);top:var(--y);width:var(--w);height:var(--h);transform:translateX(-50%);
+  display:flex;align-items:flex-end;justify-content:center;isolation:isolate;white-space:nowrap
+}
+#travelRoutes [data-destination="world"]    {--x:30.7%;--y:55%;--w:18.4%;--h:21%;--pin-x:30%;--pin-y:3%}
+#travelRoutes [data-destination="sect"]     {--x:50.9%;--y:34%;--w:22%;--h:29%;--pin-x:11%;--pin-y:15%}
+#travelRoutes [data-destination="wild2"]    {--x:14.8%;--y:76%;--w:24%;--h:18%}
+#travelRoutes [data-destination="wildMoon"] {--x:15.5%;--y:32%;--w:20%;--h:23%}
+#travelRoutes [data-destination="wildNight"]{--x:54%;--y:10%;--w:31%;--h:22.4%;--pin-x:55%}
+#travelRoutes [data-destination="wildSnow"] {--x:83%;--y:4%;--w:21%;--h:26%;--pin-x:37%;--pin-y:22%}
+#travelRoutes [data-destination="wildLava"] {--x:84.5%;--y:33%;--w:24%;--h:26%;--pin-x:26%;--pin-y:22%}
+/* The bamboo reaches up beside, but never across, the courtyard. */
+#travelRoutes [data-destination="wild2"]::after{content:"";position:absolute;bottom:100%;left:-8%;width:83%;height:80%}
+#travelRoutes button>*{pointer-events:none}
+html[data-skin] #travelPanel #travelRoutes button strong{
+  display:flex;justify-content:center;align-items:center;position:relative;box-sizing:border-box;
+  font:700 1.85cqw/1.14 KaiTi,"Kaiti SC",STKaiti,var(--xl-title);letter-spacing:.05em;
+  min-width:5.4em;padding:.19em .81em;color:#173b2e;
+  border-radius:.8em;border:.09cqw solid #88642d;
+  background:linear-gradient(#f9e9bf,#fffcf1 40%,#fff3d7);
+  box-shadow:inset 0 0 0 .13cqw #fff9e6,inset 0 0 0 .2cqw #e6b05a,0 .15cqw .24cqw #543e1b55;
+  transition:transform .18s ease
+}
+#travelRoutes button strong::before,#travelRoutes button strong::after{
+  content:"";position:absolute;width:.21em;height:.21em;transform:rotate(45deg);
+  background:#e6ac4b;border:.055cqw solid #fff3c4;box-shadow:0 0 0 .04cqw #b58039
+}
+#travelRoutes button strong::before{left:.28em}
+#travelRoutes button strong::after{right:.28em}
+html[data-skin] #travelPanel #travelRoutes button[aria-pressed="true"] strong{
+  background:linear-gradient(154deg,#3e8569,#154238 58%,#276754);color:#fff7db;
+  box-shadow:inset 0 0 0 .11cqw #ffda7e,inset 0 0 0 .23cqw #a77b38,0 0 .62cqw #fff9b0;
+  transform:scale(1.15);text-shadow:0 .09cqw .1cqw #142c28
+}
+#travelRoutes button[aria-pressed="true"]::before{
+  content:"";position:absolute;bottom:7%;width:102%;height:41%;pointer-events:none;
+  border:.18cqw solid #fffdd6;border-radius:50%;
+  box-shadow:0 0 .34cqw .12cqw #fff59d,0 0 1cqw .18cqw #ffd741,inset 0 0 .78cqw .18cqw #fff681;
+  animation:atlas-glow 2s ease-in-out infinite alternate
+}
+@keyframes atlas-glow{from{opacity:.7;transform:scale(.97)}to{opacity:1;transform:scale(1.02)}}
+#travelRoutes button:enabled:is(:hover,:focus-visible) strong{
+  transform:translateY(-.18cqw);filter:drop-shadow(0 0 .33cqw #ffdf75) brightness(1.06)
+}
+#travelRoutes button:focus-visible strong{outline:.14cqw solid #064637;outline-offset:.12cqw}
+.route-lock{
+  display:inline-block;position:relative;width:.74em;height:.52em;margin:.22em 0 0 .25em;
+  background:linear-gradient(#fff495,#e5a642);border:.065em solid #945519;border-radius:.15em
+}
+.route-lock::before{content:"";position:absolute;bottom:100%;left:12%;width:56%;height:72%;border:.085em solid #ad6b19;border-radius:1em 1em 0 0;border-bottom:0}
+.route-lock::after{content:"";position:absolute;left:41%;top:22%;width:18%;height:58%;border-radius:50%;background:#774719}
+#travelRoutes button .route-pin{
+  position:absolute;top:var(--pin-y,2%);left:var(--pin-x,47%);transform:translate(2.25cqw,-95%);
+  font-size:1.36cqw;font-weight:700;color:#3d4126;line-height:1.2;letter-spacing:.05em;
+  padding:.16em .58em;border-radius:2em;border:.09cqw solid #976731;
+  background:#fff9e9;box-shadow:0 .12cqw .2cqw #68370b33
+}
+.route-pin::before{
+  content:"";position:absolute;left:-4.4cqw;top:-.33cqw;
+  width:3.4cqw;height:3.4cqw;border-radius:50%;
+  background:#ffecbc url("../edition176/front.webp") center 5%/114% auto no-repeat;
+  border:.26cqw solid #d95e2e;box-shadow:0 0 0 .11cqw #fff6df,0 .18cqw .28cqw #62351366
+}
+.route-pin::after{
+  content:"";position:absolute;left:-3.48cqw;top:3.06cqw;border:1.05cqw solid transparent;
+  border-top:1.45cqw solid #d95e2e;filter:drop-shadow(0 .1cqw .05cqw #fffbe6)
+}
+.atlas-card{
+  position:absolute;right:1.2%;bottom:4%;width:25.2%;box-sizing:border-box;
+  border-radius:2.25cqw .96cqw;border:.1cqw solid #a07334;padding:1cqw 2cqw 1.18cqw;
+  background:radial-gradient(ellipse at 50% 35%,#fffdf6,#fff8e8 65%,#f2ddb7);
+  box-shadow:inset 0 0 0 .23cqw #fffbef,inset 0 0 0 .31cqw #dfb567,0 .25cqw .48cqw #4c493834;
+  text-align:center
+}
+#travelPanel #routeName{
+  margin:0 0 .3cqw;padding:0 0 .32cqw;letter-spacing:.08em;
+  font:700 2.37cqw/1.23 KaiTi,"Kaiti SC",STKaiti,var(--xl-title);color:#173c2f;
+  border-bottom:.22cqw double #cb9c46
+}
+.atlas-card :is(#routeRealm,#routeRank){
+  display:flex;align-items:center;justify-content:space-between;white-space:nowrap;
+  font-size:1.49cqw;font-weight:600;line-height:1.66
+}
+.atlas-card #routeRealm{border-bottom:.06cqw solid #ccae77a8}
+.atlas-card b{font-weight:700}
+html[data-skin] body #travelPanel #travelConfirm{
+  display:block;min-width:15.7cqw;margin:.7cqw auto 0;padding:.21em .84em;border:.1cqw solid #876031;
+  border-radius:2em;font:700 2cqw/1.3 KaiTi,"Kaiti SC",STKaiti,var(--xl-title);letter-spacing:.07em;
+  background:linear-gradient(157deg,#408065,#174a3c 67%,#285d49);color:#fff4ce;white-space:nowrap;
+  box-shadow:inset 0 0 0 .18cqw #fbd485,0 .12cqw .22cqw #8f77494f;cursor:pointer
+}
+html[data-skin] body #travelPanel #travelConfirm:disabled{
+  opacity:1;background:#e7dbbd;color:#6d5835;box-shadow:inset 0 0 0 .15cqw #fff9e2;cursor:default
+}
+#travelConfirm:enabled:is(:hover,:focus-visible){filter:brightness(1.22)}
+@media(prefers-reduced-motion:reduce){
+  #travelRoutes button[aria-pressed="true"]::before{animation:none}
+  html[data-skin] #travelPanel #travelRoutes button strong{transition:none}
+}

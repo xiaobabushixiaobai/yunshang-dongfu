@@ -26,7 +26,8 @@ window.DongfuRecipeIcons=(()=>{
     if(cache.has(signature))return cache.get(signature);
     const seed=hash(signature),primary=parts[0],type=primary?.type||'item';
     const hues={ore:201,herb:137,wood:37,plant:106,sky:223,land:19};
-    const hue=((hues[type]??hash(primary?.id||'')%360)+(seed%37)-18+360)%360;
+    const ticket=recipe.track==='pass';
+    const hue=ticket?[170,257,204,9][recipe.rank-2]:((hues[type]??hash(primary?.id||'')%360)+(seed%37)-18+360)%360;
     const tone=(s,l,shift=0)=>'hsl('+((hue+shift+360)%360)+' '+s+'% '+l+'%)';
     const canvas=document.createElement('canvas');canvas.width=canvas.height=size;
     const c=canvas.getContext('2d');c.scale(size/100,size/100);c.lineJoin='round';c.lineCap='round';
@@ -66,7 +67,23 @@ window.DongfuRecipeIcons=(()=>{
     const shape=form(recipe.track,recipe.name);
     const tilt=((seed>>>16)%9-4)*Math.PI/180;
     c.translate(50,50);c.rotate(tilt);c.translate(-50,-50);
-    if(shape==='pills'){
+    if(ticket){
+      // A bell, moon, snow crystal or flame stamped in a jade transit token.
+      c.translate(50,50);c.rotate(.24);c.translate(-50,-50);
+      path('M46 20 Q37 4 50 4 Q63 4 54 20',null,ink,3);
+      path('M50 75 Q63 79 63 95 Q49 95 42 90 L48 76',glaze);
+      path('M50 77 L49 90 M52 78 L56 92',null,glint,1.4);
+      oval(50,76,6,5,metal);
+      path('M24 31 Q35 28 35 19 L50 13 L65 19 Q65 28 76 31 L76 66 L50 78 L24 66 Z',metal);
+      path('M29 35 Q38 32 39 23 L50 18 L61 23 Q62 32 71 35 L71 63 L50 72 L29 63 Z',glaze,ink,1.4);
+      oval(50,25,2.7,2.7,ink,gold);
+      path([
+        'M37 53 Q41 50 41 43 A9 10 0 0 1 59 43 Q59 50 63 53 Z M47 57 Q50 63 53 57',
+        'M57 34 A14 14 0 1 0 64 54 Q44 55 57 34 Z M60 39 L62 43 L66 44 L62 45 L60 49 L58 45 L54 44 L58 43 Z',
+        'M50 32 V62 M37 39 L63 55 M37 55 L63 39 M45 35 L50 40 L55 35 M45 59 L50 54 L55 59 M37 46 L44 43 L43 36 M57 58 L56 51 L63 48 M37 48 L44 51 L43 58 M57 36 L56 43 L63 46',
+        'M49 61 Q32 55 42 40 L46 46 Q52 42 49 31 Q61 38 57 47 L61 42 Q69 57 53 61 Q58 56 51 49 Q44 55 49 61 Z'
+      ][recipe.rank-2],recipe.rank===4?null:glint,glint,2.1);
+    }else if(shape==='pills'){
       path('M36 78 Q50 85 64 78 L62 85 Q50 90 38 85 Z',metal);
       path('M11 49 Q13 77 45 81 Q78 85 88 53 Q64 40 11 49 Z',glaze);
       oval(50,51,39,10,metal);oval(50,51,34,7,tone(29,33),ink,1);

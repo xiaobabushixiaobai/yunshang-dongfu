@@ -5,12 +5,12 @@
     {key:'stoneChips',name:'碎石',kind:'采集杂料',desc:'矿脉边缘敲下的小石子，宗门收作铺路石料。'},
     {key:'woodChips',name:'碎木',kind:'采集杂料',desc:'枝干上削落的木片，可卖给宗门添作炉薪。'},
     {key:'tenderLeaf',name:'嫩叶',kind:'采集杂料',desc:'灵草尚未凝聚药性的嫩叶，可售与宗门。'},
-    {key:'foundationCore',name:'筑基丹引',kind:'炼丹材料',artKey:'arrayJade',desc:'仙丹炉出售的凝元药引，炼气大圆满冲击筑基时需备一份。'},
+    {key:'foundationCore',name:'筑基丹引',kind:'炼丹材料',artKey:'arrayJade',desc:'与赤焰夔牛的夔牛焰角合炼赤霄筑基丹，用于炼气圆满时突破筑基。'},
     {key:'foundationPill',name:'筑基丹',kind:'破境丹药',artKey:'starElixir',desc:'凝聚丹田真元的灵丹。宗门收购的成丹，可出售换取灵石。'}
   ];
   items.push({key:'herbPill',name:'百草丸',kind:'丹房商品',artKey:'pill10',desc:'以枫露叶和嫩叶炼成的商品丹丸，可出售换取灵石。'},
     {key:'realmGift2',name:'二层引气玉',kind:'破境材料',artKey:'arrayJade',desc:'宗门专售，炼气一层升二层时消耗一枚。'},
-    {key:'realmGift3',name:'三层凝元玉',kind:'破境材料',artKey:'arrayJade',desc:'宗门专售，炼气二层升三层时消耗一枚。'},
+    {key:'realmGift3',name:'三层凝元玉',kind:'破境材料',artKey:'arrayJade',desc:'宗门专售，与啸风白虎的风虎灵牙合炼青篁破境丹，用于炼气二层升三层。'},
     {key:'realmGift4',name:'四层聚元玉',kind:'破境材料',artKey:'arrayJade',desc:'宗门专售，炼气三层升四层时消耗一枚。'});
   const sellPrices = {
     stoneChips:15,woodChips:15,tenderLeaf:15,
@@ -35,8 +35,8 @@
       desc:animal.beast+'成年后每年进食产出两份。习得御兽诀后有机会增产或收获上品。'});
     items.push({key:fineKey,name:'上品·'+animal.name,kind:'养殖材料',artKey:icons[animal.key],baseMaterial:animal.key,
       desc:animal.beast+'产出的上品材料。可高价出售，也可代替普通'+animal.name+'，制作时优先使用普通材料。'});
-    sellPrices[animal.key]=30;
-    sellPrices[fineKey]=45;
+    sellPrices[animal.key]=40;
+    sellPrices[fineKey]=65;
   }
   for(const r of DongfuProduction.all){
     sellPrices[r.key]=r.price;
@@ -55,7 +55,7 @@
     'eq:flightQingfeng':85,'eq:flightChixia':325,'eq:flightShuanghua':700,
     'eq:flightZidian':1320,'eq:flightJinque':2270
   };
-  GameRules.define('market.quality','采集获得本级正材概率（%）','采集',50,0,100,1);
+  GameRules.define('market.quality','采集获得本级正材概率（%）','采集',58,0,100,1);
   for(const [type,name,count] of [['wood','木材',3],['ore','矿石',3],['herb','花草',2]]){
     for(let lv=1;lv<=5;lv++){
       const label=name+' '+lv+'级';

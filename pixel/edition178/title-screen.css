@@ -24,35 +24,36 @@
 #titleScreen .title-content {
   position:relative;margin-left:clamp(36px,8cqw,160px);width:max-content;max-width:48cqw;
 }
-#gameTitle {
-  margin:0;white-space:nowrap;font-family:inherit;font-weight:700;
-  font-size:clamp(50px,6.5cqw,110px);line-height:1.22;letter-spacing:.035em;
-  text-shadow:0 1px 5px #fff4de;
-}
-#titleScreen .title-rule {
-  position:relative;margin:clamp(16px,2.3cqh,32px) 0 clamp(30px,6cqh,70px);
-  width:clamp(105px,13cqw,205px);height:1px;background:linear-gradient(to right,#a57a40,transparent);
-}
-#titleScreen .title-rule::before {
-  content:"";position:absolute;left:1px;top:-3px;width:7px;height:7px;background:#a15136;transform:rotate(45deg);
-}
-#titleChoices,#titleConfirm {width:clamp(196px,20cqw,320px)}
+#gameTitle {width:clamp(270px,32cqw,600px);margin:0;filter:drop-shadow(0 2px 0 #fff6dd)}
+#gameTitle svg,#titleScreen .title-rule svg {display:block;width:100%}
+#titleScreen .title-rule {width:95%;color:#af813e;margin:1.8cqh 0 3.5cqh}
+#titleChoices,#titleConfirm {width:clamp(238px,23cqw,420px);margin-inline:auto;display:grid;gap:1.5cqh}
 #titleScreen [hidden] {display:none!important}
 #titleScreen :is(#titleChoices,#titleConfirm) button {
-  appearance:none;position:relative;display:flex;align-items:baseline;gap:.65em;width:100%;
-  min-height:44px;line-height:1.3;padding:.46em .7em .46em 1.1em;border:0;border-bottom:1px solid #968b6970;
-  border-radius:0;color:var(--title-ink);background:transparent;text-align:left;cursor:pointer;
-  font:600 clamp(21px,1.75cqw,29px)/1.3 "Kaiti SC","STKaiti","KaiTi","SimSun",serif;
+  appearance:none;position:relative;display:flex;align-items:center;gap:.75em;width:100%;box-sizing:border-box;
+  min-height:44px;padding:.5em .8em .5em 1em;cursor:pointer;letter-spacing:.11em;
+  background:linear-gradient(115deg,#fffcf0f5,#ffefd0ba);border:1px solid #b09057;border-radius:3px 15px;
+  color:var(--title-ink);box-shadow:inset 0 0 0 3px #fff8e6aa,inset 0 0 0 4px #cbaa6c75,0 3px 6px #65431916;
+  font:700 clamp(19px,1.76cqw,31px)/1.3 "Kaiti SC","STKaiti","KaiTi","SimSun",serif !important;
+  transition:background-color .2s,box-shadow .2s,transform .2s;
 }
-#titleScreen :is(#titleChoices,#titleConfirm) button:not(:disabled):is(:hover,:focus-visible) {
-  background:linear-gradient(90deg,#29605524,transparent);color:#164c40;
+#titleScreen :is(#titleChoices,#titleConfirm) button svg {
+  width:1.16em;height:1.16em;box-sizing:content-box;flex:none;fill:none;stroke:currentColor;stroke-width:1.7;stroke-linejoin:round;stroke-linecap:round;
+  border-right:1px solid #c6a16996;padding-right:.6em;
 }
-#titleScreen :is(#titleChoices,#titleConfirm) button:not(:disabled):is(:hover,:focus-visible)::before {
-  content:"";position:absolute;left:.28em;top:50%;width:6px;height:6px;background:#a15136;transform:translateY(-50%) rotate(45deg);
+#titleScreen #titleChoices #titleNew,#titleScreen :is(#titleChoices,#titleConfirm) button:not(:disabled):is(:hover,:focus-visible) {
+  background:linear-gradient(105deg,#143731,#295b50 60%,#336958);color:#fff4d4;border-color:#876731;
+  box-shadow:inset 0 0 0 3px #1f453c,inset 0 0 0 4px #daba78,0 4px 9px #53351635;
 }
-#titleScreen button:focus-visible {outline:2px solid #9b713b;outline-offset:3px}
-#titleScreen #titleChoices button:disabled {color:#696e61;cursor:default}
-#titleSaveInfo {font:500 clamp(11px,.85cqw,15px)/1.4 "Microsoft YaHei",sans-serif;white-space:nowrap}
+#titleScreen :is(#titleChoices,#titleConfirm) button:not(:disabled)::after {
+  content:"";margin-left:auto;width:.38em;height:.38em;transform:rotate(45deg);border:1px solid #caa159;box-shadow:0 0 0 2px transparent;
+}
+#titleScreen :is(#titleChoices,#titleConfirm) button:not(:disabled):is(:hover,:focus-visible)::after {background:#ffe29b}
+#titleScreen :is(#titleChoices,#titleConfirm) button:focus-visible {outline:2px solid #ab7530;outline-offset:3px}
+#titleScreen #titleChoices button:disabled {color:#716b58;cursor:default;background:#f4ebd9bc;border-color:#bfb49c}
+#titleScreen #titleSaveInfo {font:500 clamp(12px,1cqw,16px)/1.4 "Microsoft YaHei",sans-serif;letter-spacing:0;white-space:nowrap}
+#titleScreen #titleContinue::after {display:none}
+#titleScreen #assetPreparation,#titleScreen #assetBackground {margin-inline:auto;max-width:100%}
 #titleConfirm p {margin:0 0 .8em;font:500 17px/1.6 "Microsoft YaHei",sans-serif}
 #titleScreen #settingsPanel :is(#paneSettingsFunc>h3,#playSettingsTools,#paneSettingsFunc>details) {display:none}
 body.settings-open #titleScreen::after {content:"";position:absolute;inset:0;background:#203c36a6;pointer-events:none}
@@ -63,14 +64,19 @@ html:not([data-preparing]) #titleScreen[open] #titleChoices {animation:ink-title
   #titleScreen[open] {align-items:end}
   #titleScreen .title-painting {width:100%;height:66%;object-position:66% 50%;mask-image:linear-gradient(#000 65%,transparent)}
   #titleScreen .title-content {margin:0 0 max(7cqh,34px) 10cqw;max-width:82cqw}
-  #gameTitle {font-size:clamp(44px,11cqw,74px)}
+  #gameTitle {width:min(78cqw,360px)}
   #titleScreen .title-rule {margin:12px 0 16px}
   #titleChoices,#titleConfirm {width:clamp(210px,64cqw,300px)}
 }
 @container game (max-height:450px) and (min-aspect-ratio:4/5) {
-  #gameTitle {font-size:clamp(39px,6cqw,58px)}
+  #gameTitle {width:clamp(235px,30cqw,315px)}
   #titleScreen .title-rule {margin:10px 0 14px}
 }
+@media (prefers-reduced-motion:no-preference) {
+  #titleScreen #titleChoices button:enabled:hover {transform:translateX(5px)}
+  #titleScreen[open] .title-painting {animation:title-breath 32s ease-in-out infinite alternate;transform-origin:75% 53%}
+}
+@keyframes title-breath {to {transform:scale(1.032)}}
 @media (prefers-reduced-motion:reduce) {
   html:not([data-preparing]) #titleScreen[open] :is(h1,#titleChoices) {animation:none}
 }

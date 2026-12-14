@@ -21,7 +21,9 @@
   };
   const oldBatchRank={moonInk:3,starElixir:5,frostCore:2,starCore:4,rainSeal:2,harvestSeal:3,veinSeal:5};
   const plantSeasons={iceLotus:3,jadeOrchid:0,redFruit:1,iceGrass:3,jadeLotus:1,pinkLotus:1,purpleLotus:2,thornVine:0,sunFlower:2,goldTree:2};
-  const limits=[0,8,24,56,108];
+  const limits=[0,6,20,48,108];
+  // Longer jobs grant more practice per batch, capped for edited multi-year recipes.
+  const batchXp=(rank,years)=>1+(rank||1)+Math.min(2,Math.floor(years/3));
   const names={farm:'灵植',alchemy:'丹道',forge:'器道',talismans:'符道'};
   const refineCosts=[
     [item('sealBlank',2),item('grassDewPill',2),mat('ore',2,2)],
@@ -68,5 +70,5 @@
     const extra=index<commissions.length?0:Math.min(3,1+Math.floor(repeat/4));
     return {title:row[0],cost:row[1].map(c=>({...c,n:c.n+extra})),pay:Math.ceil((row[2]+30*extra)*12/5)*5};
   }
-  GameRules.table('craft.threshold','工坊等级修为',limits);GameRules.table('craft.commissions','百工委托',commissions);window.DongfuWorkshop={goods,recipes,oldBatchOutput,oldBatchRank,refineCosts,plantSeasons,restore,rank,label,earn,order};
+  GameRules.table('craft.threshold','工坊等级修为',limits);GameRules.table('craft.commissions','百工委托',commissions);window.DongfuWorkshop={goods,recipes,batchXp,oldBatchOutput,oldBatchRank,refineCosts,plantSeasons,restore,rank,label,earn,order};
 })();

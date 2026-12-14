@@ -1,12 +1,14 @@
 (() => {
   const key='dongfu-walkable-terrain-v2';
-  const ids=['world','sect','wild2','wild1','wild3','wild4','wild5'];
+  const ids=['world','sect','wild2','wild1','wild3','wild4','wild5','wildMoon','wildNight','wildSnow','wildLava'];
   const types=['walks','stairs'];
-  function validate(value){
+  const bounds=id=>DongfuFootpaths.defaults(id)?.bounds || {w:1920,h:1080};
+  function validate(value,id){
+    const {w,h}=bounds(id);
     if(!value || !types.every(type=>Array.isArray(value[type])&&value[type].length<=400&&
       value[type].every(line=>Array.isArray(line)&&line.length>=2&&line.length<=200&&
         line.every(p=>Array.isArray(p)&&p.length===2&&p.every(Number.isFinite)&&
-          p[0]>=0&&p[0]<=1920&&p[1]>=0&&p[1]<=1080))))throw Error('地形路线或坐标无效');
+          p[0]>=0&&p[0]<=w&&p[1]>=0&&p[1]<=h))))throw Error('地形路线或坐标无效');
     return {walks:value.walks,stairs:value.stairs};
   }
   function read(){
@@ -21,18 +23,18 @@
         if(JSON.stringify(lines.walks)===JSON.stringify(old.walks)&&JSON.stringify(lines.stairs)===JSON.stringify(old.stairs))delete saved[id];
       }
     }
-    if(saved.wild2 && !(saved.bambooGroveVersion>=2))saved.wild2=upgradeBambooPaths(saved.wild2);
+    if(saved.wild2 && !(saved.bambooGroveVersion>=3))saved.wild2=upgradeBambooPaths(saved.wild2);
     return saved;
   }
   const storedRoutes=restoreWildFloors(read());
-  if(storedRoutes.world&&storedRoutes.homeLayoutVersion!==8)storedRoutes.world=DongfuHomeTerrain.upgradeRoutes(storedRoutes.world);
+  if(storedRoutes.world&&storedRoutes.homeLayoutVersion!==DongfuHomeTerrain.version)storedRoutes.world=DongfuHomeTerrain.upgradeRoutes(storedRoutes.world);
   if(storedRoutes.sect&&storedRoutes.sectIslandVersion!==DongfuSectIsland.version)storedRoutes.sect=DongfuSectIsland.upgradeRoutes(storedRoutes.sect,storedRoutes.sectIslandVersion||0);
   for(const id of ids){
-    const fallback=['world','sect','wild1','wild2'].includes(id)?DongfuFootpaths.defaults(id):{walks:[],stairs:[]};
-    try{DongfuFootpaths.override(id,validate(storedRoutes[id]||fallback));}
-    catch{DongfuFootpaths.override(id,validate(fallback));}
+    const fallback=['world','sect','wild1','wild2','wildMoon','wildNight','wildSnow','wildLava'].includes(id)?DongfuFootpaths.defaults(id):{walks:[],stairs:[]};
+    try{DongfuFootpaths.override(id,validate(storedRoutes[id]||fallback,id));}
+    catch{DongfuFootpaths.override(id,validate(fallback,id));}
   }
-  window.DongfuValidatePaths=rows=>Object.fromEntries(Object.entries(rows).filter(([k])=>ids.includes(k)).map(([k,v])=>[k,validate(v)]));
+  window.DongfuValidatePaths=rows=>Object.fromEntries(Object.entries(rows).filter(([k])=>ids.includes(k)).map(([k,v])=>[k,validate(v,k)]));
   window.openSceneTerrain=api=>{
     if(document.querySelector('#sceneTerrainTools'))return;
     const tools=document.createElement('section'),overlay=document.createElement('canvas');
@@ -94,9 +96,10 @@
     }
     function position(e,rounded=true){
       const {rect,camera:c}=api.view();
+      const {w,h}=bounds(id);
       const clamp=(n,m)=>Math.max(0,Math.min(m,rounded?Math.round(n):n));
-      return [clamp(c.x+(e.clientX-rect.left)*c.w/rect.width,1920),
-        clamp(c.y+(e.clientY-rect.top)*c.h/rect.height,1080)];
+      return [clamp(c.x+(e.clientX-rect.left)*c.w/rect.width,w),
+        clamp(c.y+(e.clientY-rect.top)*c.h/rect.height,h)];
     }
     function remember(){junctions=null;history.push({id,paths:structuredClone(draft())});}
     function insertJoints(line,points){
@@ -169,17 +172,18 @@
         drag.x=e.clientX;drag.y=e.clientY;
       }else{
         const [x,y]=position(e),{k,i,j,start,original}=drag;
+        const {w,h}=bounds(id);
         let dx=x-start[0],dy=y-start[1];
         if(!dx&&!dy&&!drag.moved)return;
         if(!drag.moved){remember();drag.moved=true;}
         junctions=null;
         if(j!=null){
           const [ox,oy]=original[j];
-          const dest=[Math.max(0,Math.min(1920,ox+dx)),Math.max(0,Math.min(1080,oy+dy))];
+          const dest=[Math.max(0,Math.min(w,ox+dx)),Math.max(0,Math.min(h,oy+dy))];
           for(const {line,idx} of drag.shared)line[idx]=dest.slice();
         }else{
           for(const [ox,oy] of original){
-            dx=Math.max(-ox,Math.min(1920-ox,dx));dy=Math.max(-oy,Math.min(1080-oy,dy));
+            dx=Math.max(-ox,Math.min(w-ox,dx));dy=Math.max(-oy,Math.min(h-oy,dy));
           }
           draft()[k][i]=original.map(([ox,oy])=>[ox+dx,oy+dy]);
         }
@@ -196,11 +200,11 @@
       if(pending.length)finish();
       const next=restoreWildFloors(read());
       if(next.sect&&next.sectIslandVersion!==DongfuSectIsland.version)next.sect=DongfuSectIsland.upgradeRoutes(next.sect,next.sectIslandVersion||0);
-      if(next.world&&next.homeLayoutVersion!==8)next.world=DongfuHomeTerrain.upgradeRoutes(next.world);
-      next.homeLayoutVersion=8;next.sectIslandVersion=DongfuSectIsland.version;next.combatFloorsVersion=1;next.wildIllustrationVersion=2;next.bambooGroveVersion=2;
-      for(const [map,paths] of drafts)next[map]=validate(paths);
+      if(next.world&&next.homeLayoutVersion!==DongfuHomeTerrain.version)next.world=DongfuHomeTerrain.upgradeRoutes(next.world);
+      next.homeLayoutVersion=DongfuHomeTerrain.version;next.sectIslandVersion=DongfuSectIsland.version;next.combatFloorsVersion=1;next.wildIllustrationVersion=2;next.bambooGroveVersion=3;
+      for(const [map,paths] of drafts)next[map]=validate(paths,map);
       localStorage.setItem(key,JSON.stringify(next));
-      for(const [map,paths] of Object.entries(next))if(ids.includes(map))DongfuFootpaths.override(map,validate(paths));
+      for(const [map,paths] of Object.entries(next))if(ids.includes(map))DongfuFootpaths.override(map,validate(paths,map));
       message('地形已保存。');
     }
     function close(){
@@ -233,7 +237,7 @@
         remember();
         let old;
         try{old=JSON.parse(localStorage.getItem('dongfu-walkable-terrain-v1')||'{}')[id];}catch{}
-        drafts.set(id,structuredClone(validate(old||DongfuFootpaths.defaults(id))));
+        drafts.set(id,structuredClone(validate(old||DongfuFootpaths.defaults(id),id)));
         selected=null;pending=[];message('已载入备份，保存后生效。');return;
       }
       if(name==='test'){
@@ -247,7 +251,7 @@
         const stored=restoreWildFloors(read());
         if(stored.sect)stored.sect=DongfuSectIsland.upgradeRoutes(stored.sect,stored.sectIslandVersion||0);
         const maps=window.DongfuValidatePaths({...stored,...Object.fromEntries(drafts)});
-        const url=URL.createObjectURL(new Blob([JSON.stringify({format:'dongfu-terrain-1',sectIslandVersion:DongfuSectIsland.version,bambooGroveVersion:2,maps},null,2)],{type:'application/json'}));
+        const url=URL.createObjectURL(new Blob([JSON.stringify({format:'dongfu-terrain-1',sectIslandVersion:DongfuSectIsland.version,bambooGroveVersion:3,maps},null,2)],{type:'application/json'}));
         const a=document.createElement('a');a.href=url;a.download='云上洞府-可行走地形.json';a.click();
         setTimeout(()=>URL.revokeObjectURL(url),1000);
       }
@@ -257,11 +261,11 @@
       try{
         const data=JSON.parse(await file.files[0].text());
         if(data.format!=='dongfu-terrain-1'||!data.maps)throw Error('请选择地形编辑器的 JSON 文件。');
-        const maps=Object.entries(data.maps).map(([map,paths])=>{
+        const maps=Object.entries(data.maps).filter(([map])=>map!=='bambooTrail').map(([map,paths])=>{
           if(!ids.includes(map))throw Error('包含未知地图。');
-          const checked=validate(paths);
+          const checked=validate(paths,map);
           if(map==='sect')return [map,DongfuSectIsland.upgradeRoutes(checked,data.sectIslandVersion||0)];
-          return [map,map==='wild2' && !(data.bambooGroveVersion>=2)?upgradeBambooPaths(checked):checked];
+          return [map,map==='wild2' && !(data.bambooGroveVersion>=3)?upgradeBambooPaths(checked):checked];
         });
         for(const [map,paths] of maps)drafts.set(map,paths);
         pending=[];selected=null;type=null;junctions=null;snapPreview=null;message('已载入，保存后生效。');

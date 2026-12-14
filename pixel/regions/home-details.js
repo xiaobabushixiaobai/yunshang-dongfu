@@ -1,88 +1,5 @@
 (() => {
   'use strict';
-  const sizes={"home-2":[616,349],"home-3":[694,388],"alchemy-0":[546,337],"alchemy-1":[563,434],"alchemy-2":[561,402],"alchemy-3":[677,538],"forge-0":[542,354],"forge-1":[539,390],"forge-2":[559,492],"forge-3":[661,544],"gate":[950,652],"bagua":[488,550],"terrace":[1250,546],"farm":[1500,531],"home-4":[1130,440],"home-1":[580,471],"farm-wheel":[474,480],"farm-axle":[300,261],"farm-preview":[460,163]};
-  // Width and height limits in world units on the authored terraces.
-  // Each doorway is measured on the trimmed illustration, including its steps.
-  const limits={
-    gate:[248,162],farm:[432,158],terrace:[349,143],bagua:[134,145],
-    'home-1':[162,120],'home-2':[224,136],'home-3':[266,156],'home-4':[407,191],
-    'alchemy-0':[190,101],'alchemy-1':[164,124],'alchemy-2':[222,150],'alchemy-3':[244,162],
-    'forge-0':[190,101],'forge-1':[164,124],'forge-2':[221,149],'forge-3':[244,163]
-  };
-  // Align to level gaps between stair mouths in the original 1920-unit map.
-  const center={gate:980,farm:188,home:977,alchemy:744,forge:1222,terrace:984,bagua:1548};
-  const door={farm:.23};
-  function roleOf(b){return b?.key===DongfuHome.baguaKey?'bagua':DongfuHome.siteOf(b);}
-  function contact(b){
-    const role=roleOf(b);
-    if(!role)return null;
-    const site=DongfuHomeTerrain.sites[role], stock=site?.rect||{x:1464,y:535.4,w:224,h:126};
-    const u=(center[role]-stock.x)/stock.w;
-    return {x:b.x+b.w*(b.flip?1-u:u), y:site?DongfuHome.anchor(b).y:b.y+b.h*1424/1440};
-  }
-  function plan(b,levels){
-    const role=roleOf(b);
-    if(!role)return null;
-    const tiered=['home','alchemy','forge'].includes(role),key=tiered?role+'-'+levels[role]:role;
-    const [sw,sh]=sizes[key], [mw,mh]=limits[key];
-    const stock=DongfuHomeTerrain.sites[role]?.rect||{w:224,h:126};
-    const scale=Math.min(b.w/stock.w,b.h/stock.h)*Math.min(mw/sw,mh/sh);
-    const w=sw*scale,h=sh*scale,a=contact(b);
-    const u=door[role]??.5;
-    const sill=role==='terrace'?.842:role==='bagua'?.956:.978;
-    return {role,key,x:a.x-(b.flip?1-u:u)*w,y:a.y-h*sill,w,h};
-  }
-  function soil(p,flip){
-    const x=.375,w=.237;
-    return {x:p.x+(flip?1-x-w:x)*p.w,y:p.y+.725*p.h,w:w*p.w,h:.098*p.h};
-  }
-  function fieldBounds(b){return soil(plan(b,{}),b.flip);}
-  function wheel(c,p,time,calm,image){
-    const rim=image('farm-wheel'),stand=image('farm-axle');
-    if(!rim.complete||!rim.naturalWidth||!stand.complete||!stand.naturalWidth)return;
-    const x=.784*p.w,y=.535*p.h,r=.108*p.w;
-    c.save();c.translate(x,y);c.rotate(calm?0:time*Math.PI*2/16500);
-    c.drawImage(rim,-r,-r,2*r,2*r);c.restore();
-    c.drawImage(stand,x-.040*p.w,y-.047*p.h,.080*p.w,.417*p.h);
-    if(!calm){
-      c.strokeStyle='#e2fffa';c.lineWidth=Math.max(.35,p.w*.002);c.lineCap='round';
-      for(let i=0;i<3;i++){
-        const f=(time/1400+i/3)%1;
-        c.save();c.globalAlpha*=.54*Math.sin(f*Math.PI);c.beginPath();
-        c.moveTo(p.w*(.688-.018*f),p.h*(.31+.48*f));
-        c.lineTo(p.w*(.688-.018*f-.001),p.h*(.31+.48*f+.024));
-        c.stroke();c.restore();
-      }
-    }
-  }
-  const fires={'alchemy-1':[.50,.82],'alchemy-2':[.50,.82],'alchemy-3':[.50,.82],
-    'forge-1':[.45,.76],'forge-2':[.51,.78],'forge-3':[.49,.77]};
-  function drawPlan(c,p,b,time,calm,getImage){
-    if(!p||b.alpha===0||p.w<=0||p.h<=0)return;
-    const image=name=>getImage('xianlou:home:'+name,'pixel/xianlou/home/'+name+'.webp?v=161');
-    const im=image(p.key);
-    if(!im.complete||!im.naturalWidth)return;
-    c.save();c.translate(p.x+(b.flip?p.w:0),p.y);
-    if(b.flip)c.scale(-1,1);
-    c.globalAlpha*=b.alpha??1;c.imageSmoothingEnabled=true;c.imageSmoothingQuality='high';
-    c.drawImage(im,0,0,p.w,p.h);
-    if(p.role==='farm')wheel(c,p,time,calm,image);
-    const pos=fires[p.key];
-    if(!calm&&pos){
-      const x=pos[0]*p.w,y=pos[1]*p.h,r=.017*p.w;
-      const warm=c.createRadialGradient(x,y,0,x,y,r);
-      warm.addColorStop(0,'rgba(255,226,127,.48)');warm.addColorStop(1,'rgba(255,179,86,0)');
-      c.globalAlpha*=.50+.24*Math.sin(time*.004);
-      c.fillStyle=warm;c.fillRect(x-r,y-r,r*2,r*2);
-    }
-    c.restore();
-  }
-  function draw(c,b,levels,time,calm,getImage){drawPlan(c,plan(b,levels),b,time,calm,getImage);}
-  window.DongfuHomeDetails={draw,plan,fieldBounds,drawPlan,soil,contact};
-})();
-
-(() => {
-  const illustratedHouse=window.DongfuHomeDetails;
   const home=window.DongfuHome, terrain=window.DongfuHomeTerrain;
   function contact(b){return home.anchor(b)||(b?{x:b.x+b.w/2,y:b.y+b.h*1424/1440}:null);}
   function plan(b,levels){
@@ -120,13 +37,13 @@
     g.bezierCurveTo(19,30,9,27,3,23);g.closePath();
     const ink=g.createLinearGradient(0,4,0,32);
     ink.addColorStop(0,'#fffbed');ink.addColorStop(.57,'#fcf3df');ink.addColorStop(.82,'#e1e6e5');ink.addColorStop(1,'#b7cdd3');
-    g.fillStyle=ink;g.fill();g.lineWidth=.95;g.strokeStyle='#9caaa9';g.stroke();
-    g.lineCap='round';g.strokeStyle='#dcc7a6';g.lineWidth=.85;
+    g.fillStyle=ink;g.fill();g.lineWidth=2.05;g.strokeStyle='#648382';g.stroke();
+    g.lineCap='round';g.strokeStyle='#d0ae82';g.lineWidth=1.35;
     g.beginPath();g.moveTo(11,23);g.bezierCurveTo(23,25,24,19,32,19);g.bezierCurveTo(42,19,44,12,38,12);
     g.moveTo(54,24);g.bezierCurveTo(64,26,65,18,73,19);g.bezierCurveTo(79,20,81,23,89,21);g.stroke();
     return sprite;
   });
-  const cloudSteps=new WeakMap();
+  const cloudSteps=new WeakMap(),cloudLines=new WeakSet();
   function drawCloudSteps(c,region){
     const routes=DongfuFootpaths.routes(region);
     let steps=cloudSteps.get(routes);
@@ -134,38 +51,49 @@
       steps=[];
       const layout=DongfuFootpaths.defaults(region);
       // On the sect's painted stairs, let the clouds skirt the treads so the path stays legible.
-      const painted=new Set(layout.stairs.filter(line=>!region.startsWith('wild')&&!layout.cloudStairs.includes(line)).map(line=>JSON.stringify(line)));
+      const painted=new Set(layout.stairs.filter(line=>
+        !region.startsWith('wild')&&!layout.cloudStairs?.includes(line)).map(line=>JSON.stringify(line)));
+      const landings=[];
       const altarStair=JSON.stringify(layout.altarStair);
       for(const [routeIndex,{segments,length}] of routes.stairs.entries()){
         if(!length)continue;
         const lineKey=JSON.stringify(segments[0].line),stone=painted.has(lineKey);
         if(stone&&lineKey!==altarStair)continue;
+        if(!stone)cloudLines.add(segments[0].line);
         // The lower part of this route crosses the lotus courtyard before the first riser.
         const start=stone?.60:0,end=stone?.95:1;
-        const count=Math.max(1,Math.round(length*(end-start)/(stone?17:19)));
+        const span=length*(end-start);
+        if(span<9)continue;
+        const count=Math.max(1,Math.round(span/(stone?19:23)));
         let segmentIndex=0;
-        for(let i=0;i<=count;i++){
-          const distance=length*(start+(end-start)*i/count);
+        // Centre each cloud between the lips to keep the painted ground clear.
+        for(let i=0;i<count;i++){
+          const distance=length*start+span*(i+.5)/count;
           while(segmentIndex+1<segments.length && segments[segmentIndex+1].start<=distance)segmentIndex++;
           const s=segments[segmentIndex],f=(distance-s.start)/s.len;
           const x=s.x+s.dx*f,y=s.y+s.dy*f;
+          const tip=i===0||i===count-1;
+          if(tip&&landings.some(p=>Math.hypot(p.x-x,p.y-y)<12))continue;
+          if(tip)landings.push({x,y});
           const variant=(routeIndex+i)%3;
-          const width=stone?24+variant:region.startsWith('wild')?42+variant*2:30-variant*1.4;
-          const edge=stone?(i%2?1:-1)*(11+5*i/count):0;
-          steps.push({x:x+edge,y,variant,width});
+          const width=stone?22:Math.min(30+variant*2,span*.82+12);
+          const edge=stone?(i%2?1:-1)*(11+5*i/count):(i%2?3:-3);
+          steps.push({x:x+edge,y,variant,width,tip});
         }
       }
       cloudSteps.set(routes,steps);
     }
 
     const transform=c.getTransform();
-    const left=-transform.e/transform.a-14,right=(c.canvas.width-transform.e)/transform.a+14;
-    const top=-transform.f/transform.d-7,bottom=(c.canvas.height-transform.f)/transform.d+7;
+    const left=-transform.e/transform.a-19,right=(c.canvas.width-transform.e)/transform.a+19;
+    const top=-transform.f/transform.d-14,bottom=(c.canvas.height-transform.f)/transform.d+5;
     c.save();
     c.imageSmoothingEnabled=true;
-    for(const {x,y,variant,width} of steps){
+    const alpha=c.globalAlpha;
+    for(const {x,y,variant,width,tip} of steps){
       if(x<left||x>right||y<top||y>bottom)continue;
-      c.drawImage(cloudSprites[variant],x-width/2,y-2.7,width,width*3/8);
+      c.globalAlpha=alpha*(tip?.9:.98);
+      c.drawImage(cloudSprites[variant],x-width/2,y-width*.055,width,width*.34);
     }
     c.restore();
   }
@@ -186,18 +114,72 @@
     mask={canvas,w,h,pad};buildingMasks.set(im,mask);
     return mask;
   }
-  function drawGroundedSprite(c,im,w,h,sill,flip){
+  function drawGroundedSprite(c,im,w,h,sill,flip,name,clock){
+    c.imageSmoothingEnabled=true;
+    c.imageSmoothingQuality='medium';
     const m=buildingMask(im),px=m.pad*w/m.w,py=m.pad*h/m.h;
     const sw=w+2*px,sh=h+2*py,ground=h*sill,dir=flip?-1:1;
     // Project this building's roof and supports down-right onto its own footing.
     c.save();c.globalAlpha*=.20;
     c.transform(1,0,-.19*dir,-.082,.19*dir*ground,1.082*ground);
     c.drawImage(m.canvas,-px,-py,sw,sh);c.restore();
-    c.save();c.globalAlpha*=.52;
+    c.save();c.globalAlpha*=clock==null?.52:.18;
     c.drawImage(m.canvas,-px+.45*dir,-py+.55,sw,sh);c.restore();
-    c.drawImage(im,0,0,w,h);
+    if(clock!=null)DongfuEstateLife.draw(c,im,name,w,h,clock);
+    else c.drawImage(im,0,0,w,h);
   }
-  Object.assign(illustratedHouse,{contact,plan,drawPlan,drawCloudSteps,drawGroundedSprite,clearMoved(){},
+  // The courtyard panorama uses a fixed 1920 × 1080 artboard. Only animate its
+  // open sky and waterfall channels, before drawing buildings and actors.
+  const flock=[[0,0,1],[-34,13,.84],[-54,-8,.68]];
+  let light;
+  function afternoonLight(){
+    if(light)return light;
+    light=document.createElement('canvas');light.width=520;light.height=280;
+    const g=light.getContext('2d');
+    const haze=g.createRadialGradient(90,38,0,90,38,268);
+    haze.addColorStop(0,'#fff6b9a6');haze.addColorStop(.47,'#ffedb142');haze.addColorStop(1,'#ffe6a700');
+    g.fillStyle=haze;g.fillRect(0,0,520,280);
+    g.transform(1,0,.89,1,0,0);
+    const rays=g.createLinearGradient(0,0,235,0);
+    for(const [t,a] of [[0,0],[.18,.21],[.2,.02],[.23,.17],[.29,0],[.53,0],[.67,.28],[.69,.04],[.73,.18],[.86,.02],[1,0]]){
+      rays.addColorStop(t,'rgba(255,244,192,'+a+')');
+    }
+    g.fillStyle=rays;g.fillRect(0,0,235,280);g.resetTransform();
+    g.globalCompositeOperation='destination-in';
+    const fade=g.createLinearGradient(0,0,0,280);
+    fade.addColorStop(0,'#fff');fade.addColorStop(.46,'#fffd');fade.addColorStop(1,'#fff0');
+    g.fillStyle=fade;g.fillRect(0,0,520,280);
+    return light;
+  }
+  function courtyardAir(c,visible,clock,still){
+    const t=still?0:clock*.001;
+    c.save();
+    if(visible(450,0,1100,560)){
+      c.imageSmoothingEnabled=true;
+      c.globalAlpha=.82+.12*Math.cos(t*.44);
+      c.drawImage(afternoonLight(),450+9*Math.sin(t*.31),0,1040,560);
+    }
+    if(!still){
+      const u=(t*.036+.63)%1,x=391+u*883;
+      if(visible(x-80,65,115,110)){
+        c.globalAlpha=.85*Math.min(1,u*9,(1-u)*9);
+        for(const [dx,dy,s] of flock)DongfuSkyLife.crane(c,x+dx,124+dy+11*Math.sin(t*.52+dx*.009),1,s,t+dx*.009);
+      }
+    }
+    c.restore();
+  }
+  let contactShade;
+  function footShade(c,x,y){
+    if(!contactShade){
+      contactShade=document.createElement('canvas');contactShade.width=96;contactShade.height=24;
+      const g=contactShade.getContext('2d');g.scale(1,.25);
+      const pen=g.createRadialGradient(45,46,0,45,46,45);
+      pen.addColorStop(0,'#34281e9c');pen.addColorStop(.52,'#51452d50');pen.addColorStop(1,'#604c3800');
+      g.fillStyle=pen;g.fillRect(0,0,96,96);
+    }
+    c.drawImage(contactShade,x-17,y-4.5,40,10);
+  }
+  window.DongfuHomeDetails={contact,plan,drawPlan,drawCloudSteps,onCloud:line=>cloudLines.has(line),drawGroundedSprite,courtyardAir,footShade,clearMoved(){},
     fieldBounds(){return terrain.field;},soil(){return terrain.field;},
-    draw(c,b,levels,time,calm,get){drawPlan(c,plan(b,levels),b,time,calm,get);}});
+    draw(c,b,levels,time,calm,get){drawPlan(c,plan(b,levels),b,time,calm,get);}};
 })();

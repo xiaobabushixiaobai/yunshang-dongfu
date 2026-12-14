@@ -156,21 +156,22 @@
   const home=window.DongfuHome, terrain=window.DongfuHomeTerrain;
   const close=(a,b)=>Math.abs(a-b)<1;
   function moveToIllustration(data) {
-    if(!data || data.homeLayoutVersion>=8)return data;
+    if(!data || data.homeLayoutVersion>=terrain.version)return data;
     const previous=terrain.previousFor(data.homeLayoutVersion||0);
     const fresh=home.geometry();
     const oldById=new Map(previous.decks.map(p=>[p.id,p]));
     const isStock=p=>{
       const old=oldById.get(p.id);
-      return old && close(p.x,old.x) && close(p.y,old.y) && close(p.w,old.w);
+      return old && close(p.x,old.x) && close(p.y,old.y) && close(p.w,old.w) && close(p.h??16,old.h);
     };
     const platform=[...fresh.platforms];
     const links=new Map();
     for(const p of data.platforms||[]){
       if(isStock(p)){
-        const next=platform.reduce((a,b)=>distance(a,p)<=distance(b,p)?a:b);
+        const next=platform.find(q=>q.id===p.id&&terrain.isletResources.has(p.id))||
+          fresh.platforms.reduce((a,b)=>distance(a,p)<=distance(b,p)?a:b);
         links.set(p.id,next.id);
-        if(p.res!=null && next.res==null)next.res=p.res;
+        if(p.res!=null && (next.res==null||terrain.isletResources.has(p.id)))next.res=p.res;
       }else{
         const id=platform.some(q=>q.id===p.id)?400000+p.id:p.id;
         links.set(p.id,id);platform.push({...p,id});
@@ -187,18 +188,36 @@
       }
       return {...b,link:links.get(b.link)??b.link};
     });
-    const nodes=data.nodes?.map(n=>({...n,pid:links.get(n.pid)??n.pid}));
+    const nodes=data.nodes?.map(n=>{
+      // Keep in-progress starter harvests on their own row, without changing their IDs.
+      const targets=n.id<=-2001?terrain.debris:terrain.legacy;
+      const point=n.once&&targets[(n.id<=-2001?-2001:-1001)-n.id];
+      if(point){
+        const [x,y]=point;
+        const deck=fresh.platforms.find(p=>p.y===y&&p.x<=x&&x<=p.x+p.w);
+        if(deck)return {...n,pid:deck.id,off:Math.min(1,Math.max(0,(x-deck.x-15)/(deck.w-30)))};
+      }
+      const pid=links.get(n.pid)??n.pid;
+      const deck=terrain.isletResources.get(pid)===n.type&&fresh.platforms.find(p=>p.id===pid);
+      return deck&&deck.res?.[n.type]?.count===1?{...n,pid,off:terrain.isletOffset(deck)}:{...n,pid};
+    });
     let player=data.player;
     if(player&&(!player.area||player.area==='world')&&!player.indoor){
       const gate=terrain.sites.gate;
-      player={...player,x:gate.x-14,y:gate.y-44,onGround:true,sword:false};
+      player={...player,x:gate.x-14,y:gate.y-44,onGround:true,sword:false,stair:false};
     }
     const oldAltar=data.cultivationAltar;
     const original=previous.sites.terrace;
     const cultivationAltar=oldAltar && close(oldAltar.x,original.x) && close(oldAltar.y,original.y)
       ? {...oldAltar,x:terrain.sites.terrace.x,y:terrain.sites.terrace.y}:oldAltar;
-    return {...data,platforms:platform,buildings,nodes,player,cultivationAltar,homeLayoutVersion:8};
+    const estate=Array.isArray(data.estate?.scenery)?{...data.estate,scenery:data.estate.scenery.map(item=>{
+      if(!item||!previous.decks.some(p=>p.x<=item.x&&item.x<=p.x+p.w&&Math.abs(p.y-item.y)<5))return item;
+      const beds=terrain.decks.filter(p=>p.x<=item.x&&item.x<=p.x+p.w);
+      const chosen=beds.reduce((a,b)=>!a||Math.abs(b.y-item.y)<Math.abs(a.y-item.y)?b:a,null);
+      return chosen?{...item,y:chosen.y}:item;
+    })}:data.estate;
+    return {...data,platforms:platform,buildings,nodes,player,cultivationAltar,estate,homeLayoutVersion:terrain.version};
   }
-  function distance(a,b){return Math.abs(a.x+a.w/2-b.x-b.w/2)+Math.abs(a.y-b.y);}
+  function distance(a,b){const x=b.x+b.w/2;return Math.max(0,a.x-x,x-a.x-a.w)+Math.abs(a.y-b.y);}
   home.relocate=moveToIllustration;
 })();

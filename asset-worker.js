@@ -34,9 +34,9 @@ self.addEventListener('fetch', event => {
   const request = event.request, url = new URL(request.url);
   if (request.method !== 'GET' || url.origin !== self.location.origin || url.searchParams.has('__prepare')) return;
   const documentPath = new URL('index.html',root).pathname, basePath = new URL(root).pathname;
-  const navigation = request.mode === 'navigate' && (url.pathname === documentPath || url.pathname === basePath);
+  const navigation = request.mode === 'navigate';
   const manifestRequest = url.pathname === new URL('asset-index.js',root).pathname;
-  const row = assetRows.get(navigation ? documentPath : url.pathname);
+  const row = assetRows.get(navigation && url.pathname === basePath ? documentPath : url.pathname);
   if (!row && !manifestRequest) return;
   event.respondWith((async () => {
     if (navigation || manifestRequest || row?.[0] === 'asset-loader.js') {
@@ -48,8 +48,20 @@ self.addEventListener('fetch', event => {
         headers:{'Content-Type':'application/javascript;charset=utf-8'}
       });
     }
-    const cached = await (await caches.open(cacheName)).match(revisionKey(row));
-    if (!cached) return fetch(request);
+    const cache = await caches.open(cacheName);
+    const key = revisionKey(row);
+    const cached = await cache.match(key);
+    if (!cached) {
+      if (!row[0].endsWith('.webp')) return fetch(request);
+      // When the player enters early, the current scene takes priority over prefetch.
+      const source = new URL(row[0],root);
+      source.searchParams.set('__prepare',row[2]);
+      const image = await fetch(source);
+      if (image.status === 200 && image.headers.get('content-type')?.startsWith('image/')) {
+        await cache.put(key,image.clone()).catch(()=>{ /* Keep playing if storage is full. */ });
+      }
+      return image;
+    }
     // Static hosts may redirect /index.html to /. A navigation cannot replay a redirected response.
     if (navigation && cached.redirected) {
       const headers = new Headers(cached.headers);

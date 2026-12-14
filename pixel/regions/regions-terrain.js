@@ -312,6 +312,9 @@
         rightShelf:'853,358 891,356 927,357 956,350',
         farJump:'920,300 960,299',
         bottomBridge:'113,377 152,376 182,376 220,374 268,377 307,382 353,380 369,377 393,386 421,385 445,379 470,385',
+        // The two snow switchbacks each have a small landing painted at both ends.
+        snowStepsLow:'7,363 38,362 72,363',snowStepsHigh:'58,339 82,338 105,338',
+        snowStepsFoot:'0,465 16,465 25,466',snowStepsHead:'38,431 62,430 73,430',
         bottomWest:'41,405 83,404 127,404',
         bottomWestLedge:'25,466 61,465 92,465',
         lowEast:'468,392 496,379 523,357 562,354 596,354 639,356 670,360 706,362',
@@ -327,19 +330,19 @@
         bottom:'0,515 70,515 120,517 157,516 193,516 231,520 269,516 299,517 354,516 405,518 450,519 494,515 542,515 585,516 626,519 667,518 714,516 759,519 809,518 853,518 908,518 960,518'
       },
       stairs:[
-        '24,194 32,191 39,183 46,177 58,169','10,361 26,356 39,353 47,349 58,341 70,338 105,338',
-        '5,460 14,456 23,447 35,442 48,435 62,430',
+        '24,194 32,191 39,183 46,177 57,169','10,362.9 26,356 39,353 47,349 58,339',
+        '5,465 14,456 23,447 35,442 48,435 62,430',
         '880,223 904,214 918,208 932,204 939,198 922,191 915,188',
         '844,130 855,137 870,139 884,147',
-        '707,362 695,376 681,382 674,391 659,399'
+        '706,362 695,376 681,382 674,391 659,399'
       ],
       zones:['bottomBridge','middleWest','lowArch','bridgeWest','eastArch','highBridge','middleSnow','eastShelf']
     },
     wild2:{
-      name:'竹瀑幽谷',
-      portal:{name:'竹溪引渡阵',road:'farEast',x:894,color:'#c4e4a1'},
+      name:'旧竹林',
+      portal:{name:'旧山门',road:'farEast',x:894,color:'#c4e4a1'},
       roads:{
-        farEast:'820,507 840,500 861,489 905,489 931,489 950,492',
+        farEast:'820,507 840,500 850,495 861,489 905,489 931,489 950,492',
         upperLeft:'46,126 80,122 123,122 158,122 203,123',
         leftRise:'212,100 245,98 273,98',
         topBridge:'275,112 315,112 333,110 345,104 361,102 377,103 395,111 417,117 424,111',
@@ -385,7 +388,7 @@
       stairs:[
         '190,122 196,117 203,111 209,103 220,98',
         '677,426 686,434 694,446 706,454 717,462 734,472',
-        '820,507 829,502 837,497 846,493 861,489'
+        '820,507 829,502 837,497 850,495'
       ],
       zones:['bridgeLow','leftMiddle','topShelf','rightLower','eastBottom','upperRight','lowerGarden','centerPlatform']
     }
@@ -415,5 +418,4 @@
   window.DongfuPreviousWildIllustration={wild1:DongfuRegionTerrain.wild1,wild2:DongfuRegionTerrain.wild2};
   installRoutes(sceneRoutes);
   // Survey coordinates on the 960 × 540 bamboo painting. Each end lands on a  // traced ledge. Low crossings use footbridges, steep crossings use ladders.  const bamboo=sceneRoutes.wild2;  const previous=DongfuRegionTerrain.wild2;  const crossings=[    // Entrance circuit, riverbank and the two overlooks.    '810,473 820,507','552,428 571,455','443,475 469,519','443,440 443,475',    '842,472 878,413','800,413 803,365','570,381 591,427',    '478,338 489,382','406,403 421,450','369,403 419,338',    '205,446 199,402','199,402 207,355',    // Western terraces and stepping stones.    '60,325 62,360','95,324 126,303','149,303 170,302','145,331 156,361',    '149,303 145,331','146,272 149,303','172,272 171,245',    '175,217 171,245','136,228 147,217','74,180 75,228',    '46,126 32,179','175,217 208,196','273,98 275,112',    '424,111 424,110','392,278 385,193',    // Central suspended gardens and eastern rim.    '392,278 403,298','440,298 419,338','434,226 392,278',    '466,226 469,194','504,194 526,228','527,272 526,228',    '527,272 585,278','629,228 664,198','664,198 651,154',    '613,103 594,157','635,104 694,99','770,97 774,39',    '899,99 914,148','876,150 891,195','891,195 859,217',    '801,229 824,217','699,198 723,230','859,217 883,240',    '909,240 893,266','857,266 861,280','790,281 797,297',    '698,278 695,300','695,300 675,310','675,310 677,341',    '697,340 688,369'  ];  // Keep the saved support IDs and the annual material budget as the beds move.  const beds=[    ['ore',201,'farStairs',714,819,1,2],['wood',202,'bottom',558,730,1,2],    ['herb',203,'eastBottom',555,681,1,3],
-    ['ore',207,'bottom',198,331,1,3],['wood',208,'bottom',360,512,1,3],['herb',209,'leftMiddle',219,363,1,3],    ['ore',1,'bridgeLow',51,240,2,3],['ore',127,'topRight',700,895,2,3],    ['ore',205,'farCaveTop',805,945,2,2],    ['wood',3,'topShelf',430,629,2,3],['wood',105,'lowerGarden',65,233,2,2],    ['wood',204,'upperRight',600,777,2,2],    ['herb',4,'rightWoods',737,787,2,1],['herb',132,'leftMiddle',216,365,2,2],    ['herb',206,'leftLower',175,308,2,2]  ];  const beasts=previous.spawns.filter(s=>s.type==='sky'||s.type==='land').map(s=>    [s.type,s.sourceIndex,Object.keys(bamboo.roads)[s.walk],s.x/2,(s.x+s.w)/2]);  const landings=['203,123 207,112 212,100','684,427 694,446 706,454 717,462 734,472',bamboo.stairs[2]];  const next=region('wild2',bamboo.name,bamboo.roads,[...landings,...crossings],[...beasts,...beds]);  next.previous=previous;  DongfuRegionTerrain.wild2=next;  window.upgradeBambooPaths=paths=>{    if(!paths)return paths;    const hasAll=(lines,stock)=>{      const keys=new Set(lines.map(line=>JSON.stringify(line)));      return stock.every(line=>keys.has(JSON.stringify(line)));    };    if(!hasAll(paths.walks,previous.walks)||!hasAll(paths.stairs,previous.stairs))return paths;    const replaced=new Set(previous.stairs.map(line=>JSON.stringify(line)));    const stairs=paths.stairs.filter(line=>!replaced.has(JSON.stringify(line)));    const kept=new Set(stairs.map(line=>JSON.stringify(line)));    return {walks:paths.walks,stairs:stairs.concat(next.stairs.filter(line=>!kept.has(JSON.stringify(line))))};  };
-})();
+    ['ore',207,'bottom',198,331,1,3],['wood',208,'bottom',360,512,1,3],['herb',209,'leftMiddle',219,363,1,3],    ['ore',1,'bridgeLow',51,240,2,3],['ore',127,'topRight',700,895,2,3],    ['ore',205,'farCaveTop',805,945,2,2],    ['wood',3,'topShelf',430,629,2,3],['wood',105,'lowerGarden',65,233,2,2],    ['wood',204,'upperRight',600,777,2,2],    ['herb',4,'rightWoods',737,787,2,1],['herb',132,'leftMiddle',216,365,2,2],    ['herb',206,'leftLower',175,308,2,2]  ];  const beasts=previous.spawns.filter(s=>s.type==='sky'||s.type==='land').map(s=>    [s.type,s.sourceIndex,Object.keys(bamboo.roads)[s.walk],s.x/2,(s.x+s.w)/2]);  const landings=['203,123 207,112 212,100','684,427 694,446 706,454 717,462 734,472',bamboo.stairs[2]];  const next=region('wild2',bamboo.name,bamboo.roads,[...landings,...crossings],[...beasts,...beds]);  next.previous=previous;  DongfuRegionTerrain.wild2=next;})();

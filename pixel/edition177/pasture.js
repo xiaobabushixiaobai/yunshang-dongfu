@@ -326,6 +326,7 @@ window.openPasture=function(api){
     }
     step+=groundTravel;
     view.frame(x,y,dt);
+    DongfuSeasonGarden.court(c,decks,api.season(),now,view.visible,false);
     const year=api.year();
     if(careCast){
       const cast=careCast;cast.t+=dt*1000;
@@ -382,9 +383,8 @@ window.openPasture=function(api){
     c.restore();
     if(careCast){
       const t=careCast.t/840,i=careCast.i;
-      c.save();c.translate(animals[i].x,pens[i].y-32*beastScale);c.globalAlpha=Math.sin(Math.PI*t);c.fillStyle='#a8e6ba';
-      for(let j=0;j<9;j++){const a=t*4+j*Math.PI*2/9;c.beginPath();c.ellipse(Math.cos(a)*43*beastScale,Math.sin(a)*12*beastScale-30*t,4,2,a,0,Math.PI*2);c.fill();}
-      c.restore();DongfuCasting.label(c,api.nurtureName,x,y-actorH-5,t);
+      DongfuCasting.nurture(c,animals[i].x,pens[i].y,beastScale,t);
+      DongfuCasting.label(c,api.nurtureName,x,y-actorH-5,t);
     }
     if(impact){
       const age=(now-impact.at)/400;

@@ -99,7 +99,10 @@ window.DongfuPathNetwork=(()=>{
         if(stairsOnly&&!e.stair)continue;
         const at=Math.min(e.len,Math.max(0,(x-e.a.x)*e.ux+(y-e.a.y)*e.uy));
         const d=(e.a.x+at*e.ux-x)**2+(e.a.y+at*e.uy-y)**2;
-        if(d<=best){best=d;nearest={net,edge:e,at};}
+        // At shared endpoints prefer ground unless restoring an explicit mid-climb save.
+        if(d<=best && (!nearest||d<best-EPS||nearest.edge.stair||!e.stair)){
+          best=d;nearest={net,edge:e,at};
+        }
       }
     });
     return nearest;
@@ -138,15 +141,21 @@ window.DongfuPathNetwork=(()=>{
   }
   function nearbyStair(edge,at,v,extraWidth){
     const x=edge.a.x+edge.ux*at,y=edge.a.y+edge.uy*at;
-    const queue=[edge.a,edge.b],seen=new Set();let best=null,score=Infinity;
+    // Keep the first ground step to an entrance within reach. Starting a climb
+    // beside a stair must not teleport the player to the first tread.
+    const queue=at<EPS?[{node:edge.a}]:edge.len-at<EPS?[{node:edge.b}]:[
+      {node:edge.a,first:{edge,dir:-1}},{node:edge.b,first:{edge,dir:1}}
+    ];
+    const seen=new Set();let best=null,score=Infinity;
     for(let i=0;i<queue.length;i++){
-      const node=queue[i];if(seen.has(node))continue;seen.add(node);
+      const {node,first}=queue[i];if(seen.has(node))continue;seen.add(node);
       const dx=node.x-x,dy=node.y-y;
       if(Math.abs(dx)>8+extraWidth||Math.abs(dy)>8)continue;
       const d=dx*dx+dy*dy;
       const way=choose(node.ways,0,v,edge,null);
-      if(way?.edge.stair&&d<score){best={node,way};score=d;}
-      for(const link of node.ways)if(!link.edge.stair)queue.push(link.dir>0?link.edge.b:link.edge.a);
+      if(way?.edge.stair&&d<score){best=first||way;score=d;}
+      for(const link of node.ways)if(!link.edge.stair)
+        queue.push({node:link.dir>0?link.edge.b:link.edge.a,first:first||link});
     }
     return best;
   }
@@ -160,10 +169,8 @@ window.DongfuPathNetwork=(()=>{
       if(stepOntoLedge&&node&&edge.stair&&h&&!v)
         way=choose(ways.filter(w=>!w.edge.stair),h,0,edge,previous);
       way=way||choose(ways,h,v,edge,previous);
-      if(!edge.stair&&v&&!way){
-        const entry=nearbyStair(edge,at,v,entryWidth);
-        if(entry){node=entry.node;way=entry.way;}
-      }
+      const approaching=!edge.stair&&v&&!way;
+      if(approaching)way=nearbyStair(edge,at,v,entryWidth);
       if(edge.stair && !node && !way && v){
         // A key pressed slightly before the landing can still enter the other terrain type.
         const ends=at<=edge.len-at?[edge.a,edge.b]:[edge.b,edge.a];
@@ -180,11 +187,18 @@ window.DongfuPathNetwork=(()=>{
       }
       edge=way.edge;
       if(node)at=way.dir===1?0:edge.len;
-      const distance=edge.stair?climbDistance:runDistance/Math.max(.2,Math.abs(edge.ux));
+      const distance=edge.stair||approaching?climbDistance:runDistance/Math.max(.2,Math.abs(edge.ux));
       if(distance<=EPS)break;
       const left=way.dir===1?edge.len-at:at,travel=Math.min(left,time*distance);
       at+=way.dir*travel;time-=travel/distance;previous=way;moved=true;
       if(travel<left || travel<EPS)break;
+    }
+    if(edge.stair && v){
+      const node=at<EPS?edge.a:edge.len-at<EPS?edge.b:null;
+      const ground=node?.ways.find(w=>!w.edge.stair);
+      if(ground&&!choose(node.ways,0,v,edge,previous)){
+        return {net,edge:ground.edge,at:ground.dir>0?0:ground.edge.len};
+      }
     }
     return {net,edge,at,dir:previous?.dir};
   }

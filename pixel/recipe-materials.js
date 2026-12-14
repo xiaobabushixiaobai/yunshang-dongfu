@@ -1,6 +1,15 @@
 window.DongfuRecipeMaterials=(()=>{
   'use strict';
   GameRules.define("shop.harvest","灵田收成售价","宗门",50,1,100000,1);
+  // Price differences are relative to the player's base rice prices.
+  GameRules.define('shop.seedFlowerExtra','月白灵花种子加价','宗门',35,0,100000);
+  GameRules.define('shop.seedFruitExtra','丹露朱果种子加价','宗门',70,0,100000);
+  GameRules.define('shop.flowerExtra','月白花瓣收购加价','宗门',15,0,100000);
+  GameRules.define('shop.fruitExtra','丹露果收购加价','宗门',30,0,100000);
+  const seedPrice=key=>GameRules.get('shop.seed')+
+    (key==='iceLotus'?GameRules.get('shop.seedFlowerExtra'):key==='redFruit'?GameRules.get('shop.seedFruitExtra'):0);
+  const cropPrice=key=>GameRules.get('shop.harvest')+
+    (key==='iceLotus'?GameRules.get('shop.flowerExtra'):key==='redFruit'?GameRules.get('shop.fruitExtra'):0);
   const harvestCatalog = {
     ore: [
       {source:'溪纹铁脉',material:'溪纹铁矿',desc:'溪纹铁矿可锻铁钉，也可制成锻铁符坯。'},
@@ -62,5 +71,5 @@ window.DongfuRecipeMaterials=(()=>{
     { key:'sensePill',name:'寻灵丹',value:0,color:'#a6d7ff',frame:1,kind:'工坊商品',desc:'带有草木清香的商品丹丸，可出售换取灵石。'}
   ];
   const breakthroughStock=()=>[['realmGift2',0,1200],['realmGift3',0,3000],['realmGift4',0,4500],['foundationCore',0,DongfuMarket.corePrice]];
-  return {harvestCatalog,PLANT_DEFS,allPlants,miscGoods,breakthroughStock};
+  return {seedPrice,cropPrice,harvestCatalog,PLANT_DEFS,allPlants,miscGoods,breakthroughStock};
 })();

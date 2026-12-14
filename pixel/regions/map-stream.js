@@ -1,22 +1,12 @@
-// Collision stays in 1920 × 1080 world units. Each of the sixteen original
-
-// paintings covers 480 × 270 world units at its own 1672 × 941 resolution.
+// Map panels are indexed in world coordinates.
 
 window.DongfuMapStream = (() => {
 
   'use strict';
 
-  const W=1920, H=1080, cols=4, rows=4, tileW=W/cols, tileH=H/rows;
-
-  const pixelsW=1672, pixelsH=941;
-
-
-
   const base=new URL('./tiles/',document.currentScript.dataset.moduleUrl || document.currentScript.src);
 
   let active=null, staged=null;
-
-
 
   function key(region){
 
@@ -24,8 +14,7 @@ window.DongfuMapStream = (() => {
 
   }
 
-  const artRevision=id=>id==='sect'||id==='sect-island'?'sect7':id==='courtyard-v6'?'cloudsea8':
-    id==='wild1'||id==='wild2'?'snow-bamboo1':'165';
+  const artRevision=id=>['sect','sect-island','courtyard-v6','wild2','wildMoon','wildNight','wildSnow','wildLava'].includes(id)?'mountains70':id==='wild1'?'snow-bamboo1':'165';
 
   function thumbnail(region){
 
@@ -36,11 +25,19 @@ window.DongfuMapStream = (() => {
   }
 
 
-  function sheet(name){return {name,tiles:new Map()};}
+  function sheet(name){
+    const region=window.DongfuRegionTerrain[name];
+    const {w,h}=region?.bounds || {w:1920,h:1080};
+    const courtyard=['courtyard-v6','sect-island','wild1'].includes(name);
+    const {cols,rows,pixelWidth,pixelHeight}=region?.stream ||
+      {cols:4,rows:4,pixelWidth:courtyard?1920:1672,pixelHeight:courtyard?1080:941};
+    return {name,w,h,cols,rows,tileW:w/cols,tileH:h/rows,pixelWidth,pixelHeight,tiles:new Map()};
+  }
 
   function discard(t){
 
     t.cancelled=true;
+    t.cancelDecode?.();
 
     for(const im of t.inputs)im.removeAttribute('src');
 
@@ -98,7 +95,8 @@ window.DongfuMapStream = (() => {
 
   }
 
-  async function source(t,name,file){
+  async function source(t,s,file){
+    const name=s.name;
 
     const image=new Image();
 
@@ -106,10 +104,15 @@ window.DongfuMapStream = (() => {
 
     image.decoding='async';image.src=new URL(name+'/'+file+'.webp?v='+artRevision(name),base).href;
 
-    await image.decode();
+    // Detaching an image mid-decode can leave Chrome's decode promise pending.
+    // Release the queue slot on discard so the next destination can start loading.
+    await new Promise((resolve,reject)=>{
+      t.cancelDecode=()=>reject(new DOMException('Map tile discarded','AbortError'));
+      image.decode().then(resolve,reject);
+    });
 
-    const courtyard=name==='courtyard-v6'||name==='sect-island'||name==='wild1'||name==='wild2';
-    if(image.naturalWidth!==(courtyard?1920:pixelsW) || image.naturalHeight!==(courtyard?1080:pixelsH))throw Error('Unexpected map panel size: '+name+'/'+file);
+
+    if(image.naturalWidth!==s.pixelWidth || image.naturalHeight!==s.pixelHeight)throw Error('Unexpected map panel size: '+name+'/'+file);
 
     return image;
 
@@ -118,7 +121,7 @@ window.DongfuMapStream = (() => {
 
   function load(s,row,col,ahead=false){
 
-    const id=row*cols+col;
+    const id=row*s.cols+col;
 
     const old=s.tiles.get(id);
 
@@ -135,7 +138,7 @@ window.DongfuMapStream = (() => {
 
       try{
 
-        const image=await source(t,s.name,t.row+'-'+t.col);
+        const image=await source(t,s,t.row+'-'+t.col);
 
         if(t.cancelled)return false;
 
@@ -151,7 +154,7 @@ window.DongfuMapStream = (() => {
 
         return false;
 
-      }finally{t.inputs.length=0;}
+      }finally{t.cancelDecode=null;t.inputs.length=0;}
 
     }});pump();});
 
@@ -160,6 +163,7 @@ window.DongfuMapStream = (() => {
   }
 
   function visible(s,view){
+    const {cols,rows,tileW,tileH}=s;
 
     const left=Math.max(0,Math.floor(view.x/tileW)),top=Math.max(0,Math.floor(view.y/tileH));
 
@@ -217,7 +221,8 @@ window.DongfuMapStream = (() => {
 
   function draw(c,name,view,preview,windTime){
 
-    const batch=visible(activate(name),view);
+    const s=activate(name),{w:W,h:H,tileW,tileH}=s;
+    const batch=visible(s,view);
 
     const missing=batch.some(t=>!t.ready);
 
@@ -238,6 +243,7 @@ window.DongfuMapStream = (() => {
 
     const snapY=y=>(Math.round(transform.d*y+transform.f)-transform.f)/transform.d;
 
+    // Avoid a second mip reduction on fine ink lines at near-native density.
     c.imageSmoothingQuality='medium';
 
     for(const t of batch){

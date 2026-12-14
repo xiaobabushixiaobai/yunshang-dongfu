@@ -84,11 +84,13 @@
     motifs.set(key,stamp);return stamp;
   }
   function air(c,season,time,cam,w,h){
-    const t=reduced.matches?0:time*.001, count=reduced.matches?5:[10,11,11,16][season];
+    const t=reduced.matches?0:time*.001, density=reduced.matches?2:[4,4.5,4.5,6.5][season];
     c.save();
     // The camera only culls tiles. Positions and phases belong to the world.
     for(let row=Math.floor((cam.y-12)/tile);row<=Math.floor((cam.y+h+12)/tile);row++){
       for(let col=Math.floor((cam.x-12)/tile);col<=Math.floor((cam.x+w+12)/tile);col++){
+        // Odd counts alternate between neighbours, stable as the camera moves.
+        const count=Math.floor(density+((row+col)&1)*.5);
         for(let i=0;i<count;i++){
           const id=row*1763+col*271+i*13,z=.55+hash(id)*.45;
           const phase=t*z+hash(id+1)*90;

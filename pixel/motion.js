@@ -2,9 +2,8 @@
   'use strict';
   const reduced = matchMedia('(prefers-reduced-motion: reduce)');
   const clouds = [
-    [.05,.19,.13,1], [.39,.23,.17,1], [.74,.13,.22,1],
-    [.20,.36,.12,2], [.55,.42,.19,2], [.92,.33,.14,2],
-    [.12,.66,.15,1], [.53,.71,.11,1], [.83,.57,.24,1], [.67,.84,.16,2]
+    [.05,.19,.13,1], [.74,.13,.22,1], [.55,.42,.19,2],
+    [.12,.66,.15,1], [.83,.57,.24,1]
   ];
   let cloudAtlas;
   function sky(ctx,x,y,w,h,time,season) {
@@ -126,10 +125,10 @@
       }
     }
   }
-  function plant(ctx,sprite,x,y,w,h,time,phase,hitTime) {
+  function plant(ctx,sprite,x,y,w,h,time,phase,hitTime,wind) {
     const {image,w:sw,h:sh}=sprite;
     const recoil=hitTime>=0 && hitTime<1 ? Math.sin(hitTime*12)*(.13*(1-hitTime)) : 0;
-    const angle=reduced.matches?0:Math.sin(time/660+phase)*.027+recoil;
+    const angle=reduced.matches?0:(wind==null?Math.sin(time/660+phase)*.027:wind*(h>75?.055:.115))+recoil;
     const bottom=Math.round(sh*.78), overlap=Math.ceil(sh*.05);
     const base=y+h*bottom/sh, lower=h*(sh-bottom)/sh;
     ctx.drawImage(image,sprite.x,sprite.y+bottom,sw,sh-bottom,x,base,w,lower);

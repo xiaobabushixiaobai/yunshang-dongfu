@@ -1,12 +1,26 @@
 (() => {
   'use strict';
-  // Anchors were sampled on the 720 × 405 painting. Both layers use its world transform.
-  const scale=1920/720;
-  const falls=[[76,221,7,24],[366,288,7,28],[442,263,8,27],[606,167,6,21],[396,349,9,17]];
+  // Near leaves follow the same world positions as the new bamboo props.
+  const scale=1;
+  // Follow the painted banks, not a vertical rectangle. Each channel is traced
+  // [lip centre, lip y, foot centre, foot y, lip width, foot width, spray].
+  // Hidden sections behind bridges and rocks are deliberately separate.
+  const streams={
+    // Leave icicles and the frozen cliff edges still. Only the open cascades flow.
+    wild1:[960,[
+      [199,254,199,293,12,14,0],[188,299,187,310,40,46,0],
+      [196,318,198,353,24,23,1],[187,360,186,372,54,56,0],
+      [541,184,541,201,25,28,0],[512,206,514,225,17,20,0],
+      [544,216,545,240,25,27,0],[544,247,544,308,19,16,1],
+      [544,314,544,324,27,28,0],[543,328,542,349,38,39,0],
+      [750,276,749,352,14,14,0],[116,471,116,481,29,31,0],
+      [105,486,105,504,22,24,0]
+    ]]
+  };
   const groves=[
-    [41,94,14,-1], [262,143,17,1], [419,79,19,-1], [532,173,15,1],
-    [684,306,21,-1], [115,383,14,1], [269,384,13,-1],
-    [480,380,14,1], [606,380,14,-1], [701,366,20,1]
+    [643,650,37,1],[1350,650,27,-1],[1588,650,30,1],[2250,650,39,-1],
+    [44,804,36,1],[2270,804,39,-1],[1662,960,44,1],[2600,960,34,-1],
+    [1005,484,30,-1],[1873,484,43,1],[570,324,40,-1],[1701,162,30,-1]
   ];
   const still=matchMedia('(prefers-reduced-motion: reduce)');
   let sprig, mist;
@@ -41,21 +55,41 @@
     return mist;
   }
 
-  function water(c,visible,time){
-    const t=still.matches?0:time*.001;
-    c.save();c.scale(scale,scale);c.lineCap='round';
-    for(const [x,y,w,h] of falls){
-      if(!visible((x-w*2)*scale,(y-2)*scale,4*w*scale,(h+10)*scale))continue;
-      for(let i=0;i<5;i++){
-        const phase=(t*(.55+i*.06)+i*.37)%1;
-        const px=x+(i/4-.5)*w*.65+.18*Math.sin(phase*6+i);
-        const top=y+phase*h*.76, len=h*(.12+.05*Math.sin(i));
-        c.globalAlpha=.18+.33*Math.sin(phase*Math.PI);
-        c.lineWidth=.46+i%2*.2;c.strokeStyle='#f5fff5';c.beginPath();
-        c.moveTo(px,top);c.quadraticCurveTo(px-.4,top+len*.55,px-.12,top+len);c.stroke();
+  function water(c,visible,time,region){
+    const sheet=streams[region];
+    if(!sheet||still.matches)return;
+    const [width,channels]=sheet,k=(DongfuRegionTerrain[region]?.bounds?.w||1920)/width;
+    flow(c,time,channels,k,visible);
+  }
+
+  function flow(c,time,channels,k=1,visible){
+    if(time==null||still.matches)return;
+    const t=time*.001,alpha=c.globalAlpha;
+    c.save();c.scale(k,k);c.lineCap='round';c.imageSmoothingEnabled=true;
+    for(const [x,y,bx,by,w,bw,foam] of channels){
+      const span=Math.max(w,bw),h=by-y;
+      if(visible&&!visible((Math.min(x,bx)-span)*k,y*k,(2*span+Math.abs(bx-x))*k,(h+4)*k))continue;
+      const count=Math.min(19,Math.ceil(span*.45)+2);
+      for(let i=0;i<count;i++){
+        const a=(i*.618+x*.31)%1,offset=(a-.5)*.85;
+        // Decouple phase from horizontal spacing to avoid a row of parallel dashes.
+        const phase=((i+3)*(i+7)*.13753+y*.041)%1;
+        const p=(t*(.86+.55*a)+phase)%1;
+        // The water curls over the lip before accelerating into a vertical fall.
+        const s=p*(.48+.52*p),end=Math.min(1,s+.055+.17*a);
+        const top=x+offset*w,bottom=bx+offset*bw;
+        const startX=bottom+(top-bottom)*(1-s)**4,endX=bottom+(top-bottom)*(1-end)**4;
+        c.globalAlpha=alpha*(.27+.43*a)*Math.sin(Math.PI*p);
+        c.lineWidth=Math.min(span>40?5:1.7,.52+span*(span>40?.073:.027))*(.7+.6*a);
+        c.strokeStyle=i%4?'#fffff4':'#a1e7e1';
+        c.beginPath();c.moveTo(startX,y+s*h);
+        c.quadraticCurveTo(endX,y+(s+(end-s)*.42)*h,endX,y+end*h);c.stroke();
       }
-      const spread=w*(2.4+.3*Math.sin(t*1.6+x));
-      c.globalAlpha=.55;c.drawImage(spraySprite(),x-spread/2+Math.sin(t+x)*.65,y+h-3.5,spread,6);
+      if(foam){
+        const spread=bw*(1.45+.1*Math.sin(t*3+x));
+        const foamH=Math.max(8,bw*.45);
+        c.globalAlpha=alpha*.73;c.drawImage(spraySprite(),bx-spread/2,by-foamH*.6,spread,foamH);
+      }
     }
     c.restore();
   }
@@ -63,14 +97,14 @@
   function leaves(c,visible,time,player,image) {
     const art=bambooSprite(image);
     if(!art)return;
-    const t=still.matches?0:time*.001;
+
     const heroX=(player.x+player.w/2)/scale,feet=(player.y+player.h)/scale;
     c.save();c.scale(scale,scale);c.imageSmoothingEnabled=true;
     for(const [x,y,h,face] of groves){
       if(!visible((x-h)*scale,(y-h)*scale,2*h*scale,(h+2)*scale))continue;
       const dx=heroX-x;
       const contact=Math.max(0,1-Math.abs(dx)/12)*Math.max(0,1-Math.abs(feet-y)/11);
-      const wind=.035*Math.sin(t*1.4+x)+.018*Math.sin(t*2.3+y);
+      const wind=-.12*DongfuSeasonGarden.breeze(x,y,time);
       const bend=still.matches?0:wind-contact*.12*Math.tanh(dx/2);
       c.save();c.translate(x,y);c.transform(face,0,bend,1,0,0);
       c.globalAlpha=.88-.23*contact;
@@ -78,55 +112,5 @@
     }
     c.restore();
   }
-  let crossingLayer,layerStairs;
-  function drawCrossings(c,x,y,w,h,stairs){
-    if(stairs!==layerStairs){
-      crossingLayer=document.createElement('canvas');
-      crossingLayer.width=1920;crossingLayer.height=1080;
-      const ink=crossingLayer.getContext('2d');
-      ink.lineCap='round';ink.lineJoin='round';
-      const terrain=DongfuRegionTerrain.wild2;
-      const painted=new Set([...terrain.previous.stairs,...terrain.stairs.slice(0,3)].map(line=>JSON.stringify(line)));
-      function stroke(ax,ay,bx,by,color,width){
-        ink.beginPath();ink.moveTo(ax,ay);ink.lineTo(bx,by);
-        ink.strokeStyle=color;ink.lineWidth=width;ink.stroke();
-      }
-      for(const line of stairs){
-        if(painted.has(JSON.stringify(line)))continue;
-        for(let i=1;i<line.length;i++){
-          const [ax,ay]=line[i-1],[bx,by]=line[i],dx=bx-ax,dy=by-ay,length=Math.hypot(dx,dy);
-          if(length<5)continue;
-          const ladder=Math.abs(dy)>Math.abs(dx)*.82;
-          if(ladder){
-            // A pair of bamboo poles bound with split cane. The rungs straddle the foot route.
-            for(const side of [-8,8]){
-              stroke(ax+side,ay,bx+side,by,'#685638',4.4);
-              stroke(ax+side-.5,ay,bx+side-.5,by,'#b5a973',2.5);
-            }
-            const rungs=Math.max(2,Math.round(length/12));
-            for(let j=0;j<=rungs;j++){
-              const t=j/rungs,px=ax+t*dx,py=ay+t*dy;
-              stroke(px-10,py+1,px+10,py+1,'#765f40',3.5);
-              stroke(px-9,py-.3,px+9,py-.3,'#dbc692',1.9);
-            }
-          }else{
-            stroke(ax,ay+3,bx,by+3,'#716147',6);
-            stroke(ax,ay+.5,bx,by+.5,'#d0b57c',3.5);
-            const bays=Math.max(1,Math.ceil(length/33));
-            for(let j=0;j<=bays;j++){
-              const t=j/bays,px=ax+dx*t,py=ay+dy*t;
-              stroke(px,py+3,px,py-12,'#8d7752',2.5);
-              if(j===bays)break;
-              ink.beginPath();ink.moveTo(px,py-10);
-              ink.quadraticCurveTo(px+dx/(2*bays),py-6+dy/(2*bays),px+dx/bays,py-10+dy/bays);
-              ink.lineWidth=1.6;ink.strokeStyle='#8f805a';ink.stroke();
-            }
-          }
-        }
-      }
-      layerStairs=stairs;
-    }
-    c.drawImage(crossingLayer,x,y,w,h);
-  }
-  window.DongfuBambooLife={water,leaves,drawCrossings};
+  window.DongfuBambooLife={water,flow,leaves};
 })();

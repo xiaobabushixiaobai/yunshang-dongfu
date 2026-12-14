@@ -235,6 +235,7 @@ window.openDongfuGarden=api=>{
     p.step+=groundTravel;
     if(cast)cast.feetDistance+=groundTravel*dx*cast.face;
     view.frame(p.x,p.y,dt);
+    DongfuSeasonGarden.court(ctx,platforms,api.season(),now,view.visible,true);
     // Keep the upper two rows of the right bank clickable under the quest tracker.
     room.classList.toggle('near-tracker',p.x>1100&&p.y<floors[1]+100);
     const hovered=hit(pointer);aim=hovered<0?null:hovered;

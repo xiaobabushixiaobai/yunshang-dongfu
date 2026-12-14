@@ -7,35 +7,33 @@
   const wildIds = Object.keys(terrain);
 
   const ids = ['world', 'sect', ...wildIds];
-  const playable = ['world','sect','wild2'];
+  const playable = ['world','sect','wild2','wildMoon','wildNight','wildSnow','wildLava'];
 
   const version = "seven-realms-1";
 
-  const bounds = id => ({w:1920,h:1080});
+  const bounds = id => id==='sect'?DongfuSectIsland.bounds:terrain[id]?.bounds || {w:1920,h:1080};
 
   const title = id => terrain[id]?.name || (id === 'sect' ? '天岚宗' : '云上洞府');
 
   const limit = (n,min,max) => Math.max(min,Math.min(n,max));
 
-  const grade = id => wildIds.indexOf(id)+1;
-  // Existing bamboo ledges, including a short patrol just west of the arrival gate.
-  const spiritSites={
-    202201:['land','mushroom'],202002:['land','bamboo'],202117:['land','turtle'],
-    202084:['sky','moth'],202093:['sky','ray']
-  };
+  const grade = id => terrain[id]?.grade ?? (wildIds.indexOf(id)+1);
+  const baseId = id => terrain[id]?.baseId ?? 200000+1000*(wildIds.indexOf(id)+1);
+
+  const sitesFor = id => terrain[id]?.spiritSites;
   function spiritKey(region,pid,type){
-    const site=region==='wild2'&&spiritSites[pid];
+    const site=sitesFor(region)?.[pid];
     return site&&site[0]===type ? site[1] : null;
   }
   function addSpiritSite(region,p){
-    const site=region==='wild2'&&spiritSites[p.id];
+    const site=sitesFor(region)?.[p.id];
     if(!site||p.res?.[site[0]]?.on)return p;
-    return {...p,res:{...p.res,[site[0]]:{on:true,min:1,max:1,count:1}}};
+    return {...p,res:{...p.res,[site[0]]:{on:true,min:grade(region),max:grade(region),count:1}}};
   }
   function harvestLocation(type,level) {
-    if (['ore','wood','herb'].includes(type) && level<=2)
-      return level===1 ? [title('world')+'外围浮岛',title('wild2')].join('、') : title('wild2');
-    return playable.includes(wildIds[level-1]) ? title(wildIds[level-1]) : '野外产地暂未开放';
+    const id=playable.slice(2).find(id=>grade(id)===level);
+    if(!id)return '野外产地暂未开放';
+    return (level===1&&['ore','wood','herb'].includes(type)?title('world')+'外围浮岛、':'')+title(id);
   }
 
   function landscape(id) {
@@ -51,11 +49,12 @@
 
         const count = ['land','sky'].includes(t) ? 1 : limit(Math.floor(d.w/120),1,3);
 
-        res[t] = {on:true,min:d.level??lv,max:d.level??lv,count:d.count??count};
+        const rank=playable.includes(id)?lv:(d.level??lv);
+        res[t] = {on:true,min:rank,max:rank,count:d.count??count};
 
       }
 
-      return addSpiritSite(id,{id:200000+1000*lv+(d.sourceIndex??i),x:d.x,y:d.y,w:d.w,h:16,res:d.types ? res : null});
+      return addSpiritSite(id,{id:baseId(id)+(d.sourceIndex??i),x:d.x,y:d.y,w:d.w,h:16,res:d.types ? res : null});
 
     }), buildings:[], nodes:[]};
 
@@ -67,9 +66,9 @@
 
     const {platforms,buildings,spriteNames,spriteAssets}=DongfuHome.geometry();
 
-    return withIsletResources({app:'wb-2d-game-config',v:1,worldEdition:version,baseSceneBuild:156,homeLayoutVersion:8,baguaVersion:1,sectIslandVersion:DongfuSectIsland.version,regionVersion:1,homeIslandVersion:1,walkVersion:3,wildIllustrationVersion:2,bambooGroveVersion:2,bambooSuppliesVersion:1,
+    return withIsletResources({app:'wb-2d-game-config',v:1,worldEdition:version,baseSceneBuild:156,homeLayoutVersion:DongfuHomeTerrain.version,baguaVersion:1,sectIslandVersion:DongfuSectIsland.version,regionVersion:1,homeIslandVersion:1,walkVersion:3,wildIllustrationVersion:2,bambooGroveVersion:3,bambooSuppliesVersion:1,
 
-      bambooSpiritsVersion:1,platforms,buildings,sectScene,wildScenes:newWilds(),backgrounds:{},spriteNames,
+      wildGradeVersion:1,bambooSpiritsVersion:1,platforms,buildings,sectScene,wildScenes:newWilds(),backgrounds:{},spriteNames,
 
       gridSize:40,bgDim:0,bgFit:'cover',worldFit:'stretch',worldBg:{type:'asset',key:'realm:sky'},resEnabled:true,
 
@@ -85,7 +84,7 @@
 
     if (terrains.has(id)) return terrains.get(id);
 
-    const t=terrain[id], base=200000+1000*grade(id);
+    const t=terrain[id], base=baseId(id);
 
     const entries=id==='sect'?DongfuSectIsland.platforms.map(p=>[p.id,p]):id==='world'?DongfuHomeTerrain.decks.map(p=>[p.id,p]):t?t.decks.map((d,i)=>[base+(d.sourceIndex??i),d]):[];
 
@@ -121,22 +120,16 @@
 
   }
 
-  // World-space centres on painted ledges. Keep roots off step edges and spikes,
-  // and interleave the two herb beds sharing the same walk.
-  const bambooSites={
-    201:[1460,1622],202:[1168,1328],203:[1160,1236,1310],
-    207:[430,548,618],208:[746,902,998],209:[454,584,710],
-    1:[175,290,405],127:[1430,1600,1730],205:[1688,1844],
-    3:[918,1058,1190],105:[178,398],204:[1244,1520],
-    4:[1524],132:[519,649],206:[452,566]
-  };
   function plantedOffsets(id,p,type) {
+    if(id==='world'&&DongfuHomeTerrain.isletResources.get(p.id)===type&&stockSupport(id,p)&&p.res?.[type]?.count===1){
+      return [DongfuHomeTerrain.isletOffset(p)];
+    }
     if (id!=='wild2')return null;
     const deck=survey(id).get(p.id);
-    const rule=p.res?.[type],sites=bambooSites[deck?.sourceIndex];
+    const rule=p.res?.[type],sites=deck?.centres;
     if(!sites||!deck.types.includes(type)||!rule?.on||rule.count!==sites.length||
-       rule.min!==deck.level||rule.max!==deck.level||!stockSupport(id,p))return null;
-    const width=26+deck.level*4;
+       rule.min!==grade(id)||rule.max!==grade(id)||!stockSupport(id,p))return null;
+    const width=26+grade(id)*4;
     return sites.map(x=>(x-p.x-width/2)/(p.w-width));
   }
 
@@ -170,9 +163,9 @@
 
       const scene=wildScenes[id];
 
-      if(!Array.isArray(scene?.platforms))continue;
+      if(!previous[id]||!Array.isArray(scene?.platforms))continue;
 
-      const base=200000+1000*grade(id);
+      const base=200000+1000*(wildIds.indexOf(id)+1);
 
       const earlier=new Map(previous[id].map(([n,x,y,w])=>[base+n,{x,y,w}]));
 
@@ -239,8 +232,8 @@
     for(const [id,old] of Object.entries(DongfuPreviousWildIllustration)){
       const previous=scenes[id], next=landscape(id);
       if(previous){
-        const oldDecks=new Map(old.decks.map(d=>[200000+1000*grade(id)+d.sourceIndex,d]));
-        const originalDecks=new Map(DongfuPreviousWild[id].decks.map(d=>[200000+1000*grade(id)+d.sourceIndex,d]));
+        const oldDecks=new Map(old.decks.map(d=>[200000+1000*(wildIds.indexOf(id)+1)+d.sourceIndex,d]));
+        const originalDecks=new Map(DongfuPreviousWild[id].decks.map(d=>[200000+1000*(wildIds.indexOf(id)+1)+d.sourceIndex,d]));
         const fresh=new Map(next.platforms.map(d=>[d.id,d]));
         const platforms=(previous.platforms||[]).map(p=>{
           const b=fresh.get(p.id);
@@ -268,6 +261,30 @@
     return {...data,platforms,homeIsletResources:1};
   }
   function migrate(data) {
+    const result=migrateSpirits(data);
+    if(result.wildGradeVersion>=1)return result;
+    // Only upgrade the former stock min/max values. Keep edited layouts and respawn clocks.
+    const wildScenes={...result.wildScenes};
+    for(const id of ['wild2','wildMoon']){
+      const scene=wildScenes[id],lv=grade(id),changed=new Map();
+      if(!Array.isArray(scene?.platforms))continue;
+      const platforms=scene.platforms.map(p=>{
+        if(!stockSupport(id,p)||!p.res)return p;
+        const deck=survey(id).get(p.id),res={...p.res};
+        for(const [type,rule] of Object.entries(res)){
+          const was=spiritKey(id,p.id,type)?1:deck.types?.includes(type)?deck.level:null;
+          if(was==null||was===lv||rule?.min!==was||rule.max!==was)continue;
+          res[type]={...rule,min:lv,max:lv};
+          changed.set(p.id+':'+type,was);
+        }
+        return {...p,res};
+      });
+      const nodes=scene.nodes?.map(n=>changed.get(n.pid+':'+n.type)===n.lv?{...n,lv}:n);
+      wildScenes[id]={...scene,platforms,nodes};
+    }
+    return {...result,wildGradeVersion:1,wildScenes};
+  }
+  function migrateSpirits(data) {
     const result=migrateBambooSupplies(data),scene=result.wildScenes?.wild2;
     if(result.bambooSpiritsVersion>=1||!Array.isArray(scene?.platforms))return result;
     const platforms=scene.platforms.map(p=>stockSupport('wild2',p)?addSpiritSite('wild2',p):p);
@@ -283,16 +300,21 @@
   }
   function migrateBambooRoutes(data) {
     const result=withIsletResources(migrateRoutes(data));
-    if(result.bambooGroveVersion>=2)return result;
+    if(result.bambooGroveVersion>=3)return result;
+    // Keep inventory and node state. Only move untouched supports and characters
+    // that were inside the previous painting, never unrelated player positions.
+    const {previous,gate}=terrain.wild2,base=baseId('wild2');
+    const player=result.player?.area==='wild2'?
+      {...result.player,x:gate.x-14,y:gate.y-44,onGround:true,sword:false,stair:false}:result.player;
     const scene=result.wildScenes?.wild2;
-    if(!Array.isArray(scene?.platforms))return {...result,bambooGroveVersion:2};
-    const base=200000+1000*grade('wild2');
-    const prior=new Map(terrain.wild2.previous.decks.map(d=>[base+d.sourceIndex,d]));
+    if(!Array.isArray(scene?.platforms))return {...result,player,bambooGroveVersion:3};
+    const prior=[previous,previous.previous].map(map=>new Map(map.decks.map(d=>[base+d.sourceIndex,d])));
     const fresh=new Map(landscape('wild2').platforms.map(p=>[p.id,p]));
     const moves=new Map();
     const platforms=scene.platforms.map(p=>{
-      const d=prior.get(p.id),target=fresh.get(p.id);
-      if(!d||!target||p.h!==16||['x','y','w'].some(k=>Math.abs(p[k]-d[k])>.05))return p;
+      const target=fresh.get(p.id);
+      const d=prior.map(m=>m.get(p.id)).find(old=>old&&['x','y','w'].every(k=>Math.abs(p[k]-old[k])<=.05));
+      if(!d||!target||p.h!==16)return p;
       if(p.x===target.x&&p.y===target.y&&p.w===target.w)return p;
       const type=d.types?.[0],cfg=p.res?.[type],stock=target.res?.[type];
       const distribute=cfg?.on && stock && ['min','max','count'].every(k=>cfg[k]===stock[k]);
@@ -302,7 +324,7 @@
     if(!result.bambooGroveVersion&&platforms.some(p=>stockSupport('wild2',p))){
       const occupied=new Set(platforms.map(p=>p.id));
       for(const d of terrain.wild2.previous.decks)
-        if(d.level&&!occupied.has(base+d.sourceIndex))platforms.push(fresh.get(base+d.sourceIndex));
+        if(d.level&&fresh.has(base+d.sourceIndex)&&!occupied.has(base+d.sourceIndex))platforms.push(fresh.get(base+d.sourceIndex));
     }
     const buildings=(scene.buildings||[]).map(b=>{
       const move=moves.get(b.link);
@@ -317,7 +339,7 @@
       return index<move.count?{...n,off:(index+.5)/move.count}:n;
     });
     const wild2={...scene,platforms,buildings,nodes};
-    return {...result,wildScenes:{...result.wildScenes,wild2},bambooGroveVersion:2};
+    return {...result,player,wildScenes:{...result.wildScenes,wild2},bambooGroveVersion:3};
   }
   function migrateRoutes(data) {
 
@@ -334,6 +356,7 @@
     for (const [i,id] of wildIds.entries()) {
 
       const scene=d.wildScenes?.[id], fresh=landscape(id), base=201000+i*1000;
+      if(i>=oldCounts.length){wildScenes[id]=scene||fresh;continue;}
 
       const byId=new Map((scene?.platforms||[]).map(p=>[p.id,p]));
 

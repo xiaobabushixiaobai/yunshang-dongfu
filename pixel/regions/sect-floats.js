@@ -72,5 +72,6 @@
   }
   const floating=layout(previous,{gate,walks,stairs,passages,platforms,buildings},5);
   const courts=layout(floating,window.DongfuSectCourts(floating,6),6);
-  window.DongfuSectIsland=layout(courts,window.DongfuSectCourts(courts,7),7);
+  const terraces=layout(courts,window.DongfuSectCourts(courts,7),7);
+  window.DongfuSectIsland=layout(terraces,window.DongfuSectRidge(terraces),8);
 })();

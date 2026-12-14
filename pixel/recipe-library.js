@@ -44,7 +44,7 @@ window.DongfuRecipeLibrary=(()=>{
     const usedCrops=new Set(records.flatMap(r=>Array.isArray(r?.cost)?r.cost.filter(p=>p?.type==='plant').map(p=>p.key):[]));
     for(const p of DongfuRecipeMaterials.allPlants){
       if(DongfuRecipeMaterials.PLANT_DEFS.includes(p)||usedCrops.has(p.key))
-        add({type:'plant',key:p.key},p.product,'灵田收成',GameRules.get('shop.harvest'));
+        add({type:'plant',key:p.key},p.product,'灵田收成',DongfuRecipeMaterials.cropPrice(p.key));
     }
     add({type:'plant',key:'spiritHerb'},'灵草','灵田收成',GameRules.get('shop.harvest'));
     const item=(key,label,group,price)=>add({type:'item',key},label,group,price);

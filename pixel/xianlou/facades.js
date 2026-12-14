@@ -1,6 +1,6 @@
 (() => {
   'use strict';
-  const size={"gate":[950,652],"farm":[1500,531],"terrace":[1250,546],"bagua":[488,550],"home-1":[580,471],"home-2":[616,349],"home-3":[694,388],"home-4":[1130,440],"alchemy-0":[546,337],"alchemy-1":[563,434],"alchemy-2":[561,402],"alchemy-3":[677,538],"forge-0":[542,354],"forge-1":[539,390],"forge-2":[559,492],"forge-3":[661,544],"builtin-palace":[771,423],"builtin-house":[633,372],"builtin-tower":[289,464],"builtin-bridge":[731,272],"farm-preview":[460,163],"farm-wheel":[474,480],"farm-axle":[300,261]};
+  const size={"gate":[950,652],"farm":[1500,531],"terrace":[1250,546],"bagua":[488,550],"home-1":[580,471],"home-2":[616,349],"home-3":[694,388],"home-4":[1130,440],"alchemy-0":[546,337],"alchemy-1":[563,434],"alchemy-2":[561,402],"alchemy-3":[677,538],"forge-0":[542,354],"forge-1":[539,390],"forge-2":[559,492],"forge-3":[661,544],"builtin-palace":[771,423],"builtin-house":[633,372],"builtin-tower":[289,464],"builtin-bridge":[731,272],"farm-preview":[460,163]};
   const defaultStage={home:'home-2',alchemy:'alchemy-1',forge:'forge-1'};
   const deck={gate:.65,farm:274/429,home:.597,alchemy:.663,forge:.644,terrace:.60};
   const maxima={home:'home-4',alchemy:'alchemy-3',forge:'forge-3'};

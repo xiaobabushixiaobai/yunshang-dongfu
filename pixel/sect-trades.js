@@ -27,26 +27,36 @@
     if(book.board?.round===round)return book.board;
     const levels=ranks(Object.fromEntries(rankKeys.map(k=>[k,skills[k]?.lv])));
     if(!Object.keys(materialNames).some(k=>levels[k]))return null;
-    return book.board={round,levels,salePrice,productKey:DongfuProduction.all[round%DongfuProduction.all.length].key,states:Array(6).fill('open')};
+    const product=DongfuProduction.all[round%DongfuProduction.all.length];
+    // One workstation can supply the featured goods in up to five of the six years.
+    const batches=Math.max(1,Math.min(2,Math.floor(5/product.years)));
+    const productCount=Math.min(10,product.out*batches);
+    return book.board={round,levels,salePrice,productKey:product.key,productCount,states:Array(6).fill('open')};
+  }
+  function premium(job,round,i){
+    if(job.type==='item')return 1.85;
+    if(job.type==='plant')return 1.75;
+    if(job.type==='crop')return 1.65;
+    return [1.35,1.5,1.65][(round+i)%3];
   }
   function requests(board,plants){
-    const {levels,round,salePrice}=board,types=Object.keys(materialNames).filter(k=>levels[k]);
+    const {levels,round}=board,types=Object.keys(materialNames).filter(k=>levels[k]);
     const farm=levels.till&&levels.water&&levels.herb;
     return board.states.map((_,i)=>{
       if(i===5){
         const product=DongfuProduction.all.find(r=>r.key===board.productKey);
-        if(product)return {type:'item',key:product.key,title:product.name+'收购',n:10};
+        if(product)return {type:'item',key:product.key,title:product.name+'收购',n:board.productCount??10};
         const [key,title]=[['herbPill','百草丸收购'],['sealBlank','锻铁符坯收购'],['qiTalisman','聚气符收购']][round%3];
         return {type:'item',key,title,n:10};
       }
-      if(farm&&i===0)return {title:'药圃收成',type:'crop',n:10,pay:15*salePrice};
+      if(farm&&i===0)return {title:'药圃收成',type:'crop',n:10};
       if(farm&&i===4){
         const key=plants[round%plants.length].key;
-        return {title:'时令灵植',type:'plant',key,n:10,pay:15*salePrice};
+        return {title:'时令灵植',type:'plant',key,n:10};
       }
       const type=types[(round+i-(farm?1:0))%types.length];
       const lv=1+(round+Math.floor(i/types.length))%levels[type],n=2+i+round%2;
-      return {title:materialNames[type],type,lv,n,pay:n*(lv*4+2)*12};
+      return {title:materialNames[type],type,lv,n};
     });
   }
   function ledger(raw) {
@@ -57,7 +67,9 @@
     });
     const stored=raw?.board,levels=ranks(stored?.levels);
     const board=uint(stored?.round)&&Object.keys(materialNames).some(k=>levels[k])?
-      {round:stored.round,levels,productKey:stored.productKey,salePrice:uint(stored.salePrice)&&stored.salePrice>0?stored.salePrice*(raw.currencyVersion===2?1:10):50,states:Array.from({length:6},(_,i)=>['accepted','paid'].includes(stored.states?.[i])?stored.states[i]:'open')}:null;
+      {round:stored.round,levels,productKey:stored.productKey,
+       productCount:uint(stored.productCount)&&stored.productCount>0?stored.productCount:undefined,
+       salePrice:uint(stored.salePrice)&&stored.salePrice>0?stored.salePrice*(raw.currencyVersion===2?1:10):50,states:Array.from({length:6},(_,i)=>['accepted','paid'].includes(stored.states?.[i])?stored.states[i]:'open')}:null;
     const milestones=Object.fromEntries(historyKeys.map(k=>[k,raw?.milestones?.[k]===true]));
     const supply=raw?.materialSupply;
     const materialSupply=uint(supply?.year)?{year:supply.year,bought:Object.fromEntries(
@@ -67,5 +79,5 @@
     const bambooSeed=uint(raw?.bambooSeed)?raw.bambooSeed:(raw?.currencyVersion||raw?.coins?0x42acbe19:crypto.getRandomValues(new Uint32Array(1))[0]);
     return {currencyVersion:2,plantersBought:uint(raw?.plantersBought)?raw.plantersBought:0,materialSupply,bambooChests,bambooSeed,coins:uint(raw?.coins)?raw.coins*(raw.currencyVersion===2?1:10):300,orders,board,milestones,arrayUntil:uint(raw?.arrayUntil)?raw.arrayUntil:0};
   }
-  window.SectTrades=Object.freeze({stock,goods,jobs,commission,ledger,boardAt,requests});
+  window.SectTrades=Object.freeze({stock,goods,jobs,commission,ledger,boardAt,requests,premium});
 })();
