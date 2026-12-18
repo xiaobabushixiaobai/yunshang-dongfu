@@ -27,7 +27,7 @@
     return saved;
   }
   const storedRoutes=restoreWildFloors(read());
-  if(storedRoutes.world&&storedRoutes.homeLayoutVersion!==DongfuHomeTerrain.version)storedRoutes.world=DongfuHomeTerrain.upgradeRoutes(storedRoutes.world);
+  if(storedRoutes.world&&storedRoutes.homeLayoutVersion!==DongfuHomeTerrain.version)storedRoutes.world=DongfuHomeTerrain.upgradeRoutes(storedRoutes.world,storedRoutes.homeLayoutVersion>=9?DongfuHomeTerrain.previousFor(storedRoutes.homeLayoutVersion):null);
   if(storedRoutes.sect&&storedRoutes.sectIslandVersion!==DongfuSectIsland.version)storedRoutes.sect=DongfuSectIsland.upgradeRoutes(storedRoutes.sect,storedRoutes.sectIslandVersion||0);
   for(const id of ids){
     const fallback=['world','sect','wild1','wild2','wildMoon','wildNight','wildSnow','wildLava'].includes(id)?DongfuFootpaths.defaults(id):{walks:[],stairs:[]};
@@ -200,7 +200,7 @@
       if(pending.length)finish();
       const next=restoreWildFloors(read());
       if(next.sect&&next.sectIslandVersion!==DongfuSectIsland.version)next.sect=DongfuSectIsland.upgradeRoutes(next.sect,next.sectIslandVersion||0);
-      if(next.world&&next.homeLayoutVersion!==DongfuHomeTerrain.version)next.world=DongfuHomeTerrain.upgradeRoutes(next.world);
+      if(next.world&&next.homeLayoutVersion!==DongfuHomeTerrain.version)next.world=DongfuHomeTerrain.upgradeRoutes(next.world,next.homeLayoutVersion>=9?DongfuHomeTerrain.previousFor(next.homeLayoutVersion):null);
       next.homeLayoutVersion=DongfuHomeTerrain.version;next.sectIslandVersion=DongfuSectIsland.version;next.combatFloorsVersion=1;next.wildIllustrationVersion=2;next.bambooGroveVersion=3;
       for(const [map,paths] of drafts)next[map]=validate(paths,map);
       localStorage.setItem(key,JSON.stringify(next));

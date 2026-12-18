@@ -155,8 +155,35 @@
 (() => {
   const home=window.DongfuHome, terrain=window.DongfuHomeTerrain;
   const close=(a,b)=>Math.abs(a-b)<1;
+  // V9–11 used the same deck IDs. Move only stock decks, retaining custom
+  // dimensions and resource offsets. Only move objects if they lose support.
+  function realign(data,previous){
+    const changes=[];
+    const platforms=data.platforms?.map(p=>{
+      const old=previous.decks.find(d=>d.id===p.id);
+      if(!old||!close(old.x,p.x)||!close(old.y,p.y)||!close(old.w,p.w)||!close(old.h,p.h??16))return p;
+      const next=terrain.decks.find(d=>d.id===p.id);
+      if(!next||next.x===p.x&&next.y===p.y&&next.w===p.w)return p;
+      changes.push({old,next});
+      return {...p,x:next.x,y:next.y,w:next.w};
+    });
+    const anchor=(obj,dx=0,dy=0)=>{
+      if(!obj)return obj;
+      const x=obj.x+dx,y=obj.y+dy;
+      const shift=changes.find(({old})=>x>=old.x&&x<=old.x+old.w&&Math.abs(y-old.y)<5);
+      if(!shift)return obj;
+      const {old,next}=shift;
+      const supported=platforms.some(p=>p.y===next.y&&p.x<=x&&x<=p.x+p.w);
+      return {...obj,x:supported?obj.x:next.x+(x-old.x)*next.w/old.w-dx,y:obj.y+next.y-old.y};
+    };
+    let {estate,player}=data;
+    if(Array.isArray(estate?.scenery))estate={...estate,scenery:estate.scenery.map(item=>anchor(item))};
+    if(player&&(!player.area||player.area==='world')&&!player.indoor&&!player.sword)player=anchor(player,14,44);
+    return {...data,platforms,estate,player,homeLayoutVersion:terrain.version};
+  }
   function moveToIllustration(data) {
     if(!data || data.homeLayoutVersion>=terrain.version)return data;
+    if(data.homeLayoutVersion>=9)return realign(data,terrain.previousFor(data.homeLayoutVersion));
     const previous=terrain.previousFor(data.homeLayoutVersion||0);
     const fresh=home.geometry();
     const oldById=new Map(previous.decks.map(p=>[p.id,p]));

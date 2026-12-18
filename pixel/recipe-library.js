@@ -1,6 +1,7 @@
 // Shared by the game and the standalone recipe editor. Prices are in spirit stones per piece.
 window.DongfuRecipeLibrary=(()=>{
   'use strict';
+  const materialLimit=4;
   const storageKey='dongfu.workshop.recipes.v1';
   const tracks={alchemy:'炼丹',forge:'炼器',talismans:'制符'};
   const generatedIcons=new Map();
@@ -20,12 +21,25 @@ window.DongfuRecipeLibrary=(()=>{
     const {hours,...rest}=r;
     return {...rest,years:hours};
   }
+  const retired=new Set(DongfuProduction.retired.map(([key])=>key));
+  function normalize(r){
+    const row=withYears(r);
+    if(!Array.isArray(row?.cost))return row;
+    const cost=[];
+    for(const c of row.cost){
+      if(c?.type!=='plant'){cost.push(c);continue;}
+      const key=DongfuProduction.cropKey(c.key),prev=cost.find(p=>p?.type==='plant'&&p.key===key);
+      if(prev&&row.cost.some(p=>p?.type==='plant'&&DongfuProduction.cropAliases[p.key]))prev.n+=c.n;
+      else cost.push({...c,key});
+    }
+    return {...row,cost};
+  }
   function read(){
     const text=localStorage.getItem(storageKey);
     if(!text)return [];
     const data=JSON.parse(text);
     if(data?.version!==1||!Array.isArray(data.recipes))throw Error('配方数据格式有误。');
-    return data.recipes.map(withYears);
+    return data.recipes.map(normalize);
   }
   function snapshot(){return {version:1,recipes:read()};}
   function list(records=read()){
@@ -39,7 +53,7 @@ window.DongfuRecipeLibrary=(()=>{
       out.set(partId(part),{id:partId(part),part,label,group,price});
     }
     for(const [type,entries] of Object.entries(DongfuRecipeMaterials.harvestCatalog)){
-      entries.forEach((r,i)=>add({type,lv:i+1},r.material,names[type],DongfuMarket.rawPrices[i]));
+      entries.forEach((r,i)=>add({type,lv:i+1},r.material,names[type],DongfuMarket.materialPrice(type,i+1)));
     }
     const usedCrops=new Set(records.flatMap(r=>Array.isArray(r?.cost)?r.cost.filter(p=>p?.type==='plant').map(p=>p.key):[]));
     for(const p of DongfuRecipeMaterials.allPlants){
@@ -48,11 +62,13 @@ window.DongfuRecipeLibrary=(()=>{
     }
     add({type:'plant',key:'spiritHerb'},'灵草','灵田收成',GameRules.get('shop.harvest'));
     const item=(key,label,group,price)=>add({type:'item',key},label,group,price);
-    for(const {loot} of Object.values(DongfuWildSpirits.kinds)){
-      item(loot.key,loot.name,'野怪掉落',DongfuMarket.rawPrices[0]);
+    for(const {loot,tier,name} of DongfuWildSpirits.wild){
+      item(loot.key,loot.name+' · '+tier+'阶 '+name,'野怪掉落',DongfuMarket.rawPrices[tier-1]);
     }
-    for(const [key,,price] of [...SectTrades.stock.arrays,...DongfuRecipeMaterials.breakthroughStock()]){
+    for(const [key,,price] of [...SectTrades.stock.arrays,...DongfuRecipeMaterials.breakthroughStock(),...DongfuRecipeMaterials.legacyJades()]){
       const def=originalItems.find(d=>d.key===key);
+      // Do not offer permanent scrolls as consumable ingredients. Preserve pre-existing custom recipes.
+      if((def.formula||def.kind==='旧版材料')&&!records.some(r=>r?.cost?.some?.(c=>c?.type==='item'&&c.key===key)))continue;
       item(key,def.name,def.kind,price);
     }
     for(const key of Object.keys(originalSell)){
@@ -95,7 +111,7 @@ window.DongfuRecipeLibrary=(()=>{
     return result;
   }
   function iconSource(recipe){
-    if(recipe.iconVersion===1||customKey(recipe.key))return DongfuRecipeIcons.render(recipe);
+    if(recipe.drawIcon||recipe.iconVersion===1||customKey(recipe.key))return DongfuRecipeIcons.render(recipe);
     const def=originalItems.find(d=>d.key===recipe.key&&d.artKey);
     return 'pixel/xianlou/items/'+(def?.artKey||recipe.key)+'.webp';
   }
@@ -103,13 +119,13 @@ window.DongfuRecipeLibrary=(()=>{
     const catalog=materials(records),rows=list(records),byKey=new Map(rows.map(r=>[r.key,r]));
     const seen=new Set();
     for(const r of records){
-      if(!r||(!base.has(r.key)&&!customKey(r.key))||seen.has(r.key))throw Error('配方编号无效或重复。');
+      if(!r||(!base.has(r.key)&&!retired.has(r.key)&&!customKey(r.key))||seen.has(r.key))throw Error('配方编号无效或重复。');
       seen.add(r.key);
       if(!Object.hasOwn(tracks,r.track)||(base.has(r.key)&&base.get(r.key).track!==r.track))throw Error('工坊类型无效。');
       if(typeof r.name!=='string'||!r.name.trim()||r.name.length>60||/[<>]/.test(r.name))throw Error('请输入有效的配方名称，最多 60 字。');
       if(rows.some(other=>other.key!==r.key&&other.name===r.name))throw Error('已有同名配方，请换一个名称。');
       if(!Number.isFinite(r.years)||r.years<=0||r.years>1000000)throw Error('制作时间须大于 0，最多 1000000 游戏年。');
-      if(!integer(r.rank,1,5))throw Error('工坊阶位须在 1 至 5 之间。');
+      if(!integer(r.rank,1,5))throw Error('配方阶位须在 1 至 5 之间。');
       if(!integer(r.price,1,Number.MAX_SAFE_INTEGER))throw Error('成品价格无效。');
       quote(r.cost,r.out,r.multiplier,catalog);
     }
@@ -128,8 +144,10 @@ window.DongfuRecipeLibrary=(()=>{
     if(!data.recipes.length)return;
     const rows=new Map(read().map(r=>[r.key,r])),incoming=new Set();
     for(const input of data.recipes){
-      const r=withYears(input);
+      const r=normalize(input);
       if(!r||incoming.has(r.key))throw Error('导入的配方编号重复或无效。');
+      // Keep older local overrides readable, but require all new writes to fit the editor.
+      if(r.cost?.length>materialLimit)throw Error('每张配方最多使用 '+materialLimit+' 种材料，请先精简「'+r.name+'」。');
       if(rows.has(r.key)&&rows.get(r.key).track!==r.track)throw Error('已有配方不能更换工坊。');
       incoming.add(r.key);rows.set(r.key,r);
     }
@@ -177,7 +195,7 @@ window.DongfuRecipeLibrary=(()=>{
     for(const record of records){
       const key=record.key,existing=base.get(key);
       const desc=existing?.row.desc||('由'+tracks[record.track]+'工坊制作，可用于交易或继续加工。');
-      const row={...record,desc};
+      const row={...existing?.row,...record,desc};
       upsert(DongfuWorkshop.recipes[row.track],row);upsert(DongfuProduction.all,row);
       Object.defineProperty(DongfuMarket.sellPrices,key,{value:row.price,enumerable:true,configurable:true});
       if(existing){
@@ -192,6 +210,11 @@ window.DongfuRecipeLibrary=(()=>{
       else generatedIcons.delete(key);
     }
   }
-  return {storageKey,tracks,partId,snapshot,list,materials,quote,productName,iconSource,
-    generatedIcon:key=>generatedIcons.get(key),save,merge,apply};
+  return {storageKey,materialLimit,tracks,partId,snapshot,list,materials,quote,productName,iconSource,
+    generatedIcon(key){
+      const entry=base.get(key);
+      if(!generatedIcons.has(key)&&entry?.row.drawIcon)
+        generatedIcons.set(key,iconSource({...entry.row,track:entry.track}));
+      return generatedIcons.get(key);
+    },save,merge,apply};
 })();

@@ -11,21 +11,21 @@ dialog.game-pause-host #pausePanel,dialog.game-pause-host #settingsPanel{max-hei
 body.settings-open dialog.game-pause-host #settingsPanel{z-index:40}
 
 
-#farmPanel .farm-plot {position:relative;overflow:hidden;container-type:inline-size;--pot-height:calc(94cqw * 121 / 832);}
+#farmPanel .farm-plot {position:relative;overflow:hidden;container-type:inline-size;--pot-height:calc(94cqw / 5);}
 #farmPanel .farm-plot[hidden],#estateMap .estate-map-pin[hidden]{display:none!important}
 #farmPanel .farm-plot:is(.wild,.tilled,.planted,.watered){background:#36463d;border-color:#667a69}
 #farmPanel .farm-plot.ripe{border-color:#f0d37c}
 #farmPanel .farm-legend .wild{background:#858585}
 #farmPanel .farm-legend .tilled{background:#a5b9aa}
 #farmPanel .farm-legend .watered{width:8px;height:10px;border-radius:50%;background:#8edbff;border-color:#458dcc;box-shadow:0 0 4px #69beff}
-#farmPanel .farm-qi{display:none;position:absolute;z-index:3;left:3%;width:94%;bottom:calc(4% + var(--pot-height) * 1.21);aspect-ratio:1;transform:translateY(21.09375%);background:url("../garden-infusion-qi.webp?v=motes") left center/1600% 100% no-repeat;pointer-events:none}
+#farmPanel .farm-qi{display:none;position:absolute;z-index:3;left:3%;width:94%;bottom:calc(4% + var(--pot-height) * .80);aspect-ratio:1;transform:translateY(21.09375%);background:url("../garden-infusion-qi.webp?v=motes") left center/1600% 100% no-repeat;pointer-events:none}
 #farmPanel .watered .farm-qi{display:block;animation:pot-qi 1680ms steps(16,jump-none) infinite}
 @keyframes pot-qi{from{background-position-x:0%}to{background-position-x:100%}}
 @media(prefers-reduced-motion:reduce){#farmPanel .watered .farm-qi{animation:none}}
-#farmPanel .farm-plot::before {content:"";position:absolute;z-index:1;left:3%;width:94%;bottom:4%;aspect-ratio:832/121;background:url("../garden-pot-side-untilled.webp") center bottom/100% 100% no-repeat;pointer-events:none;}
-#farmPanel .farm-plot:is(.tilled,.planted,.watered)::before {aspect-ratio:832/151;background-image:url("../garden-pot-side-tilled.webp");}
-#farmPanel .farm-plot.watered::before {background-image:url("../garden-pot-side-watered.webp");}
-#farmPanel .farm-plant-art {position:absolute;z-index:2;inset:auto 10% calc(4% + var(--pot-height) * 130 / 121);height:min(80cqw,76%);transform-origin:50% 93.75%;transform:translateY(6.25%) scale(var(--plant-scale,1));clip-path:inset(0 0 6.25%);background-size:400% 100%;background-repeat:no-repeat;pointer-events:none;}
+#farmPanel .farm-plot::before {content:"";position:absolute;z-index:1;left:3%;width:94%;bottom:4%;aspect-ratio:5;background:url("../regions/gardens/dry.webp") center bottom/100% 100% no-repeat;pointer-events:none;}
+#farmPanel .farm-plot:is(.tilled,.planted,.watered)::before {background-image:url("../regions/gardens/tilled.webp");}
+#farmPanel .farm-plot.watered::before {background-image:url("../regions/gardens/watered.webp");}
+#farmPanel .farm-plant-art {position:absolute;z-index:2;inset:auto 10% calc(4% + var(--pot-height) * .61);height:min(80cqw,76%);transform-origin:50% 98%;transform:translateY(2%) scale(var(--plant-scale,1));background-size:400% 100%;background-repeat:no-repeat;pointer-events:none;}
 #farmPanel [data-spell-area]{outline:2px solid #c89737;outline-offset:-3px}
 #sceneTerrainTools button[aria-pressed="true"]{color:#fffae3;background:#3c6052;border-color:#41634f}
 #bagPanel > #bagCoins{position:absolute;right:9%;top:3.5%;display:inline-flex;align-items:center;gap:6px;white-space:nowrap;pointer-events:none;padding:3px 10px;border:1px solid #a78c53;border-radius:5px;background:#fff3d2;color:#604322;font:600 14px/1.35 "Microsoft YaHei UI",sans-serif}

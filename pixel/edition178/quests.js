@@ -4,16 +4,16 @@ window.createDongfuQuestBook=function(dialog,pane,api){
     ['study','第一课 · 初习三术','外门弟子以采集三术为入门功课。开启储物戒，研读入门礼中的《御木诀》《采灵诀》《裂岩术》。习得三术后，在住宅右侧向葛青禾复命。','initiation','lessons',3,6],
     ['timber','第二课 · 重续阵纹','洞府旧阵有三处阵纹断裂，灵气由此逸散。烟柳嫩枝用以续纹，溪纹铁矿用以固持阵眼，枫露叶汁可调制阵墨。按清单备齐三类一级阵材，在住宅右侧交予葛青禾，领取补阵灵枢。','initiation','supplies',6,8],
     ['meditate','第三课 · 引气入阵','随葛青禾御剑前往修炼阵，在阵前使用补阵灵枢续接阵纹。听取长老传授的引气法门，在阵心打坐，将阵中灵气转为修为。收功后向阵旁的葛青禾复命。','initiation','meditate',1,8],
-    ['garden','第四课 · 种下灵种','在灵植园门前向葛青禾领取《沃土诀》与《注灵诀》。习得两术并将其置入法术栏后，入园施沃土诀开垦花盆，播下金穗灵稻种子，再施注灵诀。','initiation','plant',1,12],
+    ['garden','第四课 · 种下灵种','在灵植园门前向葛青禾领取《沃土诀》与《注灵诀》。习得两术并将其置入法术栏后，入园施沃土诀开垦灵田，播下金穗灵稻种子，再施注灵诀。','initiation','plant',1,12],
     ['rice-order','杂物厅的收购单','杂物厅收购首季金穗稻谷。前往杂物厅，向温迟接取收购委托。本阶段仅需接取，稻谷成熟后再行交付。','initiation','bookRice',1,0],
-    ['realm','道途初进','前往天岚大殿向掌门秋闻鹤领取修行任务。在修炼阵打坐积累修为，备好二层引气玉，突破至炼气二层后向掌门复命。','realm','1',1,20],
-    ['harvest','第一把稻穗','每年为金穗灵稻施一次注灵诀。灵稻仅在当年已注灵时生长。稻穗成熟后，施采灵诀收获稻谷，可用于交付委托、售卖或炼丹。','initiation','harvest',1,15],
+    ['realm','道途初进','前往天岚大殿向掌门秋闻鹤领取修行任务。备好引气丹，修为圆满后突破至炼气二层，再向掌门复命。','realm','1',1,20],
+    ['harvest','第一把稻穗','每年为金穗灵稻施一次注灵诀。灵稻仅在当年已注灵时生长。稻穗成熟后，施采灵诀收获稻谷，可用于交付委托、售卖或饲养灵兽。','initiation','harvest',1,15],
     ['trade','初识市集','神农院收购灵植，完成杂物厅的委托也能领取奖励。向叶青梧售出一份灵植收成，再向温迟交付一份已接取的宗门委托。','initiation','trade',2,12],
-    ['seed','换种新花','前往神农院，向叶青梧购买一粒金穗灵稻以外的种子。初入药园可选月白灵花或青铃花。','initiation','seed',1,6],
-    ['pill','初次开炉','金穗稻谷磨粉可用作丸衣，枫露叶取汁入药。备齐两种材料与借炉费，前往仙丹炉，向陶炉生借炉炼成一批草露丸。','initiation','pill',1,10]
+    ['seed','换种新花','前往神农院，向叶青梧购买一粒金穗灵稻以外的种子。神农院的十种灵种和御兽峰的十种灵兽蛋都可自由选购。','initiation','seed',1,6],
+    ['pill','初次开炉','修好灵兽园，养流云仙鹤。备好流云鹤羽、金穗稻谷和听竹林的枫露叶、山兔角片、朱纹菌盖。向陶炉生借炉，先制青篁药引，再炼草露丸。','initiation','pill',1,10]
   ].map(([id,title,description,type,target,amount,reward],i,rows)=>({id:'main-'+id,title,description,type,target,amount,reward:Math.ceil(reward*12/5)*5,requires:i?'main-'+rows[i-1][0]:''}));
   const previousCopy={
-    'main-realm':['道途初进','在修炼阵打坐积累修为，并前往仙丹炉购得二层引气玉。当前境界修为圆满后，使用引气玉突破至炼气二层。'],
+    'main-realm':['道途初进','在修炼阵打坐积累修为，备好引气丹，修为圆满后突破至炼气二层。'],
     'main-pill':['初次开炉','小灵丹可恢复灵力。备齐丹方所列的灵田收成、一级灵草及借炉费，前往仙丹炉，向陶炉生借炉炼成小灵丹。'],
     'main-study':['第一课 · 初习五术','打开入门礼，逐本研读五门一级秘籍。学齐后，到住宅前找葛青禾交谈。'],
     'main-timber':['第二课 · 重续阵纹','洞府修炼阵已经损坏。用刚学的法术收集一级木材、矿材和灵草各两份，交给住宅前的葛青禾修复阵基。'],
@@ -33,7 +33,7 @@ window.createDongfuQuestBook=function(dialog,pane,api){
     'main-trade':'在神农院找叶青梧，选择售卖，把任意一份灵植收成换成灵石。再到杂物厅找温迟，接取并交付本轮任意一份委托。灵植也能交给宗门，可按手头的收成选择去处。',
     'main-seed':'回神农院找叶青梧，购买一粒金穗灵稻以外的种子。青铃花种子也适合在药园栽培。',
     'main-pill':'去仙丹炉找陶炉生，借炉炼成一炉小灵丹。备好任意灵田收成一份、一级灵草一份，以及借炉所需的灵石。小灵丹可以恢复灵力。',
-    'main-realm':'在修炼阵积累修为，到仙丹炉购买二层引气玉，修至炼气二层。'
+    'main-realm':'在修炼阵积累修为，备好引气丹，突破至炼气二层。'
   };
   const mainIds=new Set(main.map(x=>x.id));
   const errands=api.errands.map(j=>({id:j.id,title:j.title,description:j.description,type:'errand',target:j.key,amount:j.amount,reward:j.reward,requires:j.key==='first-rice'?'main-garden':'main-rice-order'}));
@@ -84,6 +84,14 @@ window.createDongfuQuestBook=function(dialog,pane,api){
       if(bundled){
         const job=bundled.type==='errand'?jobFor(bundled):null;
         const priorText=job?'到宗门找'+job.owner+'接取和交付。':priorDescriptions[entry.id];
+        if(entry.id==='main-seed'&&entry.description==='前往神农院，向叶青梧购买一粒金穗灵稻以外的种子。入门可选月白灵花或丹露朱果。每隔两层，神农院增加三种灵种，御兽峰增加两种灵兽蛋。')updated.description=bundled.description;
+      if(entry.id==='main-pill'&&entry.description==='在听竹林采集两份枫露叶，击败地面野怪取得一份瑞麒灵角。备好借炉费，前往仙丹炉，向陶炉生借炉炼成一批草露丸。')updated.description=bundled.description;
+      if(entry.id==='main-realm'&&['前往天岚大殿向掌门秋闻鹤领取修行任务。在修炼阵打坐积累修为，备好二层引气玉，突破至炼气二层后向掌门复命。','前往天岚大殿向掌门秋闻鹤领取修行任务。在修炼阵打坐，修为圆满后直接突破至炼气二层，再向掌门复命。'].includes(entry.description))updated.description=bundled.description;
+        if(entry.id==='main-harvest'&&entry.description==='每年为金穗灵稻施一次注灵诀。灵稻仅在当年已注灵时生长。稻穗成熟后，施采灵诀收获稻谷，可用于交付委托、售卖或炼丹。')
+          updated.description=bundled.description;
+        if(entry.id==='main-seed'&&entry.description==='前往神农院，向叶青梧购买一粒金穗灵稻以外的种子。初入药园可选月白灵花或青铃花。')updated.description=bundled.description;
+        if(entry.id==='main-pill'&&entry.description==='金穗稻谷磨粉可用作丸衣，枫露叶取汁入药。备齐两种材料与借炉费，前往仙丹炉，向陶炉生借炉炼成一批草露丸。')
+          updated.description=bundled.description;
         if(prior&&entry.title===prior[0])updated.title=bundled.title;
         if((prior&&entry.description===prior[1])||(entry.target===bundled.target&&entry.description===priorText))
           updated.description=bundled.description;
@@ -99,6 +107,7 @@ window.createDongfuQuestBook=function(dialog,pane,api){
         if(updated.description=== '打开储物戒，拆开入门礼，逐本研读五门一级秘籍。学齐后，到住宅前找葛青禾交谈。')updated.description=bundled.description;
       }
       if(bundled&&entry.id==='main-garden'&&entry.description==='到洞府中层长坪东侧的灵植园，进入主园。对最下排的花盆施沃土诀，把金穗灵稻种子拖到快捷背包，选中播种，再施注灵诀。')updated.description=bundled.description;
+      if(entry.id==='main-garden'&&entry.description===bundled?.description?.replace('开垦灵田','开垦花盆'))updated.description=bundled.description;
       if(entry.id==='main-garden'&&entry.description==='向住宅旁的葛青禾领取沃土诀和注灵诀秘籍。研读并装入法术栏后，去灵植园松土，种下金穗灵稻，再施注灵诀。')updated.description=bundled.description;
       if(updated.requires==='main-report-master'||(entry.id==='main-harvest'&&updated.requires==='main-garden'))updated.requires='main-rice-order';
       if(entry.id==='main-harvest'&&updated.requires==='main-rice-order')updated.requires='main-realm';
@@ -238,7 +247,6 @@ window.createDongfuQuestBook=function(dialog,pane,api){
       card.append(header);
       if(def.type==='errand')for(const line of api.errandDetail(jobFor(def),def.amount))card.append(element('p',line));
       const objectiveText=goal(def);
-      if(def.description&&def.description!==objectiveText)card.append(element('p',def.description));
       const objective=element('p',objectiveText,'quest-objective');
       card.append(objective);
       if(def.type==='initiation')for(const line of api.detail(def.target,def.amount))card.append(element('p',line));

@@ -20,7 +20,46 @@
   const grade = id => terrain[id]?.grade ?? (wildIds.indexOf(id)+1);
   const baseId = id => terrain[id]?.baseId ?? 200000+1000*(wildIds.indexOf(id)+1);
 
-  const sitesFor = id => terrain[id]?.spiritSites;
+  // Spread the missing patrols over level walk surfaces. Use a stable id range
+// outside the original gathering sites so migration keeps existing clocks intact.
+const extraPatrols=new Map();
+for(const id of playable.slice(2)){
+  const map=terrain[id];
+  if(!map?.spiritSites)continue;
+  const extra=[],taken=[],roster=new Map();
+  for(const d of map.decks){
+    const site=map.spiritSites[baseId(id)+d.sourceIndex];
+    if(!site)continue;
+    const [type,key]=site;
+    const record=roster.get(key)||{key,type,count:0};
+    record.count++;roster.set(key,record);
+    taken.push([d.x+d.w/2,d.y]);
+  }
+  const choices=[];
+  map.walks.forEach((line,walk)=>{
+    const [[left,y],[right,b]]=line;
+    if(y!==b||right-left<184)return;
+    for(let cx=left+92;cx<=right-92;cx+=32){
+      if([map.gate,map.exit].some(pt=>pt&&Math.abs(pt.y-y)<120&&Math.abs(pt.x-cx)<285))continue;
+      choices.push({cx,y,walk});
+    }
+  });
+  for(let pass=1;pass<=3;pass++)for(const entry of roster.values()){
+    if(entry.count>=pass||!choices.length)continue;
+    let best=-1,index=0;
+    choices.forEach(({cx,y},i)=>{
+      const space=Math.min(...taken.map(([x,h])=>Math.hypot(cx-x,(h-y)*1.5)));
+      if(space>best){best=space;index=i;}
+    });
+    const {cx,y,walk}=choices.splice(index,1)[0],sourceIndex=701+extra.length;
+    map.decks.push({sourceIndex,x:cx-92,y,w:184,walk,level:grade(id),types:[entry.type],count:1});
+    map.spiritSites[baseId(id)+sourceIndex]=[entry.type,entry.key];
+    extra.push(baseId(id)+sourceIndex);taken.push([cx,y]);entry.count++;
+  }
+  extraPatrols.set(id,extra);
+}
+
+const sitesFor = id => terrain[id]?.spiritSites;
   function spiritKey(region,pid,type){
     const site=sitesFor(region)?.[pid];
     return site&&site[0]===type ? site[1] : null;
@@ -260,8 +299,26 @@
     });
     return {...data,platforms,homeIsletResources:1};
   }
+  function withExtraPatrols(data){
+    if(data.patrolVersion>=2)return data;
+    const wildScenes={...data.wildScenes};
+    // Append only the new patrol anchors, leaving edited sites and existing cooldowns alone.
+    for(const [id,index] of Object.entries({wild2:210,wildMoon:39,wildNight:36,wildSnow:36,wildLava:36})){
+      const scene=wildScenes[id],pid=baseId(id)+index;
+      if(!scene?.platforms||scene.platforms.some(p=>p.id===pid))continue;
+      const anchor=landscape(id).platforms.find(p=>p.id===pid);
+      if(anchor)wildScenes[id]={...scene,platforms:[...scene.platforms,anchor]};
+    }
+    for(const [id,ids] of extraPatrols){
+    const scene=wildScenes[id];
+    if(!scene?.platforms)continue;
+    const additions=landscape(id).platforms.filter(p=>ids.includes(p.id)&&!scene.platforms.some(s=>s.id===p.id));
+    if(additions.length)wildScenes[id]={...scene,platforms:scene.platforms.concat(additions)};
+  }
+  return {...data,patrolVersion:2,wildScenes};
+  }
   function migrate(data) {
-    const result=migrateSpirits(data);
+    const result=withExtraPatrols(migrateSpirits(data));
     if(result.wildGradeVersion>=1)return result;
     // Only upgrade the former stock min/max values. Keep edited layouts and respawn clocks.
     const wildScenes={...result.wildScenes};

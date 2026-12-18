@@ -2,11 +2,12 @@
 window.DongfuInteriorView=function(canvas,background,paper,outdoorScale,heroHeight,theme,drawAir,gameViewport){
   const sceneryScale=theme.sceneryScale,actorScale=1/sceneryScale;
   const worldW=canvas.width,worldH=canvas.height;
-  const viewport=document.createElement('div'),picture=document.createElement('img');
+  const viewport=document.createElement('div'),image=new Image();
   viewport.className='interior-viewport';
   viewport.style.aspectRatio=worldW+'/'+worldH;viewport.style.backgroundColor=paper;
-  picture.alt='';picture.draggable=false;picture.src=background;picture.style.filter=theme.filter;
-  canvas.replaceWith(viewport);viewport.append(picture,canvas);
+  image.alt='';image.draggable=false;image.src=background;
+  const picture=theme.layout?theme.layout.scenery(image):image;
+  canvas.replaceWith(viewport);picture.style.display="none";viewport.append(picture,canvas);
   const ctx=canvas.getContext('2d');
   let width=0,height=0,density=0,scale=0,camX=0,camY=0,offsetX=0,offsetY=0,snap=true;
   const pixelDensity=()=>Math.min(3,gameViewport.scale*(window.devicePixelRatio||1));
@@ -22,7 +23,7 @@ window.DongfuInteriorView=function(canvas,background,paper,outdoorScale,heroHeig
   }
   const observer=new ResizeObserver(resize);observer.observe(viewport);resize();
   const clamp=(p,max)=>Math.max(0,Math.min(p,max));
-  function frame(x,feet,dt){
+  function frame(x,feet,dt,decks){
     if(!width||!height)return;
     if(density!==pixelDensity())resize();
     const next=outdoorScale()*sceneryScale;
@@ -41,7 +42,7 @@ window.DongfuInteriorView=function(canvas,background,paper,outdoorScale,heroHeig
     snap=false;
     ctx.setTransform(1,0,0,1,0,0);ctx.clearRect(0,0,canvas.width,canvas.height);
     ctx.setTransform(rx*scale,0,0,ry*scale,-rx*px,-ry*py);
-    drawAir(ctx,{x:px/scale,y:py/scale},width/scale,height/scale);
+    CourtRegions.backdrop(ctx,image,decks,!!theme.layout);drawAir(ctx,{x:px/scale,y:py/scale},width/scale,height/scale);
   }
   function screenPoint(e){
     const box=canvas.getBoundingClientRect();
@@ -53,5 +54,5 @@ window.DongfuInteriorView=function(canvas,background,paper,outdoorScale,heroHeig
   function visible(x,y,w,h){
     return x*scale<offsetX+width&&(x+w)*scale>offsetX&&y*scale<offsetY+height&&(y+h)*scale>offsetY;
   }
-  return {frame,screenPoint,worldPoint,visible,actorScale,heroHeight:heroHeight*actorScale,close:()=>observer.disconnect()};
+  return {image,frame,screenPoint,worldPoint,visible,actorScale,heroHeight:heroHeight*actorScale,close:()=>observer.disconnect()};
 };

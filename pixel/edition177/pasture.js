@@ -9,7 +9,7 @@ window.openPasture=function(api){
   const yearLabel=el.querySelector('[data-year]');
   const hero=load('pixel/edition178/hero-body-rig.webp');
   const sheets=new Map();
-  const beastScale=view.actorScale*.8;
+  const beastScale=Math.min(view.actorScale*.8,.84); // Leave headroom under the next deck and its status strip.
   const growthNames=['兽卵','幼兽','成长体','成兽'];
   const tending=load('pixel/edition176/gesture.webp');
   const ready=im=>im.complete&&im.naturalWidth>0;
@@ -44,9 +44,9 @@ window.openPasture=function(api){
       api.drawDebris(c,o.type,0,0,o.w,o.h);c.restore();
     }
   }
-  const landingX=836, lowest=decks.length-1, gateX=103;
-  let x=166,y=decks[lowest].y,face=1,stage=lowest,transferTo=null,step=0,last=performance.now(),frame,announcement='',until=0,handAt=-5000;
-  const keys=new Set(),animals=pens.map((pen,i)=>({x:pen.x-65,dir:1,clock:i*1.83,eating:0,hatching:0,phase:0,action:-1,motionKey:null,sheet:null}));
+  const landingX=836, lowest=decks.length-1, gateX=133;
+  let x=217,y=decks[lowest].y,face=1,stage=lowest,transferTo=null,step=0,last=performance.now(),frame,announcement='',until=0,handAt=-5000;
+  const keys=new Set(),animals=pens.map((pen,i)=>({x:pen.x+(i===0?25:-65),dir:1,clock:i*1.83,eating:0,hatching:0,phase:0,action:-1,motionKey:null,sheet:null}));
   for(const k of names)select.add(new Option(api.species[k]+'蛋',k));
   select.value=names.find(k=>api.stock(k)>0)||names[0];
   function say(s){announcement=s;until=performance.now()+2600;}
@@ -89,24 +89,32 @@ window.openPasture=function(api){
     if(!api.deposit(trayRow,n))return;
     tray.close();say('已放入 '+n+' 份'+api.foodName);};
   tray.querySelector('[type=button]').onclick=()=>tray.close();
-  const atGate=()=>Math.abs(y-decks[lowest].y)<=80&&Math.abs(x-gateX)<=66;
+  const atGate=()=>Math.abs(y-decks[lowest].y)<=80&&Math.abs(x-gateX)<=88;
+  const arch=load('pixel/regions/gardens/arch.webp'),archWidth=166,archHeight=172;
   const gate={x:gateX,y:decks[lowest].y},roomGate={x:1548,y:gate.y};
   const atRoomGate=()=>Math.abs(y-roomGate.y)<=80&&Math.abs(x-roomGate.x)<=65;
   const portals=[{...gate,label:'离开灵兽园'}];
   if(api.roomPortal)portals.push({...roomGate,label:'切换房间'});
+  const careMs=2500;
   let careCast=null;
   function beginCare(i){
     if(careCast||clearing||api.studying())return;
     const pet=api.pens[i];
-    if(!pet?.hatched||pet.growth===3)return say('请选择已破壳的幼兽或成长体');
+    if(!pet?.hatched)return say('请选择已破壳的灵兽');
+    if(api.isCared(pet))return say('今年已经护养过了');
     if(!grounded()||stage!==pens[i].row||Math.abs(x-animals[i].x)>165)return say('靠近这只灵兽再施放'+api.nurtureName);
     face=animals[i].x<x?-1:1;
     careCast={i,t:0,resolved:false,face};
   }
-  function careStatus(p){return p.growth>=3?'':api.isCared(p)?' · 护养中':' · 待施'+api.nurtureName;}
+  function careStatus(p){return (api.isCared(p)?' · 已护养':' · 待护养')+' · 好感 '+(p.affinity||0);}
   canvas.onclick=e=>{
     if(api.paused()||api.bagOpen())return;
     const pos=view.worldPoint(view.screenPoint(e));
+    const targetPen=pens.findIndex(pen=>Math.abs(pos.x-pen.x)<94&&pos.y<=pen.y+34&&pos.y>=pen.y-142);
+    if(targetPen>=0&&!api.debris(targetPen)&&!api.pens[targetPen]?.hatched){
+      if(penIndex()!==targetPen)return say('请靠近这处兽栏。');
+      return interact(true);
+    }
     if(api.gatherTool()==='nurture'){
       const target=animals.findIndex((a,i)=>api.pens[i]&&Math.abs(pos.x-a.x)<72*beastScale&&pos.y<=pens[i].y+10&&pos.y>=pens[i].y-154*beastScale);
       if(target>=0){beginCare(target);return;}
@@ -115,7 +123,7 @@ window.openPasture=function(api){
     if(obstacle){startClear(obstacle);return;}
     const onPortal=g=>Math.hypot(pos.x-g.x,pos.y-g.y+40)<28;
     if(atFeeder()&&Math.abs(pos.x-landingX)<=105&&pos.y>=decks[stage].y-78&&pos.y<=decks[stage].y+12){openTray();return;}
-    if(atGate()&&onPortal(gate))api.leave(close);
+    if(atGate()&&Math.abs(pos.x-gate.x)<=archWidth/2&&pos.y>=gate.y-archHeight&&pos.y<=gate.y+8)api.leave(close);
     else if(api.roomPortal&&atRoomGate()&&onPortal(roomGate)){keys.clear();api.roomPortal();}
   };
   const timeLeft=p=>Math.max(0,p.readyAt-Date.now());
@@ -126,16 +134,17 @@ window.openPasture=function(api){
     const left=Math.ceil(timeLeft(p)/1000);
     const fed=p.fedYear===api.year();
     return {name:api.species[p.kind],image:root+'spirits/'+p.kind+'.webp',stage:p.growth,
-      status:p.hatched?growthNames[p.growth]+' · '+(fed?'今年已喂':'今年待喂')+careStatus(p):left?'孵化中 · '+left+' 秒':'可破壳',
+      status:p.hatched?growthNames[p.growth]+' · '+(fed?'今年已喂':'今年待喂')+careStatus(p)+' · 加产 '+api.extra(p)+'%':left?'孵化中 · '+left+' 秒':'可破壳',
       tone:(p.hatched?fed:!left)?'ready':'tilled'};
   }
   const statusMap=makeEstateMap(el,api.keys().bigmap,{
+    gateArt:{src:arch.src,x:gate.x,y:gate.y,w:archWidth,h:archHeight},
     title:'灵兽园 · '+api.theme.label,theme:api.theme,background,size:[1672,941],cells:pens,player:()=>({x,y}),portals,read:state,onOpen:()=>keys.clear(),
-    summary:()=> '第 '+(api.year()+1)+' 年 · '+api.foodName+' ×'+api.foodStock()+' · 每只每年 1 个'
+    summary:()=> '第 '+(api.year()+1)+' 年 · '+api.foodName+' ×'+api.foodStock()
   });
   function interact(force){
     if(api.gatherTool()==='nurture'&&!force&&grounded()){
-      const near=animals.map((a,i)=>({i,d:Math.abs(x-a.x)})).filter(({i,d})=>api.pens[i]?.hatched&&api.pens[i].growth<3&&pens[i].row===stage&&d<=165).sort((a,b)=>a.d-b.d)[0];
+      const near=animals.map((a,i)=>({i,d:Math.abs(x-a.x)})).filter(({i,d})=>api.pens[i]?.hatched&&!api.isCared(api.pens[i])&&pens[i].row===stage&&d<=165).sort((a,b)=>a.d-b.d)[0];
       if(near)return beginCare(near.i);
     }
     if(atFeeder()){openTray();return;}
@@ -144,18 +153,25 @@ window.openPasture=function(api){
       const list=obstructions.filter(o=>o.i===pen&&blocked(o)).sort((a,b)=>Math.abs(a.x-x)-Math.abs(b.x-x));
       return startClear(list.find(o=>o.type===api.gatherTool())||list[0]);
     }
-    const armed=api.armed(),egg=armed?.startsWith('egg_')&&armed.slice(4);
+    const armed=api.armed(),egg=typeof armed==='string'&&armed.startsWith('egg_')&&armed.slice(4);
+    if(pen>=0&&api.pens[pen]&&!api.pens[pen].hatched)force=true;
     if(!force&&armed&&!egg&&armed!=='crop:goldTree'&&api.useArmed())return;
     if(!force&&armed==='crop:goldTree')return say('到本排中央的饲料台放入'+api.foodName+'。');
     if(!force&&egg&&names.includes(egg))select.value=egg;
     const i=penIndex();if(i<0)return say('请靠近兽栏或左下方的出口。');
     const p=api.pens[i];
-    if(!p){if(!api.stock(select.value))return say('储物戒里没有这种灵兽蛋。');api.place(i,select.value);animals[i].clock=0;handAt=performance.now();say('已安放灵兽蛋');return;}
-    if(!p.hatched){if(timeLeft(p)>0)return say('灵兽蛋还在孵化');p.hatched=true;animals[i].x=pens[i].x;animals[i].hatching=.92;p.growth=1;p.fedYear=-1;say(api.species[p.kind]+'破壳了');}
+    if(!p){if(!api.stock(select.value))return say('储物戒里没有这种灵兽蛋。');api.place(i,select.value);if(!api.pens[i])return;
+      animals[i].clock=0;handAt=performance.now();say('已安放灵兽蛋');api.changed();return;}
+    if(!p.hatched){if(timeLeft(p)>0)return say('灵兽蛋还在孵化');return hatch(i,p);}
     else {
       return say('把'+api.foodName+'放入本排中央饲料台，灵兽会自行取食。');
     }
-    api.changed();
+  }
+  function hatch(i,p){
+    if(p.hatched)return;
+    p.hatched=true;p.growth=1;p.fedYear=-1;
+    const a=animals[i];a.x=pens[i].x;a.hatching=.92;a.clock=0;
+    say(api.species[p.kind]+'破壳了');api.changed();
   }
   function down(e){
     if(tray.open)return;
@@ -186,8 +202,26 @@ window.openPasture=function(api){
   function up(e){if(keys.delete(e.key.toLowerCase()))e.stopImmediatePropagation();}
   const clear=()=>keys.clear();
   window.addEventListener('keydown',down,true);window.addEventListener('keyup',up,true);window.addEventListener('blur',clear);
-  function close(){statusMap.destroy();cancelAnimationFrame(frame);view.close();window.removeEventListener('keydown',down,true);window.removeEventListener('keyup',up,true);window.removeEventListener('blur',clear);document.body.classList.remove('pasture-open');el.remove();api.exit();}
-  function text(s,px,py){if(!view.visible(px-200,py-20,400,30))return;c.font='600 16px Microsoft YaHei UI,sans-serif';c.textAlign='center';const w=c.measureText(s).width+20;c.fillStyle='#324c41e8';c.beginPath();c.roundRect(px-w/2,py-18,w,25,7);c.fill();c.fillStyle='#fff7db';c.fillText(s,px,py);}
+  // Measure HUD in canvas fractions only when its layout changes. The camera can pan every frame.
+  const hud=[document.getElementById('rightTop'),document.getElementById('questTracker')].filter(Boolean);
+  let exclusions=[],firstFrame=true;
+  function measureHud(){
+    const box=canvas.getBoundingClientRect();
+    if(!box.width||!box.height)return;
+    exclusions=hud.map(el=>el.getBoundingClientRect()).filter(r=>r.width&&r.height).map(r=>({
+      left:(r.left-box.left)/box.width,top:(r.top-box.top)/box.height,bottom:(r.bottom-box.top)/box.height
+    }));
+  }
+  measureHud();
+  const layout=new ResizeObserver(measureHud);
+  for(const target of [canvas,...hud])layout.observe(target);
+  function close(){layout.disconnect();statusMap.destroy();cancelAnimationFrame(frame);view.close();window.removeEventListener('keydown',down,true);window.removeEventListener('keyup',up,true);window.removeEventListener('blur',clear);document.body.classList.remove('pasture-open');el.remove();api.exit();}
+  function text(s,px,py){if(!view.visible(px-200,py-20,400,30))return;c.font='600 16px GameUI,Microsoft YaHei UI,sans-serif';c.textAlign='center';const w=c.measureText(s).width+20;
+    const m=c.getTransform(),top=(m.d*(py-18)+m.f)/canvas.height,bottom=top+25*m.d/canvas.height;
+    let limit=1;
+    for(const r of exclusions)if(bottom>r.top&&top<r.bottom)limit=Math.min(limit,r.left);
+    px=Math.max(9+w/2-m.e/m.a,Math.min(px,(limit*canvas.width-m.e)/m.a-9-w/2));
+    c.fillStyle='#324c41e8';c.beginPath();c.roundRect(px-w/2,py-18,w,25,7);c.fill();c.fillStyle='#fff7db';c.fillText(s,px,py);}
   const motionProfiles={
     fox:{pace:1.04,cycle:.64,bob:3,style:'trot'}, turtle:{pace:.30,cycle:1.48,bob:1,style:'crawl'},
     crane:{pace:.80,cycle:1.08,bob:12,style:'wing',stride:[17,43,65]}, deer:{pace:1.08,cycle:.73,bob:4,style:'trot',stride:[24,37,58]},
@@ -228,7 +262,13 @@ window.openPasture=function(api){
     a.clock+=dt;
     if(!sheets.has(p.kind))sheets.set(p.kind,load(root+'spirits/'+p.kind+'.webp'));
     const still=sheets.get(p.kind);
-    if(!p.hatched){drawEgg(still,a,p,pen.x,pen.y);return;}
+    if(!p.hatched){
+      if(timeLeft(p)>0||api.paused()){drawEgg(still,a,p,pen.x,pen.y);return;}
+      hatch(i,p);
+    }
+    // Sitting bamboo bears and sleeping cubs have a stationary activity loop.
+    const resting=p.kind==='panda'||(p.growth===1&&(p.kind==='fox'||p.kind==='wolf'));
+    if(resting){a.x=pen.x;a.dir=i%2?-1:1;}
     const key=p.kind+'-'+p.growth;
     if(a.motionKey!==key){
       a.motionKey=key;a.sheet=load(root+'spirits/motion/'+key+'.webp'+(motionProfiles[p.kind].stride?'?v=drawn8':''));
@@ -236,17 +276,20 @@ window.openPasture=function(api){
     const profile=motionProfiles[p.kind];
     const newborn=a.hatching>0;
     const hungry=!newborn&&p.fedYear<api.year()&&api.feedAt(pen.row)>0;
-    const foodX=landingX+(i%2?1:-1)*(21+9*p.growth)*beastScale;
-    if(hungry&&Math.abs(a.x-foodX)<2&&api.eat(i)){a.eating=3;a.dir=i%2?-1:1;}
+    const foodX=landingX+(i%2?1:-1)*(42+16*p.growth)*beastScale;
+    if(hungry&&(resting||Math.abs(a.x-foodX)<2)&&api.eat(i)){a.eating=3;a.dir=i%2?-1:1;}
     const feeding=a.eating>0,returning=!hungry&&Math.abs(a.x-pen.x)>111;
     const seeking=hungry||returning;
-    const moving=!newborn&&!feeding&&(seeking||a.clock%12<7);
-    const action=feeding?2:moving?1:0;
+    const active=careCast?.i!==i&&!newborn&&!feeding&&(seeking||a.clock%12<7);
+    const moving=active&&!resting;
+    const action=feeding?2:active?1:0;
     if(a.action!==action){a.action=action;a.phase=0;}
     const pace=seeking?Math.max(1.8,profile.pace):profile.pace;
     const speed=GameRules.get('pet.walk')*pace;
     const stride=profile.stride ? profile.stride[p.growth-1]*beastScale : 0;
-    const before=a.phase,cycles=moving&&stride?dt*speed/stride:dt/(feeding?1.04:moving?profile.cycle:2.35);
+    const footed=profile.style==='trot'||profile.style==='crawl';
+    const rate=footed&&moving?Math.max(.7,Math.min(1.85,pace/profile.pace)):1;
+    const before=a.phase,cycles=moving&&stride?dt*speed/stride:dt/(feeding?1.04:moving?profile.cycle/rate:2.35);
     a.phase=(before+cycles)%1;
     const phase=a.phase*2*Math.PI;
     const wave=(1-Math.cos(phase))*.5;
@@ -260,15 +303,21 @@ window.openPasture=function(api){
         a.x+=a.dir*Math.min(Math.abs(distance),travel);
       }else{
         a.x+=travel*a.dir;
-        if(Math.abs(a.x-pen.x)>111){a.x=pen.x+111*Math.sign(a.x-pen.x);a.dir*=-1;}
+        // Keep the upper pair clear of the side panels while wandering.
+        const left=i===0?pen.x-9:pen.x-111,right=i===1?pen.x+9:pen.x+111;
+        if(a.x<left||a.x>right){a.x=Math.max(left,Math.min(right,a.x));a.dir=a.x===left?1:-1;}
       }
       if(stride){
         if(hop)lift=(6+3*p.growth)*beastScale*sampleHop(hopHeight,a.phase);
-        else if(profile.style==='wing'&&p.growth>1)lift=(3+2*p.growth)*beastScale*wave;
+        else if(profile.style==='wing'&&p.growth>1)lift=(p.growth===3?10:9)*beastScale+(3+2*p.growth)*beastScale*wave;
       }else if(hop)lift=(p.growth===1?10:profile.bob)*wave;
-      else if(profile.style==='float'||profile.style==='wing')lift=5+profile.bob*wave;
-      else lift=profile.bob*Math.abs(Math.sin(phase));
+      else if(profile.style==='float'||profile.style==='wing')lift=6*beastScale+profile.bob*wave;
+      // Grounded frames already contain the weight shift and paw lift.
     }else if(!feeding && profile.style==='float')lift=3+2*wave;
+    if(!newborn){
+      c.save();c.fillStyle='rgba(72,65,37,'+Math.max(.06,.17-lift*.004)+')';
+      c.beginPath();c.ellipse(a.x,pen.y,(17+11*p.growth)*beastScale,4*beastScale,0,0,2*Math.PI);c.fill();c.restore();
+    }
     if(newborn)lift+=Math.sin(Math.PI*(1-a.hatching/.92))*12;
     if(feeding){
       c.save();c.fillStyle='#779052';
@@ -325,16 +374,17 @@ window.openPasture=function(api){
       groundTravel=jumpHeight===0?Math.abs(x-beforeX)/view.actorScale:0;if(dx)face=dx;
     }
     step+=groundTravel;
-    view.frame(x,y,dt);
-    DongfuSeasonGarden.court(c,decks,api.season(),now,view.visible,false);
+    view.frame(x,y,dt,decks);
+    if(firstFrame){measureHud();firstFrame=false;}
+    CourtRegions.room(c,view.image,decks,api.season(),now,view.visible,false);
     const year=api.year();
     if(careCast){
       const cast=careCast;cast.t+=dt*1000;
       if(!grounded()||stage!==pens[cast.i].row||Math.abs(x-animals[cast.i].x)>165||api.gatherTool()!=='nurture'){careCast=null;}
-      else if(cast.t>=520&&!cast.resolved){
+      else if(cast.t>=careMs&&!cast.resolved){
         cast.resolved=true;say(api.nurture(cast.i));
       }
-      if(cast.t>=840)careCast=null;
+      if(cast.t>=careMs)careCast=null;
     }
     if(clearing){
       const cast=clearing;cast.t+=dt*1000;
@@ -356,17 +406,29 @@ window.openPasture=function(api){
       drawFeeder(deck.y,n>0);
     }
     for(let i=0;i<pens.length;i++){
-      drawAnimal(i,dt);const p=api.pens[i],left=p?Math.max(0,Math.ceil(timeLeft(p)/1000)):0;
+      drawAnimal(i,dt);
+    }
+    for(let i=0;i<pens.length;i++){
+      const p=api.pens[i],left=p?Math.max(0,Math.ceil(timeLeft(p)/1000)):0;
       const status=!p?'空栏':p.hatched?api.species[p.kind]+' · '+growthNames[p.growth]+' · '+(p.fedYear===year?'已喂':'待喂')+careStatus(p):api.species[p.kind]+(left?' · 孵化 '+left+' 秒':' · 可破壳');
+      if(careCast?.i===i){
+        const x=animals[i].x-50,y=pens[i].y-120;
+        c.fillStyle='#294639';c.fillRect(x,y,100,6);c.fillStyle='#f5ce78';c.fillRect(x,y,100*careCast.t/careMs,6);
+      }
       if(p)text(status,pens[i].x,pens[i].y+28);
     }
-    drawEstatePortal(c,gate.x,gate.y,now,true,atGate());
+    if(ready(arch)){
+      c.save();c.translate(gate.x-archWidth/2,gate.y-archHeight+3);
+      DongfuEstateLife.draw(c,arch,'court/petArch',archWidth,archHeight,calmEstatePortals.matches?null:now);
+      c.restore();
+    }else drawEstatePortal(c,gate.x,gate.y,now,true,atGate());
     if(api.roomPortal)drawEstatePortal(c,roomGate.x,roomGate.y,now,false,atRoomGate());
     c.save();c.translate(x,y);
     if(flight&&ready(sword)){c.save();c.scale(face*view.actorScale,view.actorScale);api.drawSword(c,sword);c.restore();}
     const gait=groundTravel>.01?DongfuHeroSequence.runPhase(step):undefined;
-    const held=careCast?DongfuCasting.actor(c,tending,0,0,actorH,careCast.face,careCast.t/840,gait):clearing?DongfuCasting.actor(c,tending,0,0,actorH,clearing.face,clearing.t/clearing.duration,gait):
+    const held=careCast?DongfuCasting.actor(c,tending,0,0,actorH,careCast.face,careCast.t/careMs,gait):clearing?DongfuCasting.actor(c,tending,0,0,actorH,clearing.face,clearing.t/clearing.duration,gait):
       api.drawHeldHero(c,0,0,actorH,face,gait)||jumpHeight>0&&DongfuHeroSequence.drawJump(c,0,0,actorH,face,-jumpSpeed/270,true,false);
+    const idling=DongfuHeroSequence.flourish(c,0,0,actorH,face,now,!held&&!flight&&jumpHeight<=0&&now-handAt>=750&&groundTravel<=.01);
     if(!held&&flight&&ready(flying)){
       c.scale(face,1);
       const f=Math.floor(now/70)%16,size=actorH*256/224;
@@ -376,13 +438,14 @@ window.openPasture=function(api){
       const progress=(now-handAt)/750;
       if(!DongfuHeroSequence.draw(c,'cast',0,0,actorH,face,progress))DongfuCasting.actor(c,tending,0,0,actorH,face,progress);
     }
-    else if(!held&&ready(hero)){
+    else if(!held&&!idling&&ready(hero)){
       const moving=groundTravel>.01;
       DongfuHeroSequence.draw(c,moving?'run':'idle',0,0,actorH,face,moving?DongfuHeroSequence.runPhase(step):now/1600);
     }
     c.restore();
+    CourtRegions.front(c);
     if(careCast){
-      const t=careCast.t/840,i=careCast.i;
+      const t=careCast.t/careMs,i=careCast.i;
       DongfuCasting.nurture(c,animals[i].x,pens[i].y,beastScale,t);
       DongfuCasting.label(c,api.nurtureName,x,y-actorH-5,t);
     }
@@ -393,8 +456,7 @@ window.openPasture=function(api){
     if(clearing){const t=clearing.t/clearing.duration;DongfuCasting.flight(c,clearing,t);DongfuCasting.label(c,clearing.type==='ore'?'裂岩术':'御木诀',x,y-actorH-5,t);}
     if(el.dataset.flying!==String(flight))el.dataset.flying=String(flight);
     if(now-handAt<750)text('照料',x,y-actorH-9);
-    const i=penIndex(),p=api.pens[i],action=atFeeder()?'按 '+k.interact.toUpperCase()+' 交互 · 上下键换层':i>=0?'按 '+k.interact.toUpperCase()+' '+(api.debris(i)?'清理兽栏':!p?'安放选中的蛋':!p.hatched?'查看孵化':'查看灵兽'):flight?'御剑中 · 方向键移动，按 '+k.sword.toUpperCase()+' 收剑':Math.abs(x-landingX)<64?'中央石台 · 按上或下换层':'左右移动 · 到中央石台按上或下换层';
-    const message=now<until?announcement:action;
+    const message=now<until?announcement:'';
     if(out.value!==message)out.value=message;
     const yearText='第 '+(year+1)+' 年';
     if(yearLabel.textContent!==yearText)yearLabel.textContent=yearText;

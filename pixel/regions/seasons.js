@@ -74,8 +74,8 @@
         c.stroke();
       }
     }else{
-      c.fillStyle=season===0?(variant?'#f4afbd':'#ffcede'):(variant?'#d77634':'#edab46');
-      c.strokeStyle=season===0?'#cb8199':'#9c592b';c.lineWidth=1.5;c.beginPath();c.moveTo(-9,4);
+      c.fillStyle=season===0?(variant?'#f2aca3':'#ffcfbf'):(variant?'#d57449':'#e9a455');
+      c.strokeStyle=season===0?'#b76862':'#995731';c.lineWidth=1.5;c.beginPath();c.moveTo(-9,4);
       c.bezierCurveTo(-9,-4,-2,-12,9,-8);
       if(season===0)c.quadraticCurveTo(5,-3,10,-4);
       c.bezierCurveTo(9,4,0,10,-9,4);c.fill();c.stroke();

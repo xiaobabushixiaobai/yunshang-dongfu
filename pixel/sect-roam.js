@@ -11,7 +11,7 @@
     [4,3,'sky','巡视御剑航路，留意安全落点。'],[5,3,'herb','替内门送药，沿途补采药草。'],
     [4,1,'wood','行走诸峰，察看草木与地脉。']
   ];
-  const cycle=230, homeFraction=[.23,.56,.55,.53,.58,.52,.58,.55,.58,.63,.55,.54,.48,.77,.32];
+  const cycle=230, homeFraction=[.23,.56,.55,.53,.58,.52,.82,.55,.58,.17,.55,.54,.48,.77,.32,.95];
   const frame=(time,ms)=>Math.floor(time/ms)%16;
   function height(path,x) {
     if(!path)return null;
@@ -32,7 +32,7 @@
   function desk(person,layout,buildings=DongfuSectIsland.buildings){
     const p=layout.find(v=>v.id===person.home);
     if(!p)return null;
-    const b=buildings.find(b=>b.id===person.home);
+    const b=person.service==='furnish'?null:buildings.find(b=>b.id===person.home);
     const door=b && DongfuXianlouLandmarks.interaction(b);
     if(door && !(DongfuSectIsland.stockSupport(p)&&DongfuSectIsland.baked(b))){
       const onStock=DongfuSectIsland.stockSupport(p) && DongfuSectIsland.baked(b);
@@ -83,6 +83,8 @@
     if(person.resident){
       if(region!=='sect')return null;
       const home=desk(person,layout,buildings);
+      if(home&&person.service==='tower')return {...home,stationary:true,face:1,frame:0};
+      if(home&&person.service==='furnish')return {...home,stationary:true,face:-1,frame:0};
       return home?patrol(home,person.service?24:34,time/1000+index*.83,5.8+index%4*.4):null;
     }
     // A coprime offset staggers craftsmen, students and elders throughout the day.

@@ -76,6 +76,7 @@
   site(36,1930,960,370,'land',1,'mushroom');
   site(37,66,796,165,'land',1,'bamboo');
   site(38,1740,156,274,'land',1,'turtle');
+  site(39,1880,806,295,'sky',1,'ray');
 
   const props=[
     ['portal',gate.x,gate.y,125],['trialGate',exit.x,exit.y,132],

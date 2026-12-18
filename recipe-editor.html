@@ -4,16 +4,16 @@
 <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <title>配方编辑器 · 云上洞府</title>
 <link rel="stylesheet" href="pixel/recipe-editor.css">
-<script defer src="pixel/edition177/rules.js"></script>
-<script defer src="pixel/regions/wild-spirits.js"></script>
-<script defer src="pixel/production-recipes.js"></script>
-<script defer src="pixel/workshop.js"></script>
-<script defer src="pixel/sect-trades.js"></script>
-<script defer src="pixel/edition178/market.js"></script>
-<script defer src="pixel/recipe-materials.js"></script>
-<script defer src="pixel/recipe-icons.js"></script>
-<script defer src="pixel/recipe-library.js"></script>
-<script defer src="pixel/recipe-editor.js"></script>
+<script defer src="pixel/edition177/rules.js?v=recipe103"></script>
+<script defer src="pixel/regions/wild-spirits.js?v=ink86"></script>
+<script defer src="pixel/production-recipes.js?v=recipe103"></script>
+<script defer src="pixel/workshop.js?v=craft89"></script>
+<script defer src="pixel/sect-trades.js?v=craft89"></script>
+<script defer src="pixel/edition178/market.js?v=recipe103"></script>
+<script defer src="pixel/recipe-materials.js?v=recipe103"></script>
+<script defer src="pixel/recipe-icons.js?v=craft89"></script>
+<script defer src="pixel/recipe-library.js?v=craft90"></script>
+<script defer src="pixel/recipe-editor.js?v=craft90"></script>
 </head>
 <body>
 <header><div class="top"><div class="heading"><span>云上洞府</span><h1>配方编辑器</h1></div>
@@ -26,7 +26,7 @@
 <div class="fields">
 <label class="wide">配方名称（选填）<input id="name" maxlength="60" placeholder="留空时按主材料和工坊自动命名"></label>
 <label>制作工坊<select id="track"><option value="alchemy">炼丹房</option><option value="forge">炼器坊</option><option value="talismans">制符坊</option></select></label>
-<label>工坊阶位<select id="rank"><option>1</option><option>2</option><option>3</option><option>4</option><option>5</option></select></label>
+<label>配方阶位<select id="rank"><option>1</option><option>2</option><option>3</option><option>4</option><option>5</option></select></label>
 <label>制作时间（游戏年／批）<input type="number" required id="years" min="0.000001" max="1000000" step="any" value="1"></label>
 <label>每批产量（件）<input type="number" required id="out" min="1" max="1000000" value="1"></label>
 </div>
@@ -37,7 +37,8 @@
 <div class="price-grid"><div><small>每批材料总成本</small><strong id="total">—</strong><small>灵石</small></div>
 <label>价格倍率<input id="multiplier" type="number" required min="0.000001" max="10000" step="any" value="2"></label>
 <div><small>成品单价</small><strong id="price">—</strong><small>灵石／件</small></div></div>
-<p>单价按「材料总成本 × 倍率 ÷ 每批产量」四舍五入，最低 1 灵石。材料按宗门收购价计成本，专售材料取购买价，野怪掉落按一级原料估价。</p></section>
+<p id="batchMargin"></p>
+<p>单价按「材料总成本 × 倍率 ÷ 每批产量」四舍五入，最低 1 灵石。材料按宗门收购价计成本，专售材料取购买价，野怪掉落按对应阶级的原料估价。</p></section>
 <footer><output id="status" role="status" aria-live="polite"></output><button class="primary" type="submit" id="saveBtn">生成并保存配方</button></footer>
 </form></main>
 </body></html>

@@ -23,26 +23,49 @@
     }
 
   }
-  // Paint small, reusable ink-and-wash clouds at sprite resolution.
-  const cloudSprites=Array.from({length:3},(_,i)=>{
-    const sprite=document.createElement('canvas');sprite.width=192;sprite.height=72;
-    const g=sprite.getContext('2d');g.scale(2,2);
-    if(i===1){g.translate(96,0);g.scale(-1,1);}
-    const peak=i===2?3:0;
-    g.beginPath();g.moveTo(3,23);
-    g.bezierCurveTo(11,23,12,15,23,17);g.bezierCurveTo(26,9,35,7,41,10);
-    g.bezierCurveTo(44,1+peak,61,1+peak,67,10);g.bezierCurveTo(74,9,80,13,81,17);
-    g.bezierCurveTo(87,16,91,19,94,18);g.bezierCurveTo(92,25,84,28,74,26);
-    g.bezierCurveTo(68,31,59,29,53,29);g.bezierCurveTo(43,35,33,31,30,28);
-    g.bezierCurveTo(19,30,9,27,3,23);g.closePath();
-    const ink=g.createLinearGradient(0,4,0,32);
-    ink.addColorStop(0,'#fffbed');ink.addColorStop(.57,'#fcf3df');ink.addColorStop(.82,'#e1e6e5');ink.addColorStop(1,'#b7cdd3');
-    g.fillStyle=ink;g.fill();g.lineWidth=2.05;g.strokeStyle='#648382';g.stroke();
-    g.lineCap='round';g.strokeStyle='#d0ae82';g.lineWidth=1.35;
-    g.beginPath();g.moveTo(11,23);g.bezierCurveTo(23,25,24,19,32,19);g.bezierCurveTo(42,19,44,12,38,12);
-    g.moveTo(54,24);g.bezierCurveTo(64,26,65,18,73,19);g.bezierCurveTo(79,20,81,23,89,21);g.stroke();
-    return sprite;
-  });
+  // Six independent hand-painted silhouettes. Keep the same trim for previews,
+  // steps and the two planes in front of and behind the player's boots.
+  const sheet=new Image(),cloudSprites=[];
+  sheet.onload=()=>{
+    const cells=[[40,108],[787,108],[40,405],[787,405],[40,707],[787,707]];
+    for(const [x,y] of cells){
+      const tile=document.createElement('canvas');
+      tile.width=700;tile.height=206;
+      const g=tile.getContext('2d');
+      // Pull a fine warm ink edge from the painted silhouette, so the route
+      // remains readable against snow and the lightest parchment sky.
+      g.shadowColor='#775c46c9';g.shadowOffsetY=4;g.shadowBlur=4;
+      g.drawImage(sheet,x,y,700,206,0,0,700,206);
+      g.shadowColor='#425e6fb5';g.shadowOffsetY=-2;
+      g.drawImage(sheet,x,y,700,206,0,0,700,206);
+      cloudSprites.push(tile);
+    }
+  };
+  sheet.src='pixel/regions/cloud-steps.webp';
+  // Layers behind the cloak and just in front of the boots use the stair ink.
+  function rideCloud(c,x,y,height,face,phase,amount,front){
+    if(amount<=0||!cloudSprites.length)return;
+    const wave=Math.sin(phase*Math.PI*2);
+    c.save();c.translate(x,y);c.scale(face*height,height);
+    c.globalAlpha*=amount;
+    if(!front){
+      for(let i=0;i<3;i++){
+        const t=(phase+i/3)%1;
+        c.save();c.globalAlpha*=.65*Math.sin(t*Math.PI);
+        c.drawImage(cloudSprites[(i+1)%3],-.5-.59*t,.01+.20*t,.72-.31*t,.14-.06*t);
+        c.restore();
+      }
+      c.drawImage(cloudSprites[1],-.64-.045*wave,-.122,1.03,.285);
+    }else{
+      c.drawImage(cloudSprites[2],-.33+.035*wave,-.077,.70,.212);
+    }
+    c.restore();
+  }
+  function cloudStep(c,x,y,width,variant){
+    if(!cloudSprites.length)return;
+    const i=variant>=3?(variant===3?3:4+variant%2):variant;
+    c.drawImage(cloudSprites[i],x-width*.53,y-width*.045,width*1.06,width*.315);
+  }
   const cloudSteps=new WeakMap(),cloudLines=new WeakSet();
   function drawCloudSteps(c,region){
     const routes=DongfuFootpaths.routes(region);
@@ -88,12 +111,18 @@
     const left=-transform.e/transform.a-19,right=(c.canvas.width-transform.e)/transform.a+19;
     const top=-transform.f/transform.d-14,bottom=(c.canvas.height-transform.f)/transform.d+5;
     c.save();
-    c.imageSmoothingEnabled=true;
+    c.imageSmoothingEnabled=true;c.imageSmoothingQuality='high';
     const alpha=c.globalAlpha;
+    const contrast=region==='wildNight'||region==='wildSnow';
     for(const {x,y,variant,width,tip} of steps){
       if(x<left||x>right||y<top||y>bottom)continue;
+      if(contrast&&tip){
+        c.globalAlpha=alpha*.7;
+        cloudStep(c,x-width*.44,y+width*.09,width*.44,4);
+        cloudStep(c,x+width*.43,y+width*.04,width*.35,5);
+      }
       c.globalAlpha=alpha*(tip?.9:.98);
-      c.drawImage(cloudSprites[variant],x-width/2,y-width*.055,width,width*.34);
+      cloudStep(c,x,y,width,variant+(contrast?3:0));
     }
     c.restore();
   }
@@ -110,22 +139,43 @@
       g.drawImage(im,pad+dx,pad+dy,w,h);
     }
     g.globalCompositeOperation='source-in';
-    g.fillStyle='#454746';g.fillRect(0,0,canvas.width,canvas.height);
+    g.fillStyle='#745946';g.fillRect(0,0,canvas.width,canvas.height);
     mask={canvas,w,h,pad};buildingMasks.set(im,mask);
     return mask;
   }
-  function drawGroundedSprite(c,im,w,h,sill,flip,name,clock){
+  function drawGroundedSprite(c,im,w,h,sill,flip,name,clock,charge,gathering,center){
     c.imageSmoothingEnabled=true;
-    c.imageSmoothingQuality='medium';
+    c.imageSmoothingQuality='high';
     const m=buildingMask(im),px=m.pad*w/m.w,py=m.pad*h/m.h;
+    // On the ice dwelling the bridge ends above the export's transparent
+    // margin. Leave lower custom anchors alone and align its contact shadow.
+    if(name==='court/home3'&&sill>.935){
+      c.translate(0,h*(sill-.935));sill=.935;
+    }
     const sw=w+2*px,sh=h+2*py,ground=h*sill,dir=flip?-1:1;
+    if(name==='decoration-statue'){
+      // The flower beds extend below the last step. Continue the same stone
+      // under them to the contact line instead of leaving an open arch.
+      c.translate(0,h*.009);
+      for(let j=0;j<3;j++){
+        const width=w*(.37+j*.066);
+        c.drawImage(im,535,1014,310,29,(w-width)/2,h*(1036+j*23)/1148,width,h*30/1148);
+      }
+    }
+    // The bottom of the last step sits in the paving, including mirrored previews.
+    if(/^(?:home|gate|bagua|forge|alchemy|terrace|nursery|farm)-?\d$/.test(name))c.translate(0,1.55);
     // Project this building's roof and supports down-right onto its own footing.
-    c.save();c.globalAlpha*=.20;
+    c.save();c.globalAlpha*=.12;
     c.transform(1,0,-.19*dir,-.082,.19*dir*ground,1.082*ground);
     c.drawImage(m.canvas,-px,-py,sw,sh);c.restore();
-    c.save();c.globalAlpha*=clock==null?.52:.18;
+    c.save();c.globalAlpha*=clock==null?.24:.13;
     c.drawImage(m.canvas,-px+.45*dir,-py+.55,sw,sh);c.restore();
-    if(clock!=null)DongfuEstateLife.draw(c,im,name,w,h,clock);
+    if(center&&charge!=null){
+      c.save();c.scale(w/300,w/300);
+      DongfuEstateLife.chargeDisc(c,im,1,(clock||0)*.001,charge,gathering&&clock!=null,center);
+      c.restore();
+    }
+    if(clock!=null||charge!=null)DongfuEstateLife.draw(c,im,name,w,h,clock,charge,gathering);
     else c.drawImage(im,0,0,w,h);
   }
   // The courtyard panorama uses a fixed 1920 × 1080 artboard. Only animate its
@@ -179,7 +229,7 @@
     }
     c.drawImage(contactShade,x-17,y-4.5,40,10);
   }
-  window.DongfuHomeDetails={contact,plan,drawPlan,drawCloudSteps,onCloud:line=>cloudLines.has(line),drawGroundedSprite,courtyardAir,footShade,clearMoved(){},
+  window.DongfuHomeDetails={contact,plan,drawPlan,drawCloudSteps,cloudStep,rideCloud,onCloud:line=>cloudLines.has(line),drawGroundedSprite,courtyardAir,footShade,clearMoved(){},
     fieldBounds(){return terrain.field;},soil(){return terrain.field;},
     draw(c,b,levels,time,calm,get){drawPlan(c,plan(b,levels),b,time,calm,get);}};
 })();

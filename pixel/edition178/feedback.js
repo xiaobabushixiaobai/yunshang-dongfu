@@ -24,12 +24,12 @@ window.DongfuHit=(()=>{
     if(!GameRules.get('combat.hitSound')||!window.AudioContext)return;
     try{sound??=new AudioContext();if(sound.state==='suspended')sound.resume().catch(()=>{});}catch{}
   }
-  function hit(kind,heavy=false,stage,face=1){
+  function hit(kind,heavy=false,stage,face=1,hitStop=true){
     const melee=kind==='land',hurt=kind==='hurt';
     const base=GameRules.get('combat.hitPause');
     const now=performance.now(),beat=heavy?1.38:melee?(beats[stage]??1):.69;
     if(!reducedMotion.matches){
-      until=Math.max(until,now+base*beat);
+      if(hitStop)until=Math.max(until,now+base*beat);
       if(!hurt)recoil(now,stage,face,Math.min(1,beat*.85));
     }
     if(sound?.state!=='running'||!GameRules.get('combat.hitSound')||now-lastTone<25)return;

@@ -1,16 +1,14 @@
 // Shared by the room selector, the live scene and its local map.
 window.DongfuRoomTheme=function(type,index){
   const gardens=[
-    ['青瓷','saturate(1.08)','#668872'],['晴蓝','grayscale(1) sepia(.74) hue-rotate(165deg) saturate(1.92)','#527fae'],
-    ['霜青','sepia(.48) hue-rotate(143deg) saturate(1.24)','#57899c'],['金桂','sepia(.47) saturate(1.55)','#a17b39']
+    ['青荷竹岚','#407963'],['晴岚青花','#376898'],['雪霁红梅','#617593'],['金桂丹霞','#a96c29']
   ];
   const pastures=[
-    ['竹影','hue-rotate(16deg) saturate(1.12)','#688350'],['丹枫','sepia(.42) hue-rotate(329deg) saturate(1.56)','#b26b46'],
-    ['烟紫','sepia(.47) hue-rotate(245deg) saturate(1.25)','#887398'],['碧潭','sepia(.38) hue-rotate(111deg) saturate(1.3)','#4e9084']
+    ['竹影松风','#507945'],['丹枫秋谷','#a24e39'],['烟紫藤萝','#805996'],['碧潭飞瀑','#297b7c']
   ];
-  const farm=type==='farm',[name,filter,accent]=(farm?gardens:pastures)[index];
-  return {name,filter,accent,sceneryScale:farm ? .55 * 1.15 : .55,label:(index?'扩建房间 '+index:'主园')+' · '+name,
-    background:farm?'pixel/garden-terraces.webp':'pixel/edition177/pasture-terraces.webp'};
+  const farm=type==='farm',[name,accent]=(farm?gardens:pastures)[index];
+  return {name,accent,layout:farm?DongfuGardenLayout:null,sceneryScale:farm ? .55 * 1.15 : .55,label:(index?'扩建房间 '+index:'主园')+' · '+name,
+    background:'pixel/regions/gardens/'+type+(index+1)+'.webp'};
 };
 // Each interior map uses its playable artwork and world-space coordinates.
 window.makeEstateMap = function(room, key, options) {
@@ -24,7 +22,18 @@ window.makeEstateMap = function(room, key, options) {
   dialog.querySelector('h2').textContent=options.title;
   const scene=dialog.querySelector('.estate-map-scene'),image=scene.querySelector('img');
   const [width,height]=options.size;
-  scene.style.aspectRatio=width+'/'+height;image.src=options.background;image.style.filter=options.theme.filter;
+  scene.style.aspectRatio=width+'/'+height;image.src=options.background;
+  if(options.theme.layout){
+    scene.style.maxWidth='calc(68cqh * '+width+' / '+height+')';
+    const backdrop=options.theme.layout.scenery(image);
+    scene.prepend(backdrop);
+  }
+  if(options.gateArt){
+    const {src,x,y,w,h}=options.gateArt,arch=new Image();
+    arch.alt='';arch.src=src;
+    Object.assign(arch.style,{position:'absolute',left:(x-w/2)*100/width+'%',top:(y-h+3)*100/height+'%',width:w*100/width+'%',height:h*100/height+'%'});
+    scene.insertBefore(arch,scene.querySelector('.estate-map-pins'));
+  }
   const layer=scene.querySelector('.estate-map-pins'),summary=dialog.querySelector('[data-summary]');
   function marker(label,x,y,kind){
     const pin=document.createElement('span');pin.className='estate-map-pin';pin.dataset.kind=kind;pin.title=label;
@@ -47,7 +56,7 @@ window.makeEstateMap = function(room, key, options) {
   function refresh(){
     summary.textContent=options.summary();
     const at=options.player();move(player,at.x,at.y);
-    if(mapArt)mapArt.clearRect(0,0,width,height);
+    if(mapArt){mapArt.clearRect(0,0,width,height);options.drawBase?.(mapArt);}
     for(const [i,pin] of cells.entries()){
       const state=options.read(i);pin.hidden=!state;
       if(!state)continue;
@@ -59,7 +68,13 @@ window.makeEstateMap = function(room, key, options) {
   let timer;
   function open(){
     if(dialog.open)return;
-    options.onOpen();refresh();dialog.showModal();timer=setInterval(refresh,500);
+
+      const base=CourtRegions.mini(room.querySelector('.interior-viewport img'));
+      if(base?.tagName==='CANVAS'&&image.isConnected){
+        Object.assign(base.style,{position:'absolute',inset:'0',width:'100%',height:'100%'});
+        image.replaceWith(base);
+      }
+      options.onOpen();refresh();dialog.showModal();timer=setInterval(refresh,500);
   }
   function close(){
     clearInterval(timer);

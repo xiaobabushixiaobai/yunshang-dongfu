@@ -1,13 +1,24 @@
-#sceneryToggle,#sceneryBar{position:fixed;z-index:19;color:#f4e7cc;background:#263b32;border:1px solid #ac9467}
-#sceneryToggle{right:18px;bottom:96px;border-radius:8px;padding:7px 13px;cursor:pointer}
-body:not([data-region="world"]) #sceneryToggle,body.edit #sceneryToggle{display:none}
-#sceneryToggle[aria-expanded="true"]{background:#496148;border-color:#e5c282}
-#sceneryBar{left:50%;bottom:120px;transform:translateX(-50%);width:max-content;max-width:calc(100cqw - 36px);padding:10px;border-radius:10px;box-shadow:0 4px 18px #17281d80}
-#sceneryBar header{display:flex;align-items:center;gap:9px;margin-bottom:8px}
-#sceneryHint{flex:1;font-size:13px;color:#e0d4b8}
-#sceneryBar button{color:inherit;background:#30473b;border:1px solid #77836b;border-radius:5px;cursor:pointer}
-#sceneryBar button[aria-pressed="true"]{background:#506a4d;border-color:#ffe1a1}
-#sceneryChoices{display:flex;gap:5px;overflow-x:auto}
-#sceneryChoices button{flex:0 0 67px;display:grid;place-items:center;gap:3px;padding:3px;font-size:11px;white-space:nowrap}
-#sceneryChoices img{width:60px;height:46px;object-fit:contain}
-body.estate-scenery #game{cursor:crosshair}
+#sceneryBar{
+  position:fixed;z-index:19;bottom:0;left:0;right:0;height:149px;
+  color:#214b44;background:linear-gradient(180deg,#effbf7,#dcf2ed 66%,#cce7e0);
+  padding:7px 16px 5px;box-sizing:border-box;border-top:2px solid #c9ab72;
+  box-shadow:0 -3px 14px #244a4040;
+}
+#sceneryBar header,#sceneryTabs,#sceneryFilters{display:flex;align-items:center;gap:4px}
+#sceneryBar header{min-height:33px;gap:8px}
+#sceneryFilters:not(:empty){border-left:1px solid #a98954;padding-left:7px}
+#sceneryHint{margin-left:auto;color:#376053;font-size:14px}
+#sceneryBar button{font:inherit;color:inherit;background:transparent;border:1px solid transparent;border-radius:6px;cursor:pointer;box-shadow:none;line-height:1.2;padding:5px 9px;white-space:nowrap}
+#sceneryBar button:not(:disabled):hover{background:#bce2d7;border-color:#d1b46f}
+#sceneryBar #sceneryFilters button{font-size:13px;padding:5px}
+#sceneryBar button[aria-pressed="true"],#sceneryBar #sceneryClose{background:#f3e3b6;color:#243e33;border-color:#d9ad59}
+#sceneryBar button:disabled{opacity:.5;cursor:default}
+#sceneryChoices{display:flex;gap:7px;align-items:center;height:100px;overflow-x:auto;overflow-y:hidden;scrollbar-width:thin;scrollbar-color:#d5bb77 #d1e9e2}
+#sceneryBar #sceneryChoices button{background:#f7fcf5;border:1px solid #cabb8e;color:#34493e;font-size:13px;flex:none;padding:3px 6px;display:grid;place-items:center;gap:3px;min-width:78px}
+#sceneryChoices img{width:90px;height:53px;object-fit:contain}
+#sceneryChoices [data-sky] img{border-radius:3px;object-fit:cover}
+#sceneryBar #sceneryChoices button:is([aria-pressed="true"],:hover){box-shadow:inset 0 0 0 2px #b67731;color:#57361a;background:#ffedb5;border-color:#f6cf72}
+#sceneryChoices strong{margin:0 auto;color:#426c5c;font-size:18px;font-weight:normal}
+body.estate-scenery #stage{background:#c4dfd9}
+body.estate-scenery canvas#game{transform-origin:center top;transform:scale(.793);cursor:crosshair}
+body.estate-scenery :is(#rightTop,#manaPanel,#quickBar,#sceneryToggle,#farmHint,#mapHint,#playNav){display:none!important}

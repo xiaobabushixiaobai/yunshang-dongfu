@@ -17,6 +17,33 @@ window.DongfuValley=(()=>{
     }
     return {walks,slabs,run};
   }
+  // The painted walk surface stays fixed. A broad shoulder and a deeper,
+  // off-centre shelf sit behind its lip. Never put rock under a suspended bridge.
+  const rockFrames={grove:0,moon:1,night:2,snow:3,lava:4,tianlan:5};
+  const outcrops=[
+    [[.07,.30],[.26,.48],[.69,.23]],
+    [[.10,.46],[.51,.35]],
+    [[.04,.24],[.57,.39],[.32,.35]],
+    [[.32,.33],[.07,.41],[.65,.28]],
+    [[.15,.33],[.42,.48]]
+  ];
+  function paintCrags(c,sheet,slab,index){
+    if(!sheet||index==null)return;
+    const span=slab.right-slab.left,seed=Math.round(slab.left*17+slab.y*31+span)>>>0;
+    const group=outcrops[seed%outcrops.length];
+    // Preserve the skyline of the entry gate directly beneath the meditation dais.
+    const maxWidth=slab.site==='terrace'?127:slab.site==='bagua'?145:196;
+    const sx=(index%2)*768,sy=64+(index>>1)*323;
+    const tuck=slab.y+Math.min(9,span*.02);
+    for(let i=0;i<group.length;i++){
+      const [start,portion]=group[i],w=Math.min(maxWidth,span*portion);
+      const mirrored=(seed>>3)&1,flip=(seed+i)&1;
+      const left=slab.left+(mirrored?1-start-portion:start)*span+(span*portion-w)/2;
+      c.save();c.translate(left+(flip?w:0),tuck);if(flip)c.scale(-1,1);
+      c.drawImage(sheet,sx,sy,768,278,0,0,w,w*278/768);
+      c.restore();
+    }
+  }
   const themes=new Map();
   function trial(dir){
     const {sky,ledges,decor,stone,trim}=themes.get(dir);
@@ -31,22 +58,34 @@ window.DongfuValley=(()=>{
   function scenery({dir,sky,ledges,decor,depth,bounds,props,slabs,stone,trim,backdrop,drawPlatform,distant=[]}){
     if(!themes.has(dir))themes.set(dir,{sky,ledges,decor,stone,trim});
     let loading,art,retryAt=0;
+    // A shared stone sill overlaps the adjoining terraces. The walk line stays unchanged.
+    const court=dir==='courtyard'||dir==='tianlan';
+    if(dir==='courtyard')slabs=CourtScenery.connections(slabs,CourtCliffs);
+    const spans=court?slabs.filter(s=>s.kind==='bridge'||s.kind==='short'):[];
+    const cragSheet=dir==='courtyard'?'court-crags':'wild-crags';
     const guardian=Array.isArray(props)&&props.some(([name])=>name==='trialGate')?'guardian':null;
     // One in five existing seasonal beds. This never touches scenery or harvestables.
     let flowerIndex=0;
     for(const slab of slabs)if(!slab.site&&!['bridge','short','jade'].includes(slab.kind))
       slab.flowerBed=flowerIndex++%5===0;
-    const haze={moon:'rgba(183,211,220,.18)',grove:'rgba(255,241,210,.15)',
-      tianlan:'rgba(243,241,235,.13)',courtyard:'rgba(239,245,233,.14)',
-      snow:'rgba(231,245,249,.18)',night:'rgba(172,191,227,.19)',lava:'rgba(255,231,217,.21)'}[dir];
+    const haze={moon:'rgba(183,211,220,.06)',grove:'rgba(255,241,210,.04)',
+      tianlan:'rgba(254,240,219,.08)',courtyard:'rgba(255,243,221,.07)',
+      snow:'rgba(231,245,249,.06)',night:'rgba(172,191,227,.04)',lava:'rgba(159,141,165,.09)'}[dir];
+    let sideReady;
+    function prepareSide(){
+      if(!sideReady)sideReady=Promise.all([CourtScenery.prepare(),CourtCliffs.prepare()])
+        .catch(error=>{sideReady=null;throw error;});
+      return sideReady;
+    }
     function prepare(){
-      if(!loading)loading=Promise.all([sky,ledges,decor,depth,guardian,...distant].map(async key=>{
+      if(!loading)loading=Promise.all([sky,ledges,decor,depth,guardian,'../'+cragSheet,...distant,...(court?['../court-span']:[])].map(async key=>{
         if(!key)return null;
         const image=new Image();
         image.src='pixel/regions/'+dir+'/'+key+'.webp?v=realms70';
         await image.decode();
         return image;
-      })).then(images=>{
+      }).concat(dir==='courtyard'?[prepareSide()]:[])).then(images=>{
+        if(dir==='courtyard')images.pop();
         art=images; window.dispatchEvent(new Event('dongfu-scenery-ready'));return true;
       },()=>{loading=null;retryAt=performance.now()+3000;return false;});
       return loading;
@@ -54,12 +93,20 @@ window.DongfuValley=(()=>{
     function paint(c,view,time,season=0,buildings,paintSites){
       if(!art){
         c.fillStyle='#80abb0';c.fillRect(0,0,bounds.w,bounds.h);
-        // Let the travel preview request its buildings while the terrain loads.
+        // Cold previews use the same walkable ledges as the final painting.
+      if(!view || view.w===bounds.w){
+        c.fillStyle='#c0d5d2';c.fillRect(0,0,bounds.w,bounds.h);
+        for(const {left,right,y} of slabs){
+          c.fillStyle='#5f807b';c.fillRect(left,y,right-left,25);
+          c.fillStyle='#fff4cc';c.fillRect(left,y,right-left,8);
+        }
+      }
+      // Let the travel preview request its buildings while the terrain loads.
         if(paintSites)paintSites(c,buildings);
         if(performance.now()>=retryAt)void prepare();
         return;
       }
-      const [landscape,platforms,atlas,layer,door,festival]=art,garden=DongfuSeasonGarden;
+      const [skyImage,platforms,atlas,layer,door,crags,festival]=art,landscape=buildings?.skyImage||skyImage,garden=DongfuSeasonGarden;
       const {x,y,w,h}=view;
       const dx=Math.max(0,bounds.w-w),dy=Math.max(0,bounds.h-h);
       const bias={courtyard:.16,tianlan:-.20,grove:.23,night:-.16,snow:.06,lava:.08}[dir]||0;
@@ -71,7 +118,7 @@ window.DongfuValley=(()=>{
       c.drawImage(landscape,bx,by,bw,bh);
       if(dir==='tianlan'&&time!=null){
         c.save();c.translate(bx,by);
-        DongfuBambooLife.flow(c,time*.7,[[1054,91,984,690,245,310,1]],scale);
+        DongfuSectLife.cascade(c,time,scale);
         c.restore();
       }
       if(festival)DongfuSkyLife.draw(c,view,dx,dy,festival,time);
@@ -96,11 +143,13 @@ window.DongfuValley=(()=>{
         if(name==='plum'&&season!==0){garden.plant(c,cx,base,height,season,time,2);return;}
         const [sx,sy,sw,sh,feet,secondary]=trim[name],k=height/sh;
         const image=secondary===2?festival:secondary?layer:atlas,w=sw*k,top=(sy-feet)*k;
+        // The courtyard also borrows trees and details from the sect atlases.
+        const hd=dir==='tianlan'||image===festival||(dir==='courtyard'&&image===atlas)?image.naturalWidth/1536:1;
         c.save();c.translate(cx,base+1);if(flip)c.scale(-1,1);
         if(time!=null&&(name==='pine'||name==='tall'||name==='plum'||name==='rock'))
-          garden.crown(c,image,trim[name],w,height,top,cx,base,name,time,flip);
+          garden.crown(c,image,hd===1?trim[name]:[sx*hd,sy*hd,sw*hd,sh*hd,feet*hd],w,height,top,cx,base,name,time,flip);
         else if(time!=null&&dir==='tianlan')DongfuSectLife.draw(c,image,name,trim[name],k,cx,base,time);
-        else c.drawImage(image,sx,sy,sw,sh,-w/2,top,w,height);
+        else c.drawImage(image,sx*hd,sy*hd,sw*hd,sh*hd,-w/2,top,w,height);
         if(name==='lamp'&&season===3){
           const [u,v,size]=dir==='moon'?[.16,.21,.24]:dir==='grove'?[0,.18,.58]:[0,.19,.65];
           garden.snowcap(c,w*u,top+v*height,w*size);
@@ -110,51 +159,46 @@ window.DongfuValley=(()=>{
       backdrop(c,view,dx,dy,layer,prop);
       // Just the parallax background. Keep foreground ink and ground contrast intact.
       if(haze){c.fillStyle=haze;c.fillRect(x,y,w,h);}
-      const items=typeof props==='function'?props(buildings):props;
-      for(const [name,cx,y] of items){
-        if(!seen(cx-235,cx+235,y-135,y+5))continue;
-        if(name==='portal')garden.plant(c,cx-144,y,99,season,time,2);
-        if(name==='gate'&&dir==='grove')garden.plant(c,cx+164,y,91,season,time,2);
-        if(name==='gate'&&dir==='tianlan')garden.plant(c,cx-186,y,106,season,time,2);
-      }
-      for(const item of items){
-        prop(item);
-        const [name,x,y]=item;
-        if(!seen(x-208,x+208,y-55,y+6))continue;
-        if(name==='gate'&&dir==='tianlan'){
-          garden.plant(c,x+169,y,50,season,time,1);
-          garden.plant(c,x-155,y,32,season,time);
-        }else if(!alpine&&(name==='gate'||name==='portal')){
-          for(const side of [-1,1]){
-            garden.plant(c,x+side*80,y,39,season,time);
-            garden.tuft(c,x+side*101,y,35,season,time,side+1);
-          }
+      // Fade just the distant ink. The field, architecture and actors draw afterwards.
+      c.fillStyle=dir==='night'?'rgba(201,211,232,.08)':'rgba(255,251,239,.11)';
+      c.fillRect(x,y,w,h);
+
+
+      if(dir==='courtyard'){
+        CourtCliffs.paint(c,slabs,view,buildings);
+        for(const {left,right,y} of spans)if(seen(left-3,right+3,y,y+20)){
+          CourtScenery.shortBridge(c,art.at(-1),left,right,y);
         }
+        CourtScenery.paint(c,7,view);CourtScenery.paint(c,6,view);
+        for(const slab of slabs){
+          const {left,right,y,kind}=slab;
+          if(kind==='bridge'||kind==='short'||!seen(left-4,right+4,y-24,y+130))continue;
+          if(!drawPlatform(c,slab,layer,buildings,crags))CourtCliffs.bank(c,platforms,stone[kind],slab);
+        }
+        if(paintSites)paintSites(c,buildings);
+        CourtScenery.paint(c,4,view);
+        for(const slab of slabs)if(seen(slab.left,slab.right,slab.y-90,slab.y+18))
+          garden.border(c,slab,season,time,dir);
+      }else{
+        const items=typeof props==='function'?props(buildings):props;
+        CourtRegions.land(c,{dir,slabs,items,stone,platforms,prop,seen,view,season,time,
+          bridge:art.at(-1),under:s=>paintCrags(c,crags,s,rockFrames[dir])});
       }
-      for(const slab of slabs){
-        const {left,right,y:base,kind}=slab;
-        if(!seen(left-4,right+4,base-24,base+130))continue;
-        if(drawPlatform?.(c,slab,layer,buildings))continue;
-        const [sx,sy,sw,sh,lip]=stone[kind],width=right-left+7,k=width/sw;
-        c.drawImage(platforms,sx,sy,sw,sh,left-3.5,base+(sy-lip)*k,width,sh*k);
-      }
-      if(paintSites)paintSites(c,buildings);
-      if(!alpine)for(const slab of slabs)if(seen(slab.left,slab.right,slab.y-90,slab.y+18))
-        garden.border(c,slab,season,time,dir);
       if(time==null)return;
-      c.save();c.fillStyle='#fff4a5';
+      c.save();
       for(let i=0;i<88;i++){
         const phase=i*17.19+time*.001;
         const px=(i*173)%bounds.w+Math.cos(phase*.73)*11;
         const py=(i*313)%bounds.h+Math.sin(phase*.41)*14;
         if(!seen(px-5,px+5,py-5,py+5))continue;
         const a=.48+.46*Math.cos(phase*1.24);
-        c.globalAlpha=a*.18;c.beginPath();c.arc(px,py,4,0,2*Math.PI);c.fill();
-        c.globalAlpha=a;c.beginPath();c.arc(px,py,1.35,0,2*Math.PI);c.fill();
+        c.globalAlpha=a;
+        if(dir==='snow'){c.save();c.translate(px,py);c.rotate(phase*.25);DongfuSectLife.fleck(c,'ice',3.4);c.restore();}
+        else DongfuSectLife.halo(c,px,py,3.1,.96,dir==='night'||dir==='moon');
       }
       c.restore();
     }
     return {prepare,paint};
   }
-  return {terraces,courtTrees,scenery,trial};
+  return {terraces,courtTrees,scenery,trial,paintCrags};
 })();

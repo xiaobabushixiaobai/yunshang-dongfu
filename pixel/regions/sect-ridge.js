@@ -25,7 +25,7 @@ window.DongfuSectRidge=previous=>{
   const gate={x:1280,y:966};
   const passages=[
     {name:'山门云渡',from:{x:942,y:966,name:'山门西廊'},to:{x:1164,y:582,name:'问道广场'}},
-    {name:'东峰云渡',from:{x:2466,y:184,name:'巡山高塔'},to:{x:2434,y:966,name:'御兽峰'}}
+    {name:'东峰云渡',from:{x:2466,y:184,name:'试炼塔'},to:{x:2434,y:966,name:'御兽峰'}}
   ];
   // Rectangles include a transparent gutter. The fifth value is the sill.
   const trim={

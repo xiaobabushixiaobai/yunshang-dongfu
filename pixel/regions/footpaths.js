@@ -11,6 +11,11 @@
     return {segments,length,up:points.at(-1)[1]<points[0][1]?1:-1};
   }
   const overrides=new Map();
+let additions;
+function extendHome(value){
+  additions=value;
+  routesByRegion.delete('world');
+}
   function defaults(id){
     return id==='world'?DongfuHomeTerrain:id==='sect'?DongfuSectIsland:DongfuRegionTerrain[id];
   }
@@ -23,7 +28,8 @@
   }
   function routes(id) {
     if (routesByRegion.has(id)) return routesByRegion.get(id);
-    const area=geometry(id);
+    let area=geometry(id);
+  if(id==='world'&&additions&&area)area={walks:area.walks.concat(additions.walks),stairs:area.stairs.concat(additions.stairs)};
     if (!area?.walks) return null;
     const stairs=area.stairs.map(path=>measure(path,true));
     const walks=area.walks.flatMap(path=>measure(path,false).segments);
@@ -94,5 +100,5 @@
     const t=(stair.at-s.start)/s.len;
     return {x:s.x+s.dx*t,y:s.y+s.dy*t,end:stair.at===0 || stair.at===r.length};
   }
-  window.DongfuFootpaths={routes,closest,landing,enterStair,step,geometry,defaults,override};
+  window.DongfuFootpaths={routes,closest,landing,enterStair,step,geometry,defaults,override,extendHome};
 })();

@@ -51,6 +51,7 @@
   bed(117,804,1930,2300,'land',1,null,'turtle');
   bed(84,324,550,930,'sky',1,null,'moth');
   bed(93,484,2100,2420,'sky',1,null,'ray');
+  bed(210,324,1450,1750,'land',1,null,'turtle');
 
   // Both gates are named waypoints along their continuous walks.
   for(const p of [gate,exit])walks.find(line=>line[0][1]===p.y&&line[0][0]<p.x&&line.at(-1)[0]>p.x).splice(1,0,[p.x,p.y]);

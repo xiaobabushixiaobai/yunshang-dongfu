@@ -29,7 +29,7 @@
 body:is(.bag-open,.hero-open,.skill-open,.cal-open,.alchemy-open,.forge-open,.settings-open,.sect-open) #playShade { display: block; }
 
 html body:is(.bag-open,.hero-open,.skill-open,.cal-open,.bigmap-open,.alchemy-open,.forge-open,.sect-open,.residence-open,.settings-open,.paused)
-  :is(#rightTop,#manaPanel,#regionName,#farmHint,#battleHud) {
+  :is(#rightTop,#manaPanel,#farmHint,#battleHud) {
   visibility: hidden !important;
 }
 html body:is(.hero-open,.cal-open,.bigmap-open,.alchemy-open,.forge-open,.sect-open,.settings-open,.paused) #quickBar {
@@ -147,17 +147,6 @@ html body.field-overview #quickBar { z-index: 244; }
 html body.field-overview #farmPanel { padding-bottom: calc(var(--hotbar-space) + var(--play-edge)); }
 body:not(.side-garden-open) #farmHint { bottom: calc(var(--play-edge) + var(--hotbar-space) + 8px); }
 
-#sceneryBar {
-  z-index: 34; box-sizing: border-box; max-width: calc(100cqw - 2 * var(--play-gutter));
-  bottom: calc(var(--play-edge) + var(--hotbar-space) + 5px);
-  padding: 9px; background: var(--play-jade-deep); border-color: #a99b71;
-  box-shadow: var(--play-shadow);
-}
-#sceneryBar header { flex-wrap: wrap; }
-#sceneryHint { min-width: min(100%, 132px); }
-#sceneryBar header button { min-height: 29px; }
-#sceneryChoices { padding-bottom: 4px; }
-#sceneryChoices button { flex-basis: 66px; min-height: 67px; }
 #sceneryChoices button[aria-pressed="true"] { outline: 1px solid #efd38a; outline-offset: -2px; }
 body.estate-scenery #farmHint { visibility: hidden; }
 
@@ -312,19 +301,22 @@ html[data-skin="pixel"] #heroPanel .hero-layout h3 { color: var(--play-jade); fo
 #heroPanel .hero-figure img { max-height: 100%; }
 #heroPanel #heroStats > div { padding-block: 2px; }
 #heroPanel #heroRealm {
-  display: grid; grid-template-columns: minmax(0,1fr) minmax(0,1fr);
-  grid-template-areas: "heading next" "progress next" "bar next" "altar next" "stages next";
-  align-items: center; gap: 4px 16px; padding: 10px 14px;
+  position:relative; display:grid; align-items:center; gap:6px 14px; padding:12px 16px;
+  grid-template-columns:auto minmax(0,1fr) auto;
+  grid-template-areas:"heading progress action" "bar bar action";
 }
-#heroRealm .realm-head { grid-area: heading; }
-#heroRealm .realm-head + .realm-sub { grid-area: progress; }
-#heroRealm .realm-bar { grid-area: bar; }
-#heroRealm .realm-row + .realm-sub { grid-area: altar; }
-#heroRealm .realm-milestones { grid-area: stages; margin-top: 0; }
-#heroRealm .realm-row {
-  grid-area: next; align-self: stretch; display: grid; grid-template-columns: minmax(0,1fr) auto;
-  align-items: center; gap: 8px; padding-inline-start: 14px; border-inline-start: 1px solid #b6bea9;
+#heroRealm .realm-head { grid-area: heading; white-space:nowrap; }
+#heroRealm .realm-sub { grid-area:progress; }
+#heroRealm .realm-bar { grid-area:bar; }
+#heroRealm .realm-row { grid-area:action; position:relative; }
+#heroRealm #btnBreakthrough { margin:0; white-space:nowrap; }
+#heroRealm #btnBreakthrough[aria-disabled=true] {background:#d8d7c2;color:#506052;cursor:help;box-shadow:none}
+#heroRealm .realm-cost {
+  position:absolute; z-index:2; right:0; bottom:100%; width:360px;
+  padding:14px; background:#fff9e8; border:1px solid #b69a6e; border-radius:8px;
+  box-shadow:0 4px 16px #112c2430; display:none;
 }
+#heroRealm .realm-row:is(:hover,:focus-within) .realm-cost {display:block}
 #heroRealm :is(.realm-cost,.realm-sub) { font-size: var(--play-caption-size); line-height: 1.4; }
 #heroRealm .realm-cost { min-width: 0; max-height: 28cqh; overflow-y: auto; overscroll-behavior: contain; }
 html[data-skin="pixel"] :is(#forgePanel,#alchemyPanel) .alc-recipes {
@@ -349,9 +341,6 @@ html[data-skin="pixel"] body #bigMapPanel {
   padding: var(--play-gutter); box-sizing: border-box; overflow: auto;
 }
 #bigMapPanel #bigMap { max-width: 100%; object-fit: contain; margin: 0 auto; border-color: #a5ae91; border-radius: 6px; }
-#bigMapPanel .bm-legend { display: flex; flex-wrap: wrap; gap: 5px 10px; color: var(--play-ink); padding: 7px 0; }
-#bigMapPanel .bm-legend span { color: var(--play-ink); }
-#bigMapPanel #mapHarvestName:not([hidden]) { max-width: 100%; color: var(--play-ink); }
 #calendarPanel .cal-grid { grid-template-columns: repeat(10,minmax(0,1fr)); }
 #calendarPanel .cal-cell { color: var(--play-ink); background: var(--play-layer); border: 1px solid #b6bea6; }
 #calendarPanel .cal-cell.event { border-color: #a68c56; }
@@ -495,7 +484,6 @@ body:not(.edit) #errBadge:not(.haserr) { display: none; }
 }
 @container game (orientation: portrait) and (max-width: 680px) {
   html[data-skin="pixel"] body :is(#manaPanel,#rightTop) { top: max(8px, env(safe-area-inset-top)) !important; }
-  #regionName { top: max(132px, calc(var(--scene-inset-y,0px) - 36px)); }
   html[data-skin="pixel"] #toast { top: max(159px,calc(var(--scene-inset-y,0px) - 6px)); }
   html[data-skin="pixel"] body #bigMapPanel { justify-content: flex-start; }
 }
@@ -574,6 +562,11 @@ html[data-skin] body :is(#forgePanel,#alchemyPanel) .alc-recipes.recipe-book {di
 #forgeCategories [aria-pressed=true] {background:#31574b;border-color:#cba564;color:#fff5d9}
 .recipe-picker {min-height:0;overflow-y:auto;overscroll-behavior:contain;display:grid;grid-template-columns:repeat(auto-fit,minmax(min(84px,100%),1fr));gap:6px;align-content:start}
 .recipe-picker button {display:grid;place-items:center;text-align:center;padding:5px 3px;color:#344b40;background:#e8ebd9;border:1px solid #b2b99f;border-radius:5px;font:inherit;font-size:13px;cursor:pointer}
+.recipe-tier {grid-column:1/-1;color:#f9e8ba;line-height:1.55;font-size:.91em;border-bottom:1px solid #bfa27488;padding:2px 3px}
+.recipe-picker button[data-usage]::after {content:attr(data-usage);color:#47675a;font-size:.78em;line-height:1.35}
+.recipe-picker button.intermediate::after {color:#236d72;font-weight:bold}
+.recipe-picker button.trade-only::after {color:#8c571c}
+.recipe-tier.locked {color:#c0d0c1}
 .recipe-picker button small {color:#526749;font-size:11px}
 .recipe-picker button[aria-pressed=true] {border:2px solid #48715b;padding:4px 2px;background:#d9e4cd}
 .recipe-picker button>:first-child,.recipe-detail h3>:first-child {width:46px;height:46px;display:inline-block;background-size:contain}
@@ -602,6 +595,11 @@ html[data-skin] body :is(#forgePanel,#alchemyPanel) .alc-recipes.recipe-book {di
 .recipe-materials th {position:sticky;top:0;z-index:1;height:var(--material-heading);background:#f5efdf}
 .recipe-materials th:first-child {width:62%}
 .recipe-materials td {height:var(--material-row)}
+.recipe-materials td small {display:block;font-size:.74em;line-height:1.2}
+.recipe-materials td .ingredient-source {color:#596959;font-weight:400;overflow:hidden;text-overflow:ellipsis}
+.recipe-detail .recipe-link {cursor:pointer;color:#226953;background:transparent;border:0;box-shadow:none;padding:0;font:inherit;text-decoration:underline;text-underline-offset:3px}
+.recipe-description>.recipe-link {margin-right:.6em}
+.recipe-materials td:has(.ingredient-source) .alc-mi {float:left;margin-top:2px}
 .recipe-materials td .alc-mi {width:24px;height:24px}
 .recipe-detail :is(th,td) {padding:5px 3px;text-align:right;border-bottom:1px solid #d8d3bb}
 .recipe-detail :is(th,td):first-child {text-align:left}
@@ -661,7 +659,7 @@ html[data-skin] body #rightTop #timeClock .clock-text b {font-size:var(--play-he
 html[data-skin] body :is(#residenceHead strong,#beastNursery header strong,#sideGarden header strong,#questTracker button,
   #heroPanel .hero-layout h3,#titleScreen #titleChoices button) {font-size:var(--play-heading-size)}
 html[data-skin] body :is(#questTracker p,#settingsPanel label,#pausePanel summary,
-  #calendarPanel .cal-cell b,#bigMapPanel .bm-legend,#travelPanel .travel-book label,
+  #calendarPanel .cal-cell b,#travelPanel .travel-book label,
   #sideGarden output,#beastNursery output,#beastNursery header select,#residenceTools label) {font-size:var(--play-body-size)}
 html[data-skin] body :is(#farmPanel .farm-foot,#beastNursery header span,#calendarPanel .cal-cell small,
   #titleSaveInfo,#questTracker p>span,#bagPanel .bag-summary) {font-size:var(--play-caption-size)}
@@ -791,7 +789,9 @@ html[data-skin] body :is(#guildServiceDetail .shop-stats,#guildServiceDetail .bt
 html[data-skin] body #alchemyPanel .alc-head .alc-stat {font-size:clamp(15px,1.1cqw,20px)}
 html[data-skin] body :is(#forgePanel,#alchemyPanel) .recipe-information>.recipe-description {font-size:clamp(15px,1.12cqw,22px);line-height:1.4}
 .recipe-batch-row {display:flex;align-items:center;justify-content:space-between;gap:8px;min-width:0}
-.recipe-batch-row label {white-space:nowrap}
+.recipe-batch-row label {white-space:nowrap;min-width:0}
+.recipe-batch-row .gear-infusion {max-width:calc(100% - 3em);background:#fff8e4;color:#284639;font:inherit;border:1px solid #a89366;border-radius:5px;padding:.18em .35em}
+.recipe-batch-row:has(.gear-infusion) output {flex:none}
 .recipe-batch-row input {box-sizing:border-box;width:3.3em}
 .recipe-batch-row output {font-variant-numeric:tabular-nums;color:var(--play-muted)}
 html[data-skin] body #bagTip .bag-tip-acts button {font-size:clamp(17px,1.35cqw,20px);line-height:1.35}
@@ -920,8 +920,44 @@ html[data-skin] body.alchemy-open #alchemyPanel .recipe-book {
 #forgePanel .forge-tabs{display:flex;gap:1cqw;margin:0 0 .8cqh}
 #forgePanel .forge-tabs button{font:inherit;border:1px solid #a89366;background:#f1ecda;color:#324e46;cursor:pointer;padding:.45cqh 1.4cqw;border-radius:5px}
 #forgePanel .forge-tabs button[aria-pressed=true]{color:#fff1bf;background:#345f55;border-color:#dfbc71}
-#forgePanel:has(#forgeGear[aria-pressed=true]) .recipe-information{display:block;overflow:auto}
-#forgePanel:has(#forgeGear[aria-pressed=true]) .recipe-description{height:auto;max-height:none;overflow:visible}
-#forgePanel:has(#forgeGear[aria-pressed=true]) .recipe-description div{padding:.24em 0;border-bottom:1px solid #8d84663b}
-#forgePanel:has(#forgeGear[aria-pressed=true]) .recipe-description div:last-child{color:#834b19}
-#forgePanel:has(#forgeGear[aria-pressed=true]) .recipe-picker{grid-template-columns:repeat(2,minmax(0,1fr))}
+#forgePanel[data-gear]:not([data-gear=goods]) .recipe-information{display:block;overflow:auto}
+#forgePanel[data-gear]:not([data-gear=goods]) .recipe-description{height:auto;max-height:none;overflow:visible}
+#forgePanel[data-gear]:not([data-gear=goods]) .recipe-description div{padding:.24em 0;border-bottom:1px solid #8d84663b}
+#forgePanel[data-gear]:not([data-gear=goods]) .recipe-description div:last-child{color:#834b19}
+#forgePanel[data-gear]:not([data-gear=goods]) .recipe-picker{grid-template-columns:repeat(2,minmax(0,1fr))}
+
+/* The treasure sits beside the nine slots, without taking a spell binding. */
+html[data-skin] #quickBar #relicTrigger {
+  position:absolute;left:calc(100% + var(--bar-gap,6px) + 4px);bottom:4px;
+  width:var(--play-slot,48px);height:var(--play-slot,48px);padding:3px;
+  border:2px solid #ad935d;border-radius:22%;background:#fff6dd;
+  box-shadow:0 3px 9px #19353044;cursor:pointer;color:#ffedb7;
+}
+#relicTrigger[hidden],#forgeOwned[hidden],#forgeOwned:empty {display:none!important}
+#relicTrigger span {display:block;width:100%;height:100%}
+#relicTrigger[data-cool=true] span {opacity:.58}
+#relicTrigger kbd {position:absolute;bottom:-2px;right:-3px;padding:1px 4px;color:#fff6d2;
+  font:bold clamp(10px,1cqw,18px) GameUI,sans-serif;border-radius:5px;background:#245045}
+#forgePanel .forge-tabs button {white-space:nowrap}
+#forgePanel:is([data-gear=weapon],[data-gear=armor],[data-gear=trinket]) .recipe-tier {
+  grid-column:1;align-self:center;line-height:1.45;
+}
+/* Five paired rows keep active and passive treasures side by side. */
+#forgePanel[data-gear]:not([data-gear=goods]) .recipe-picker button {
+  display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.8fr);align-items:center;
+  justify-items:start;line-height:1.2;min-width:0;min-height:0;
+}
+#forgePanel[data-gear]:not([data-gear=goods]) .recipe-picker button>:first-child {
+  width:min(100%,8.3cqh);height:auto;aspect-ratio:1;justify-self:center;
+}
+#forgePanel[data-gear=relic] .recipe-picker {
+  grid-template-rows:auto repeat(5,minmax(0,1fr));align-content:stretch;
+}
+#forgePanel[data-gear=relic] .recipe-picker button {grid-template-rows:1fr 1fr;row-gap:2px}
+#forgePanel[data-gear=relic] .recipe-picker button>:first-child {grid-row:1/3}
+#forgePanel[data-gear=relic] .recipe-picker button>span:nth-child(2) {align-self:end}
+#forgePanel[data-gear=relic] .recipe-picker button small {align-self:start}
+#forgePanel[data-gear=relic] .recipe-picker button small {font-size:.74em;line-height:1.2;color:#53634c}
+#forgePanel[data-gear=relic] .recipe-description .treasure-next {font-weight:600;color:#286951}
+#forgePanel[data-gear=relic] .recipe-description .short {color:#8a412c}
+#forgePanel[data-gear=relic] .recipe-batch-row button {font:inherit;padding:.14em .9em}

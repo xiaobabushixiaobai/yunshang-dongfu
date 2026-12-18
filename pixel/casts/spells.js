@@ -23,7 +23,7 @@
   const tools={wood:[0,.23,.89],ore:[1,.52,.86],herb:[2,.22,.94],water:[3,.18,.62]};
   const implementsArt=new Image();implementsArt.src='pixel/casts/ritual-tools.webp';
   const flyingSwordArt=new Image();flyingSwordArt.src='pixel/casts/flying-sword.webp';
-  const tilledSoil=new Image();tilledSoil.src='pixel/garden-pot-side-tilled.webp';
+  const tilledSoil=new Image();tilledSoil.src='pixel/regions/gardens/tilled.webp';
   function implement(c,type,size){
     if(!implementsArt.naturalWidth)return;
     const [column,u,v]=tools[type],cell=implementsArt.naturalWidth/4;
@@ -168,7 +168,7 @@
     const f=clamp((t-.14)/.12);
     c.save();c.setTransform(c.canvas.width/width,0,0,c.canvas.height/height,anchor.x,anchor.y);
     c.textAlign='center';c.textBaseline='bottom';c.lineJoin='round';
-    c.font='600 14px "Microsoft YaHei UI",sans-serif';
+    c.font='600 14px GameUI,"Microsoft YaHei UI",sans-serif';
     c.globalAlpha=f*Math.min(1,(1-t)*7);c.lineWidth=2;c.strokeStyle='#413c35';c.fillStyle='#fff1c9';
     const lift=reduce.matches?0:ease(f)*2+t;
     c.strokeText(name,0,-lift);c.fillText(name,0,-lift);c.restore();
@@ -285,7 +285,7 @@
         }
         c.restore();
       }
-      c.save();c.globalAlpha=Math.min(1,(1-age)*4);c.font='bold 11px "Microsoft YaHei UI"';
+      c.save();c.globalAlpha=Math.min(1,(1-age)*4);c.font='bold 11px GameUI,"Microsoft YaHei UI"';
       c.textAlign='center';c.strokeStyle='#483b30';c.lineWidth=2;c.fillStyle=h.lethal?'#ffe2a0':'#fff1d5';
       const top=h.y-10-(reduce.matches?0:10*ease(age)),caption='−'+h.damage;
       c.strokeText(caption,h.x,top);c.fillText(caption,h.x,top);c.restore();

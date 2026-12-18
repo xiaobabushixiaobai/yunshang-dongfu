@@ -28,7 +28,8 @@ window.DongfuSkyLife=(()=>{
       const py=high*(.09+((i*337)%810)/1000)+Math.sin(t*.4+i)*3;
       if(px+width<x*.53||px>x*.53+w)continue;
       c.globalAlpha=.20+.04*(i%4);
-      c.drawImage(festival,521,730,474,181,px,py,width,width*181/474);
+      const hd=festival.naturalWidth/1536;
+      c.drawImage(festival,521*hd,730*hd,474*hd,181*hd,px,py,width,width*181/474);
     }
     if(time!=null)for(let i=0;i<4;i++){
       const dir=i%2?-1:1,span=wide+230;

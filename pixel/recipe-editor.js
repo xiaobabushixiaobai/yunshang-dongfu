@@ -6,6 +6,17 @@
     ['paper.recipe','制符',DongfuWorkshop.recipes.talismans],['trade','宗门商品',SectTrades.stock]
   ])GameRules.table(id,label,data);
   let catalog,rows=[],selected=null,dirty=false,original='';
+  if(location.protocol==='file:'){
+    const script=document.createElement('script');script.src='pixel/recipes/offline.js';
+    script.onload=()=>updateDownload($('productIcon').getAttribute('src'));
+    document.head.append(script);
+  }
+  function updateDownload(src){
+    if(!src?.endsWith('.png'))return;
+    const link=$('downloadIcon'),bytes=window.recipePngs?.[src];
+    link.href=bytes?'data:image/png;base64,'+bytes:src;
+    link.hidden=location.protocol==='file:'&&!bytes;
+  }
   const rowState=key=>JSON.stringify(lib.snapshot().recipes.find(r=>r.key===key)||null);
   function message(msg='',error=false){$('status').textContent=msg;$('status').classList.toggle('error',error);}
   function leave(){return !dirty||confirm('此配方尚未保存，要放弃本次编辑吗？');}
@@ -57,6 +68,8 @@
       tr.cells[1].textContent=m?m.price:'—';tr.cells[3].textContent=m&&Number.isInteger(n)&&n>0?String(m.price*n):'—';
     }
     const input=draft(),current=rows.find(r=>r.key===selected);
+    $('addBtn').disabled=input.cost.length>=lib.materialLimit;
+    $('ingredientsTitle').textContent='所需材料（'+input.cost.length+' / '+lib.materialLimit+'）';
     const name=lib.productName(input,catalog,rows);
     const showIcon=!!name&&input.cost.some(p=>catalog.has(lib.partId(p)));
     $('productPreview').hidden=!showIcon;
@@ -66,14 +79,28 @@
       if($('productIcon').getAttribute('src')!==src)$('productIcon').src=src;
       $('productName').textContent=recipe.name;
       const download=$('downloadIcon');
-      download.hidden=!src.startsWith('data:image/png;');
-      if(!download.hidden){download.href=src;download.download=recipe.name.replace(/[\\/:*?"<>|]/g,'_')+'.png';}
+      const icon=$('productIcon');
+      download.hidden=false;
+      download.download=recipe.name.replace(/[\\/:*?"<>|]/g,'_')+'.png';
+      if(src.endsWith('.png'))updateDownload(src);
+      else if(location.protocol==='file:')download.hidden=true;
+      else icon.decode().then(()=>{
+        if(icon.getAttribute('src')!==src)return;
+        const canvas=document.createElement('canvas');
+        canvas.width=icon.naturalWidth;canvas.height=icon.naturalHeight;
+        canvas.getContext('2d').drawImage(icon,0,0);
+        download.href=canvas.toDataURL('image/png');download.hidden=false;
+      }).catch(()=>{});
     }
     try{
       const q=lib.quote(input.cost,input.out,input.multiplier,catalog);
       $('total').textContent=q.total;$('price').textContent=q.price;
+      const fee=DongfuMarket.craftFee(input);
+      $('batchMargin').textContent='每批加工费 '+fee+' 灵石，按普售扣除材料和加工费后可得 '+(q.price*input.out-q.total-fee)+' 灵石'+
+        (input.track==='alchemy'?'。宗门借炉另收费。':'。');
       if(dirty)message();
     }catch(e){
+      $('batchMargin').textContent='';
       $('total').textContent='—';$('price').textContent='—';
       if(dirty)message(e.message,true);
     }

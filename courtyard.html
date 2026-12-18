@@ -1,0 +1,48 @@
+<!doctype html>
+<html lang="zh-CN"><head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,height=device-height,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
+<title>云上洞府 · 青禾别院</title>
+<link rel="icon" type="image/webp" href="pixel/edition176/front.webp">
+<link rel="stylesheet" href="pixel/courtyard/yard.css">
+</head><body>
+<main id="world" aria-label="青禾别院，手绘斜俯视庭院">
+<div id="clouds"></div>
+<canvas id="land"></canvas><canvas id="actors" tabindex="0" aria-label="点地行走，选沃土诀开垦，点采集物、灵田或灵兽走近施法"></canvas>
+<div id="haze"></div>
+<header>
+  <section id="calendar" class="paper"><img src="pixel/ui/seasons-dial.webp" alt=""><div><b>青禾别院</b><span id="date"></span><progress id="time" max="1" aria-label="本年进度"></progress></div></section>
+  <div class="top">
+    <button id="bag" class="paper" aria-label="收成与出售"><img src="pixel/xianlou/items/spiritCoin.webp" alt="灵石"><b id="money">0</b><i></i>收成</button>
+    <button id="guide" class="paper" aria-label="玩法说明">?</button>
+    <a class="paper" href="index.html" id="leave">返回</a>
+  </div>
+</header>
+<div id="turn" class="paper"><button id="left" aria-label="向左旋转镜头">↶<small>Q</small></button><button id="north" aria-label="恢复初始镜头"><i>北</i></button><button id="right" aria-label="向右旋转镜头"><small>E</small>↷</button></div>
+<div id="notice" role="status" hidden></div>
+<div id="saveNote" hidden></div>
+<div id="prompt" hidden></div>
+<div id="dock">
+  <div id="tip"></div>
+  <div class="tools paper">
+    <button data-id="0"><kbd>1</kbd><img src="pixel/xianlou/items/goldTree.webp" alt="">金穗灵稻</button>
+    <button data-id="1"><kbd>2</kbd><img src="pixel/xianlou/items/iceLotus.webp" alt="">月白灵花</button>
+    <button data-id="2"><kbd>3</kbd><img src="pixel/xianlou/items/redFruit.webp" alt="">丹露朱果</button>
+    <i class="divider"></i>
+    <button data-id="3"><kbd>4</kbd><img src="pixel/spell-ranks/till-1.webp" alt="">沃土诀</button>
+    <button data-id="4"><kbd>5</kbd><img src="pixel/spell-ranks/wood-1.webp" alt="">御木诀</button>
+    <button data-id="5"><kbd>6</kbd><img src="pixel/spell-ranks/ore-1.webp" alt="">裂岩术</button>
+    <button data-id="6"><kbd>7</kbd><img src="pixel/spell-ranks/herb-1.webp" alt="">采灵诀</button>
+    <div id="food"><span>口粮</span><b id="grain">0</b></div>
+  </div>
+</div>
+<button id="action" hidden></button>
+<div id="load"><h1>青禾别院</h1><span>正在铺开山水…</span><button hidden onclick="location.reload()">重试</button><a href="index.html">返回</a></div>
+<dialog id="panel"><div class="panelHead"><strong></strong><button id="close" aria-label="关闭">×</button></div><div id="body"></div></dialog>
+</main>
+<script src="pixel/regions/wild-spirits.js?v=ink86"></script>
+<script src="pixel/production-recipes.js?v=recipe103"></script>
+<script src="pixel/courtyard/land.js"></script><script src="pixel/courtyard/life.js?v=recipe103"></script>
+<script src="pixel/courtyard/models.js"></script><script src="pixel/courtyard/village.js"></script>
+<script src="pixel/courtyard/play.js"></script>
+</body></html>

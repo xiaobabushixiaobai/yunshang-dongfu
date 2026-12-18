@@ -74,6 +74,20 @@ window.DongfuSeasonGarden=(()=>{
     const variant=(seed%13+13)%13;
     const x=left+(width-span)*(seed%2?.93:.07);
     const scale=snow?.248:paved?.17:.21;
+    if(snow){
+      // Preserve the two painted tapers. Fading through the middle of an
+      // icicle left translucent vertical cuts on the platform rim.
+      const runs=Math.min(5,Math.max(1,Math.round(span/(scale*284))));
+      const pieces=[[37,127],[164,296],[460,250],[710,305],[1015,299],[1314,185]];
+      const mid=pieces.slice(1,runs).reduce((n,p)=>n+p[1],0);
+      const sx=span/(312+mid),height=Math.min(scale,sx*1.25);
+      let dx=x;
+      for(const [start,len] of [pieces[0],...pieces.slice(1,runs),pieces.at(-1)]){
+        c.drawImage(edges,start,sy,len,sh,dx,y+(sy-line)*height,len*sx+.35,sh*height);
+        dx+=len*sx;
+      }
+      return;
+    }
     const sw=Math.max(32,Math.round(span/scale/16)*16);
     const key=season+':'+variant+':'+sw;
     let patch=borders.get(key);

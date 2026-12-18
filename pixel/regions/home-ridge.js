@@ -1,35 +1,40 @@
 // 云上洞府 · 宅院和两翼分层。所有坐标均为 1920 × 1080 世界中的落脚点。
 (() => {
   'use strict';
-  const prior=DongfuHomeTerrain,version=9,bounds={w:1920,h:1080};
-  const {walks,slabs,run}=DongfuValley.terraces();
+  const prior=DongfuHomeTerrain,version=12,bounds={w:1920,h:1080};
+  // Restore the original terraces. The V74 island heights remain migration data only.
+  const west=[141,337,550,771],east=[128,321,537,766];
   const gateY=966,gardenY=738,workY=506,houseY=267;
-  // From the arrival court both short climbs lead directly to the gardens.
-  run(0,gateY,[354,'bank'],[586,'bridge'],[750,'rock'],[1170,'jade'],[1352,'bank'],[1562,'bridge'],[1920,'rock']);
-  run(18,771,[246,'rock']);
-  run(291,gardenY,[699,'bank'],[788,'short'],[1132,'jade'],[1246,'short'],[1640,'rock']);
-  run(1690,766,[1910,'bank']);
-  run(27,550,[273,'rock']);
-  run(304,workY,[676,'rock'],[790,'short'],[1130,'jade'],[1254,'short'],[1632,'bank']);
-  run(1692,537,[1904,'bank']);
-  run(45,337,[447,'bank']);
-  run(484,houseY,[748,'rock'],[1172,'bank'],[1460,'rock']);
-  run(1516,321,[1885,'rock']);
-  run(214,141,[582,'rock']);
-  run(1340,128,[1722,'bank']);
-  const stairs=[
-    [199,gateY,771],[340,gateY,gardenY],[740,gateY,gardenY],[1190,gateY,gardenY],[1580,gateY,gardenY],[1746,gateY,766],
-    [156,771,550],[380,gardenY,workY],[771,gardenY,workY],[1156,gardenY,workY],[1572,gardenY,workY],[1712,766,537],
-    [206,550,337],[422,workY,337],[707,workY,houseY],[1220,workY,houseY],[1610,workY,321],[1746,537,321],
-    [307,337,141],[545,houseY,141],[1394,houseY,128],[1562,321,128]
-  ].map(([x,y,top])=>[[x,y],[x,top]]);
-  // Keep the six persistent gathering identifiers, including their respawn timers.
-  const islets=new Map([[771,71008],[766,71011],[550,71012],[537,71047],[141,71052],[128,71054]]);
-  const decks=slabs.map(({left,right,y},i)=>({
-    id:islets.get(y)??(y===gateY&&left===750?1:81000+i),x:left,y,w:right-left,h:16,res:null
-  }));
+  function survey([w1,w2,w3,w4],[e1,e2,e3,e4],align=false){
+    const {walks,slabs,run}=DongfuValley.terraces();
+    run(0,gateY,[354,'bank'],[586,'bridge'],[750,'rock'],[1170,'jade'],[1352,'bank'],[1562,'bridge'],[1920,'rock']);
+    run(18,w4,[246,'rock']);
+    run(291,gardenY,[699,'bank'],[788,'short'],[1132,'jade'],[1246,'short'],[1640,'rock']);
+    run(1690,e4,[1910,'bank']);
+    run(27,w3,[273,'rock']);
+    run(304,workY,[676,'rock'],[790,'short'],[1130,'jade'],[1254,'short'],[1632,'bank']);
+    run(1692,e3,[1904,'bank']);
+    run(45,w2,[447,'bank']);
+    run(484,houseY,[748,'rock'],[1172,'bank'],[1460,'rock']);
+    run(1516,e2,[1885,'rock']);
+    run(214,w1,[582,'rock']);
+    run(1340,e1,[1722,'bank']);
+    const stairs=[
+      [199,gateY,w4],[340,gateY,gardenY],[740,gateY,gardenY],[1190,gateY,gardenY],[1580,gateY,gardenY],[1746,gateY,e4],
+      [156,w4,w3],[380,gardenY,workY],[771,gardenY,workY],[1156,gardenY,workY],[1572,gardenY,workY],[1712,e4,e3],
+      [206,w3,w2],[422,workY,w2],[707,workY,houseY],[1220,workY,houseY],[1610,workY,e2],[1746,e3,e2],
+      [307,w2,w1],[545,houseY,w1],[1394,houseY,e1],[1562,e2,e1]
+    ].map(([x,y,top])=>[[x,y],[x,top]]);
+    if(align)CourtCliffs.align(slabs,walks,stairs);
+    const islets=new Map([[w4,71008],[e4,71011],[w3,71012],[e3,71047],[w1,71052],[e1,71054]]);
+    const decks=slabs.map(({left,right,y},i)=>({
+      id:islets.get(y)??(y===gateY&&left===750?1:81000+i),x:left,y,w:right-left,h:16,res:null
+    }));
+    return {walks,slabs,stairs,decks};
+  }
+  const {walks,slabs,stairs,decks}=survey(west,east,true);
   const centres=new Map([[71008,96],[71011,1827],[71012,105],[71047,1832],[71052,414],[71054,1496]]);
-  const isletOffset=p=>(centres.get(p.id)-p.x-15)/(p.w-30);
+  const isletOffset=p=>Math.max(0,Math.min(1,(CourtCliffs.along(centres.get(p.id),p.y)-p.x-15)/(p.w-30)));
   const site=(x,y,w,h,u=.5)=>({x,y,rect:{x:x-w*u,y:y-h,w,h}});
   const sites={
     gate:site(960,gateY,382,176,.5213),farm:site(482,gardenY,300,144,.35),
@@ -37,20 +42,32 @@
     alchemy:site(553,workY,198,115,.56),forge:site(1365,workY,198,122,.53),
     bagua:site(960,workY,219,130)
   };
+  const previous={...survey([125,376,598,803],[164,290,469,682]),sites,version:10};
+  const original={...survey(west,east),sites,version:11};
   const nurseryDoor={x:1415,y:gardenY},field={x:505,y:gardenY-51,w:165,h:51};
   const nurserySections=[{x:1286,y:663,w:90,h:75},{x:1340,y:622,w:150,h:116},{x:1490,y:660,w:84,h:78}];
   // Order is save data: -2001 onward, or -1001 onward for the first starter layout.
   const debris=[
     [518,houseY,'ore'],[765,houseY,'herb'],[585,houseY,'wood'],[1282,houseY,'herb'],[1362,houseY,'herb'],
-    [470,workY,'herb'],[151,337,'wood'],[1201,workY,'ore'],[1488,workY,'herb'],[1812,321,'herb'],
-    [265,337,'wood'],[649,gardenY,'herb'],[824,gardenY,'ore'],[1675,321,'wood'],[1286,gardenY,'herb'],
+    [470,workY,'herb'],[151,west[1],'wood'],[1201,workY,'ore'],[1488,workY,'herb'],[1812,east[1],'herb'],
+    [265,west[1],'wood'],[649,gardenY,'herb'],[824,gardenY,'ore'],[1675,east[1],'wood'],[1286,gardenY,'herb'],
     [285,gateY,'ore'],[425,gateY,'herb'],[539,gateY,'wood'],[1330,gateY,'ore'],[1630,gateY,'herb']
   ];
   const legacy=[[285,gateY,'ore'],[539,gateY,'wood'],[1330,gateY,'ore'],[1648,gateY,'wood'],
-    [151,337,'wood'],[824,gardenY,'ore'],[1792,321,'ore']];
+    [151,west[1],'wood'],[824,gardenY,'ore'],[1792,east[1],'ore']];
+  for(const rows of [debris,legacy])for(const item of rows)item[0]=CourtCliffs.along(item[0],item[1]);
   function upgradeRoutes(paths,old){
     if(!paths||!Array.isArray(paths.walks)||!Array.isArray(paths.stairs))return paths;
-    const source=old?[old]:[prior,...[7,6,5,4,3].map(v=>prior.previousFor(v))];
+    // Versions 9–11 have the same route order. Keep additions, edits and
+    // intentional deletions instead of replacing the entire route collection.
+    if(old===original||old===previous){
+      const remap=(lines,from,to)=>lines.map(line=>{
+        const i=from.findIndex(stock=>JSON.stringify(stock)===JSON.stringify(line));
+        return i<0?line:to[i];
+      });
+      return {...paths,walks:remap(paths.walks,old.walks,walks),stairs:remap(paths.stairs,old.stairs,stairs)};
+    }
+    const source=old?[old]:[previous,original,prior,...[7,6,5,4,3].map(v=>prior.previousFor(v))];
     let changed=false;
     const result={...paths};
     for(const kind of ['walks','stairs']){
@@ -63,20 +80,14 @@
     return changed?result:paths;
   }
   const stone={
-    bank:[17,140,1220,170,171],jade:[17,415,1220,184,452],
-    short:[26,700,507,190,724],bridge:[17,700,1220,190,724],rock:[17,967,1220,196,997]
+    bank:[17,140,1220,170,182],jade:[17,415,1220,184,458],
+    short:[26,700,507,190,724],bridge:[17,700,1220,190,724],rock:[17,967,1220,196,1012]
   };
   // Use the existing ink pine, plum and lantern silhouettes for the courtyard.
   const trim={...DongfuValley.courtTrees(),lamp:[1154,678,256,328,999]};
-  const props=[
-    ['pine',95,gateY,146,true],['plum',675,gateY,121],['plum',1244,gateY,108,true],['pine',1810,gateY,158],
-    ['pine',119,337,118,true],['plum',1804,321,116],['plum',675,houseY,134],['pine',1342,houseY,136,true],
-    ['pine',378,workY,115],['plum',1514,workY,114,true],
-    ['plum',422,gardenY,93],['pine',1568,gardenY,102],
-    ...[[259,gateY],[1691,gateY],[811,gardenY],[1109,gardenY],[676,workY],[1260,workY],
-      [794,houseY],[1129,houseY]].map(([x,y])=>['lamp',x,y,45])
-  ];
-  // Visual tiers only. Walk, harvest, travel and building anchors retain their
+  // The courtyard starts bare. Player placed decorations belong to the estate.
+const props=[];
+// Visual tiers only. Walk, harvest, travel and building anchors retain their
   // original coordinates, including the ones stored in previous saves.
   const founded={...sites,nursery:nurseryDoor};
   for(const [role,p] of Object.entries(founded)){
@@ -91,19 +102,16 @@
     const n=role==='terrace'?altarLevel:levels[role==='bagua'?'talismans':role];
     return [0,1,1,2,3][n]??0;
   }
-  const ledges=[[68,161,98],[310,168,342],[554,182,587],[795,202,825]];
   function drawPlatform(c,slab,tiers,state){
     if(!slab.site||!state)return false;
     const tier=platformTier(slab.site,state.levels,state.altarLevel);
-    const [top,height,foot]=ledges[tier],width=slab.right-slab.left+10;
-    const k=width/1514;
-    c.drawImage(tiers,11,top,1514,height,slab.left-5,slab.y+(top-foot)*k,width,height*k);
+    CourtCliffs.terrace(c,tiers,slab,tier);
     return true;
   }
   const scene=DongfuValley.scenery({dir:'courtyard',distant:['../tianlan/festival'],sky:'horizon',ledges:'banks',decor:'../tianlan/courts',
     depth:'tiers',drawPlatform,bounds,stone,trim,slabs,props,backdrop(){}});
   window.DongfuHomeTerrain={
-    version,previous:prior,previousFor:v=>v>=8?prior:prior.previousFor(v),upgradeRoutes,
+    version,previous,previousFor:v=>v===10?previous:v>=9?original:v>=8?prior:prior.previousFor(v),upgradeRoutes,
     platformTier,bounds,sites,walks,stairs,cloudStairs:stairs,decks,isletResources:prior.isletResources,isletOffset,
     field,fieldBeds:[field],nurseryDoor,nurserySections,debris,legacy,...scene
   };
