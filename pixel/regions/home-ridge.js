@@ -266,12 +266,13 @@ window.AutumnIsles=(()=>{
   }
   // Native 2 px per world unit. Rasterise the modular stonework once. Only
   // the length of the lintel and paving varies between the short and long spans.
-  const masonry=['#241b3e','#473655','#6b5976','#938299','#b6a8b3','#deced0','#f8e6d5','#fff9e4'];
+  const masonry=['#454057','#60566c','#7a6b7e','#908193','#a699a1','#bcb0ae','#cfc1b6','#dfd0bd'];
   function tile(w,h,paint){
     const cv=document.createElement('canvas');cv.width=w;cv.height=h;
     const p=cv.getContext('2d');
     const rect=(x,y,w,h,color)=>{
       if(w<=0||h<=0)return;
+      if(color===null){p.clearRect(x,y,w,h);return;}
       p.fillStyle=typeof color==='number'?masonry[color]:color;
       p.fillRect(x,y,w,h);
     };
@@ -314,16 +315,25 @@ window.AutumnIsles=(()=>{
     }
     const span=tile(w+20,bridge?68:48,(box,band,rows)=>{
       if(bridge){
-        box(4,48,w+12,18,0);
+        box(4,48,w+12,18,slab[0]);
         const count=Math.max(2,Math.round(length/24));
+        const paving=[6,5,5,4,4,3,3,3,2,1,2,2,2,2,1,1,0].map(i=>slab[i]);
         for(let i=0;i<count;i++){
           const x=4+Math.round(i*(w+12)/count),right=4+Math.round((i+1)*(w+12)/count);
-          band(x+1,48,right-x-2,[7,6,6,5,4,3,3,2,1,1,3,4,4,3,2,1,0]);
-          box(x+2,49,2,4,6);box(right-3,49,2,6,3);
+          band(x,48,right-x,paving);
+          box(x,49,1,8,slab[1]);box(x+1,49,1,4,slab[5]);
+          box(right-2,51,2,5,slab[2]);box(right-2,48,2,1,slab[3]);
+          if(i%3===1){
+            box(x+3,48,5,1,slab[4]);box(x+3,49,3,1,slab[3]);
+          }else if(i%3===2){
+            box(right-8,53,5,1,slab[4]);box(right-6,54,3,2,slab[2]);
+          }
         }
         for(const x of cuts){
-          box(x-10,48,20,20,0);band(x-9,48,18,[6,6,5,5,4,4,4,3,3,2,2,2,1,1,4,4,3,2,1]);
-          box(x-9,48,2,7,7);box(x+6,48,3,12,2);
+          box(x-10,48,20,18,1);box(x-8,66,16,2,1);
+          band(x-9,48,18,[6,6,5,5,4,4,4,4,3,3,3,3,2,2,3,3,3,2]);
+          box(x-7,66,14,1,2);
+          box(x-9,48,2,7,6);box(x+6,48,3,14,2);
         }
       }
       band(10,14,w,[0,7,6,5,4,3,2,0]);
@@ -354,7 +364,11 @@ window.AutumnIsles=(()=>{
     const im=stonework(b-a,bridge,stream==null?undefined:stream-a);
     c.drawImage(im,a-5,y-24,im.width/2,im.height/2);
   }
-  function bridge(c,x,y,end){rail(c,x,end,y,true);}
+  function bridge(c,x,y,end){
+    rail(c,x,end,y,true);
+    drawBank(c,x,y,1);
+    drawBank(c,end,y,-1);
+  }
 
   // The original 1:1 cutouts are the coverage map. Pick hard colour bands
   // for each material once, outside the render loop. Leave the atlas intact.
@@ -464,6 +478,137 @@ window.AutumnIsles=(()=>{
     });
   });
 
+  // Cached at the same two pixels per map unit as the cliffs and rails.
+  // The grassy contour rises above the walk line. All solid surfaces meet at y.
+  const edges=new Map(),grassDepth=new Map();
+  const grass=['#666135','#8b853c','#a9a148','#c3ba58','#d4cb65','#ded574','#eee288'];
+  const slab=['#59536b','#77677a','#968189','#ae9794','#c5ae9e','#d5bfaa','#ebd8bb'];
+  const headroom=24;
+  function seedFor(x,y){
+    let s=(x*4889+y*331+4321)>>>0;
+    return (a,b)=>{s=(Math.imul(1664525,s)+1013904223)>>>0;return a+Math.floor(s/4294967296*(1+b-a));};
+  }
+  function sproutsAt(rect,x,y,height,rand){
+    // Taper each leaf in steps. Different fans share the same broad colours.
+    const lean=rand(-3,3),count=rand(5,7);
+    for(let j=0;j<count;j++){
+      const u=2*j/(count-1)-1,bend=Math.round(u*height*.86)+lean;
+      const h=Math.max(3,Math.round(height*(1-u*u*.58))-rand(0,3));
+      const root=x+Math.round(4*u),light=j%2===0?4:3;
+      for(let v=0;v<h;v++){
+        const t=v/h,w=t<.38?4:t<.66?3:t<.86?2:1;
+        const a=root+Math.round(t*t*bend+(t-t*t)*u*4)-Math.floor(w/2);
+        rect(a,y-v,w,1,grass[t<.22?0:t<.6?1:light-1]);
+        if(t>.21&&w>1)rect(a,y-v,1,1,grass[t>.72?5:light+1]);
+      }
+    }
+  }
+  function grassLine(l,r,y,n,flip,stream){
+    const id=y*2048+l;
+    if(edges.has(id))return edges.get(id);
+    const W=(r-l)*gridSize,random=seedFor(l,y),base=headroom;
+    const profile=grassDepth.get(n),scale=profile.length/W,fall=(stream-l)*gridSize;
+    // Follow the broad existing moss lobes. At their recesses the warm
+    // bevel and mortar show through, never as a strip on top of the plants.
+    const surface=tile(W,base+8,(box,band,rows)=>{
+      for(let a=0;a<W;){
+        const len=Math.min(W-a,random(37,61));
+        band(a,base,len,[slab[6],slab[5],slab[4],slab[4],slab[3],slab[2],slab[1],slab[0]]);
+        if(a>0){
+          box(a,base+1,1,5,slab[1]);box(a-1,base+5,1,2,slab[1]);
+          box(a+1,base+1,1,3,slab[5]);box(a-1,base,2,1,slab[3]);
+        }
+        a+=len;
+      }
+      const ground=new Int8Array(W);
+      for(let i=0;i<W;i++){
+        const u=Math.floor((i+.5)*scale),j=flip?profile.length-u-1:u;
+        const d=profile[j];
+        const phase=i+l-y,roll=Math.sin(phase*.074)+.61*Math.sin(phase*.161)+.38*Math.sin(phase*.41);
+        const water=Math.abs(i-fall)<23;
+        const lift=water?0:Math.max(0,Math.min(6,Math.round(.7+roll*1.38+Math.min(d,23)*.078)));
+        ground[i]=lift;
+        const hang=water?0:Math.round(Math.min(8,Math.max(0,(d-8)*1.1+roll)));
+        if(hang===8){
+          // Reveal the continuous original overhang in front of the brick.
+          box(i,base,1,8,null);
+        }else if(hang>0){
+          box(i,base,1,hang,grass[4]);
+          box(i,base+hang-1,1,1,grass[2]);
+          if(hang>2)box(i,base+hang-2,1,1,grass[3]);
+          box(i,base+hang,1,1,slab[1]);
+        }
+        if(lift||hang){
+          box(i,base-lift,1,lift+1,grass[5]);
+          box(i,base-lift,1,1,grass[roll>.4?6:4]);
+        }
+      }
+      for(let x=random(28,69);x<W-22;x+=random(85,168)){
+        if(Math.abs(x-fall)<42)continue;
+        sproutsAt(box,x,base-ground[x]+1,random(10,18),random);
+        if(random(0,3)===0&&x+31<W)sproutsAt(box,x+17,base-ground[x+17],random(6,10),random);
+      }
+    });
+    edges.set(id,surface);
+    return surface;
+  }
+  // The outer half of each pier sits inside a rock shoulder. Paint it
+  // after the rail so the moss reaches across the footing and hides its seam.
+  const banks=new Map();
+  function drawBank(c,x,y,dir){
+    const key=y*2048+x;
+    let im=banks.get(key);
+    if(!im){
+      const rand=seedFor(x,y);
+      im=tile(54,headroom+44,(box,band,rows)=>{
+        const rock=['#393a62','#484875','#605987','#776e9c','#9482aa','#b7a1af'];
+        const base=headroom;
+        // From land on the left to the underside of the deck on the right.
+        const tip=rand(7,14),deep=rand(26,35),toe=rand(34,42);
+        for(let i=0;i<toe;i++){
+          const u=i<tip?1-i/tip:(i-tip)/(toe-tip);
+          const contour=i<tip?u*u*(deep-14):(1-Math.cos(Math.PI*u))*.5*(deep-17);
+          const foot=Math.round(deep-contour+Math.sin(i*.56));
+          const top=Math.round(3+14*Math.min(1,(i/toe)*1.43)+1.2*Math.sin(i*.34));
+          box(i,base+top,1,foot-top,rock[0]);
+          box(i,base+top,1,foot-top-2,rock[i<tip?1:2]);
+          if(i>tip&&i<toe-5)box(i,base+top,1,Math.round((foot-top)*.65),rock[3]);
+        }
+        // Stepped faces, with a single lit lip per exposed stone.
+        function stone(a,b,w,h){
+          for(let j=0;j<h;j++){
+            const m=Math.abs(j/h-.48),cut=Math.floor(m*m*w*.97);
+            const left=a+cut+Math.floor(j*.24),size=w-2*cut;
+            box(left,base+b+j,size,1,rock[j<h*.3?4:j<h*.7?3:1]);
+            if(j<h-1)box(left+size-2,base+b+j,2,1,rock[2]);
+            if(j===0)box(left,base+b,size-1,1,rock[5]);
+          }
+        }
+        stone(11,rand(5,8),rand(12,16),13);
+        stone(22,rand(12,14),rand(8,12),8);
+        const length=rand(33,44),first=rand(5,12),second=rand(16,23);
+        const strand=rand(16,23);
+        for(let i=0;i<length;i++){
+          const drop=Math.max(0,strand-Math.abs(i-first)*2.6,12-Math.abs(i-second)*2,5-Math.abs(i-length+7)*2);
+          const bottom=Math.round(2+6*(1-i/length)+drop+1.4*Math.sin(.64*i)+Math.cos(i*1.65));
+          const rim=Math.min(bottom-1,Math.round(-2+3*i/length+1.2*Math.cos(i*.32)));
+          box(i,base+rim,1,bottom-rim,grass[0]);
+          box(i,base+rim,1,bottom-rim-2,grass[1]);
+          box(i,base+rim,1,Math.round((bottom-rim)*.80),grass[3]);
+          box(i,base+rim,1,Math.round((bottom-rim)*.60),grass[4]);
+          box(i,base+rim,1,Math.min(3,bottom-rim),grass[5]);
+          if(i<second)box(i,base+rim,1,1,grass[6]);
+        }
+        sproutsAt(box,rand(8,13),base,rand(9,14),rand);
+        if(rand(0,1))sproutsAt(box,21,base+1,rand(5,8),rand);
+      });
+      banks.set(key,im);
+    }
+    c.save();c.translate(x,y);c.scale(dir,1);
+    c.drawImage(im,-10,-headroom/gridSize,im.width/gridSize,im.height/gridSize);
+    c.restore();
+  }
+
   // Geometry comes from the three authored cliff silhouettes. The lip of
   // each island stays on its walk line. Both axes use ONE scale. A tall
   // centre hidden behind the cloud bank should never show through the row below.
@@ -503,6 +648,16 @@ window.AutumnIsles=(()=>{
       const cv=document.createElement('canvas');cv.width=w;cv.height=h;
       const c=cv.getContext('2d');c.drawImage(atlas,sx,sy,w,h,0,0,w,h);
       const cell=c.getImageData(0,0,w,h),d=cell.data,original=d.slice();
+      // Measure the unlit overhang, before shading flattens adjacent colours.
+      const lip=new Uint8Array(w);
+      for(let x=0;x<w;x++){
+        for(let j=0;j<64;j++){
+          const i=4*((turfRow[n]+j)*w+x);
+          if(!original[i+3]||original[i+1]<=original[i+2]+18||original[i+1]<original[i]*.68)break;
+          lip[x]++;
+        }
+      }
+      grassDepth.set(n,lip);
       for(let y=10;y<h;y++)for(let x=0;x<w;x++){
         const i=(y*w+x)*4;
         if(!d[i+3])continue;
@@ -604,7 +759,16 @@ window.AutumnIsles=(()=>{
       for(const [x,,h] of gaps){
         const r=Math.ceil(h*.33);parts.push([start,Math.min(end,x-r),y]);start=x+r;
       }
-      parts.push([start,end,y]);return parts;
+      parts.push([start,end,y]);
+      // End a shore railing on the nearest bridge post, avoiding paired
+      // uprights at the join. Preserve the openings around the lanterns.
+      for(const [l,h,r] of bridges){
+        if(y!==h)continue;
+        const first=parts[0],last=parts[parts.length-1];
+        if(first[1]-first[0]>=32&&first[0]>=r&&first[0]-r<18)first[0]=r;
+        if(last[1]-last[0]>=32&&end<=l&&l-end<18)last[1]=l;
+      }
+      return parts;
     });
     const railRuns=openings.map(([a,b,y])=>[a,b,y,islands.find(([l,r,h,,,,s])=>y===h&&s>=a-17&&s<=b+17)?.[6]]);
     function paint(c,v,clock,season,state,paintSites){
@@ -625,9 +789,11 @@ window.AutumnIsles=(()=>{
       for(const [l,r,y,h,n,flip,stream,drop] of islands){
         const w=r-l;
         const margin=Math.max(w*.30,1.86*h-.45*w);
-        if(!within(v,l-margin,r+margin,y-3,y+Math.max(h*1.5,drop||0)))continue;
+        if(!within(v,l-margin,r+margin,y-headroom/gridSize,y+Math.max(h*1.5,drop||0)))continue;
         c.imageSmoothingEnabled=false;
         const depth=ledge(c,l,r,y,n,flip);
+        const turf=grassLine(l,r,y,n,flip,stream);
+        c.drawImage(turf,l,y-headroom/gridSize,w,turf.height/gridSize);
         if(stream)water(c,stream-11,y,22,Math.min(drop,h*1.09),t);
         const cloudHeight=Math.min(h,Math.max(depth*1.1,h*.59));
         const phase=t*.155+l*.043,delta=Math.round(Math.sin(phase)*w*.045);
@@ -651,7 +817,7 @@ window.AutumnIsles=(()=>{
       if(!ready)return;
       c.save();c.imageSmoothingEnabled=false;
       for(const [a,b,y,s] of railRuns)if(within(v,a-5,b+5,y-26,y+1))rail(c,a,b,y,false,s);
-      for(const [l,y,r] of bridges)if(within(v,l-5,r+5,y-30,y+16))bridge(c,l,y,r);
+      for(const [l,y,r] of bridges)if(within(v,l-18,r+18,y-30,y+24))bridge(c,l,y,r);
       if(v.y+v.h>983){
         for(const [key,x,w,y] of [['rock',45,163,1095],['wheat',115,101,1083],['wheat',230,90,1088],
           ['rock',511,174,1116],['wheat',606,111,1098],['wheat',696,74,1103],
