@@ -129,7 +129,7 @@ window.DongfuValley=(()=>{
         if(name==='trialGate'){
           const w=height*door.width/door.height;
           const sill=1;
-          c.drawImage(door,cx-w/2,base-height+sill,w,height);
+          DongfuEstateLife.facade(c,door,cx-w/2,base-height+sill,w,height);
           return;
         }
         if(name==='garden'){
@@ -144,7 +144,8 @@ window.DongfuValley=(()=>{
           const [u,v,rw,rh]=reliefs[id],width=height*rw/rh;
           c.save();c.translate(Math.round(cx),base+1);if(flip)c.scale(-1,1);
           if(pine&&time!=null)c.transform(1,0,-garden.breeze(cx,base,time)*.012,1,0,0);
-          c.drawImage(crags,u,v,rw,rh,-width*.5,-height,width,height);
+          if(pine)c.drawImage(crags,u,v,rw,rh,-width*.5,-height,width,height);
+          else DongfuEstateLife.facade(c,crags,-width*.5,-height,width,height,u,v,rw,rh);
           if(!pine&&time!=null){
             for(const side of [-1,1])DongfuSectLife.halo(c,side*width*.404,-height*.414,height*.095,.52+.11*Math.sin(time*.003+side));
           }
@@ -158,6 +159,8 @@ window.DongfuValley=(()=>{
         if(time!=null&&(name==='pine'||name==='tall'||name==='plum'||name==='rock'))
           garden.crown(c,image,hd===1?trim[name]:[sx*hd,sy*hd,sw*hd,sh*hd,feet*hd],w,height,top,cx,base,name,time,flip);
         else if(time!=null&&dir==='tianlan')DongfuSectLife.draw(c,image,name,trim[name],k,cx,base,time);
+        else if(name==='gate'||name==='pillars'||dir==='tianlan'&&DongfuSectLife.structures.has(name))
+          DongfuEstateLife.facade(c,image,-w/2,top,w,height,sx*hd,sy*hd,sw*hd,sh*hd);
         else c.drawImage(image,sx*hd,sy*hd,sw*hd,sh*hd,-w/2,top,w,height);
         if(name==='lamp'&&season===3){
           const [u,v,size]=dir==='moon'?[.16,.21,.24]:dir==='grove'?[0,.18,.58]:[0,.19,.65];

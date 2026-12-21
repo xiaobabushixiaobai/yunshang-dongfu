@@ -252,6 +252,53 @@ window.DongfuEstateLife=(()=>{
   // Work in the native painting. Sample each strip from its unmodified
   // source, tapering movement at all four edges. Opaque paper stays opaque
   // behind the pendants and no copy of a stationary lantern remains.
+  // One architectural texel covers 6/5 of its previous visible width.
+  // Measure the incoming image and the active camera, not the backing screen.
+  // Keep this grid in local space, so walking and mirroring do not change
+  // which colours form the lintel, posts or edges of the doorway.
+  const facadeStep=1.2,facadeTiles=new WeakMap(),poseFrame=new WeakMap();
+  function facade(c,im,x,y,w,h,sx=0,sy=0,sw=im.width,sh=im.height){
+    const transform=c.getTransform();
+    const refW=Math.min(sw,Math.abs(w)*Math.hypot(transform.a,transform.b));
+    const refH=Math.min(sh,Math.abs(h)*Math.hypot(transform.c,transform.d));
+    if(!(refW>0&&refH>0))return;
+    const cols=Math.max(1,Math.round(refW/facadeStep));
+    const rows=Math.max(1,Math.round(refH/facadeStep));
+    const smooth=c.imageSmoothingEnabled;
+    c.imageSmoothingEnabled=false;
+    // Avoid a second raster pass on tiny minimap icons.
+    if(Math.min(cols,rows)<24){
+      c.drawImage(im,sx,sy,sw,sh,x,y,w,h);c.imageSmoothingEnabled=smooth;return;
+    }
+    let crops=facadeTiles.get(im);
+    if(!crops){crops=new Map();facadeTiles.set(im,crops);}
+    const key=sx+','+sy+','+sw+','+sh;
+    let tiles=crops.get(key);
+    if(!tiles){tiles=[];crops.set(key,tiles);}
+    // Two views per crop cover the scene and map. Reuse backing stores
+    // during the guided camera move rather than retaining every zoom size.
+    let entry=tiles.find(e=>e.cols===cols&&e.rows===rows);
+    if(!entry){
+      if(tiles.length===2)entry=tiles.pop();
+      else{
+        const cv=document.createElement('canvas');
+        entry={cv,p:cv.getContext('2d')};
+      }
+      entry.cols=cols;entry.rows=rows;
+      entry.cv.width=cols;entry.cv.height=rows;
+      entry.p.imageSmoothingEnabled=false;entry.frame=-1;
+      tiles.unshift(entry);
+    }else if(entry!==tiles[0])tiles.reverse();
+    const frame=poseFrame.get(im)??0;
+    if(entry.frame!==frame){
+      const p=entry.p;
+      p.clearRect(0,0,cols,rows);
+      p.drawImage(im,sx,sy,sw,sh,0,0,cols,rows);
+      entry.frame=frame;
+    }
+    c.drawImage(entry.cv,x,y,w,h);
+    c.imageSmoothingEnabled=smooth;
+  }
   const jointCache=new WeakMap();
   function articulate(im,name,unit,t,box,parts=joints[name]){
     if(!parts)return im;
@@ -279,7 +326,7 @@ window.DongfuEstateLife=(()=>{
     }
     const frame=Math.floor(t*30);
     if(frame===rig.last)return rig.layer;
-    rig.last=frame;
+    rig.last=frame;poseFrame.set(rig.layer,frame);
     for(const {x,y,width,height,source,next,u,v,reach,phase} of rig.strips){
       const amplitude=reach*(.8*Math.sin(t*2.06+phase)+.2*Math.sin(t*3.43+phase*.55));
       const out=next.data;
@@ -436,7 +483,7 @@ window.DongfuEstateLife=(()=>{
     const active=altar&&vortex?.naturalWidth;
     if(active)chargeDisc(c,im,n,t,charge,gathering&&clock!=null);
     const picture=active&&n>1?altarFrame(im,n):im;
-    c.drawImage(clock==null?picture:articulate(picture,name,unit,t),0,0,300,H);
+    facade(c,clock==null?picture:articulate(picture,name,unit,t),0,0,300,H);
     if(altar||custom)lightSeal(c,im,name,300,clock,charge);
     if(clock!=null){
       if(wheels[name])spin(c,im,unit,wheels[name],t);
@@ -445,5 +492,5 @@ window.DongfuEstateLife=(()=>{
     }
     c.restore();
   }
-  return {draw,articulate,chargeDisc,absorb,beginFrame:c=>eyes.delete(c)};
+  return {draw,facade,articulate,chargeDisc,absorb,beginFrame:c=>eyes.delete(c)};
 })();

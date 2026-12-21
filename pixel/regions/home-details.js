@@ -150,7 +150,8 @@
     return mask;
   }
   function drawGroundedSprite(c,im,w,h,sill,flip,name,clock,charge,gathering,center){
-    c.imageSmoothingEnabled=!/^(court\/)?(gate|home|alchemy|forge|farm|nursery|terrace|bagua)-?[0-9]$/.test(name);
+    const masonry=/^(court\/)?(gate|home|alchemy|forge|farm|nursery|terrace|bagua)-?[0-9]$/.test(name);
+    c.imageSmoothingEnabled=!masonry;
     c.imageSmoothingQuality='high';
     const m=buildingMask(im),px=m.pad*w/m.w,py=m.pad*h/m.h;
     // On the ice dwelling the bridge ends above the export's transparent
@@ -181,7 +182,7 @@
       DongfuEstateLife.chargeDisc(c,im,1,(clock||0)*.001,charge,gathering&&clock!=null,center);
       c.restore();
     }
-    if(clock!=null||charge!=null)DongfuEstateLife.draw(c,im,name,w,h,clock,charge,gathering);
+    if(clock!=null||charge!=null||masonry)DongfuEstateLife.draw(c,im,name,w,h,clock,charge,gathering);
     else c.drawImage(im,0,0,w,h);
   }
   // The courtyard panorama uses a fixed 1920 × 1080 artboard. Only animate its

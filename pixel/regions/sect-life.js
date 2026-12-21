@@ -91,6 +91,7 @@ window.DongfuSectLife=(()=>{
       c.strokeStyle='#faf6d4';c.beginPath();c.ellipse(x,y,rx*p,rx*.18*p,0,.2,5.9);c.stroke();c.restore();
     }
   }
+  const structures=new Set('hall gate office arrays alchemy forge repair seeds beasts library tower house arena arch incense tea books'.split(' '));
   const hangers={
     festoon:[[123,125,181,252,5],[181,130,240,284,6],[240,135,321,309,7],[321,130,379,284,6],[379,125,437,252,5]],
     gate:[[692,162,727,252,4],[813,162,849,252,4]],
@@ -103,10 +104,13 @@ window.DongfuSectLife=(()=>{
     const t=time*.001+x*.006+y*.013;
     const hd=im.naturalWidth/1536,pulse=.52+.17*Math.cos(t*3)+.08*Math.sin(t*5.2);
     c.save();c.scale(scale,scale);c.translate(-sx-sw/2,-feet);
+    const masonry=structures.has(name);
     if(hangers[name]){
       const art=DongfuEstateLife.articulate(im,name,hd,t,[sx,sy,sw,sh],hangers[name]);
-      c.drawImage(art,sx,sy,sw,sh);
-    }else c.drawImage(im,sx*hd,sy*hd,sw*hd,sh*hd,sx,sy,sw,sh);
+      if(masonry)DongfuEstateLife.facade(c,art,sx,sy,sw,sh);
+      else c.drawImage(art,sx,sy,sw,sh);
+    }else if(masonry)DongfuEstateLife.facade(c,im,sx,sy,sw,sh,sx*hd,sy*hd,sw*hd,sh*hd);
+    else c.drawImage(im,sx*hd,sy*hd,sw*hd,sh*hd,sx,sy,sw,sh);
     switch(name){
       case 'alchemy':furnace(c,756,583,t,false);smoke(c,809,411,51,t);break;
       case 'forge':furnace(c,1274,573,t,true);break;
@@ -175,5 +179,5 @@ window.DongfuSectLife=(()=>{
     }
     c.restore();
   }
-  return {draw,cascade,halo,smoke,furnace,drift,fleck,rings};
+  return {structures,draw,cascade,halo,smoke,furnace,drift,fleck,rings};
 })();
