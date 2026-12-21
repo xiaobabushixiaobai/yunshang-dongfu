@@ -120,7 +120,7 @@ const props=[];
 // 1920 by 1080 map. All measurements are in world units.
 window.AutumnIsles=(()=>{
   'use strict';
-  const source={"cliff0":[1,1,570,180],"cliff1":[574,1,570,191],"cliff2":[1147,1,570,185],"cliff3":[1,195,570,192],"fog0":[574,195,645,104],"fog1":[1222,195,645,104],"fog2":[1,390,645,62],"straight":[649,390,190,227],"tier":[842,390,148,194],"fruit":[993,390,142,166],"sun":[1138,390,175,188],"red":[1316,390,223,198],"twin":[1542,390,159,210],"canes":[1704,390,265,253],"bamboo":[1,646,265,226],"lamp":[269,646,58,80],"pillar":[330,646,72,98],"vase":[405,646,60,57],"wheat":[468,646,128,110],"rock":[599,646,129,82],"cranes":[731,646,130,112],"span":[864,646,176,66],"urn":[1043,646,60,56],"flower":[1106,646,85,47]};
+  const source={"cliff0":[1,1,1212,396],"cliff1":[1216,1,1212,401],"cliff3":[2431,1,1212,399],"cliff2":[1,405,2152,703],"fog0":[2156,405,1631,264],"fog1":[1,1111,1629,262],"fog2":[1633,1111,1622,157],"straight":[3258,1111,190,227],"tier":[3451,1111,148,194],"fruit":[3602,1111,142,166],"sun":[1,1376,175,188],"red":[179,1376,223,198],"twin":[405,1376,159,210],"canes":[567,1376,265,253],"bamboo":[835,1376,265,226],"lamp":[1103,1376,58,80],"pillar":[1164,1376,72,98],"vase":[1239,1376,60,57],"wheat":[1302,1376,128,110],"rock":[1433,1376,129,82],"cranes":[1565,1376,130,112],"span":[1698,1376,176,66],"urn":[1877,1376,60,56],"flower":[1940,1376,85,47]};
   const atlas=new Image(),sky=new Image();
   let loading,ready=false;
   function prepare(){
@@ -257,24 +257,31 @@ window.AutumnIsles=(()=>{
     function paint(c,v,clock,season,state,paintSites){
       const t=(clock||0)/1000;
       if(!ready){void prepare();c.fillStyle='#b5c5ff';c.fillRect(0,0,1920,1080);return;}
-      c.save();c.imageSmoothingEnabled=false;
+      c.save();
+      // Minify dense terrain only in distant views. Never interpolate enlarged pixels.
+      const density=Math.abs(c.getTransform().a);
+      c.imageSmoothingQuality='low';
       // Slow sky parallax. The full map shows the whole painted sky.
       const backdrop=state?.skyImage||sky;
       const parallax=Math.max(0,Math.min(.6,(1920-v.w)/1600));
       const dw=1920-(1920-v.w)*parallax,dh=1080-(1080-v.h)*parallax;
+      c.imageSmoothingEnabled=dw*density<backdrop.naturalWidth;
       c.drawImage(backdrop,v.x*parallax,v.y*parallax,dw,dh);
       for(const [l,r,y,h,n,flip,stream,drop] of islands){
         const w=r-l;
         if(!within(v,l-w*.3,r+w*.3,y-3,y+Math.max(h*1.5,drop||0)))continue;
+        c.imageSmoothingEnabled=(w+2)*density<source['cliff'+n][2];
         sprite(c,'cliff'+n,l-1,y,w+2,h,flip);
         if(stream)water(c,stream-11,y,22,Math.min(drop,h*1.09),t);
         const phase=t*.155+l*.043,delta=Math.round(Math.sin(phase)*w*.045);
         // Clouds cross the lower rock face. Keep the upper ledge and the
         // waterfall mouth clear. Two offset banks hide the hanging point.
         const low=y===G;
+        c.imageSmoothingEnabled=w*1.45*density<source['fog'+(n%2)][2];
         sprite(c,'fog'+(n%2),l-w*.21+delta,y+h*(low?.34:.31),w*1.45,h*.75,flip);
         sprite(c,'fog2',l-w*.19-delta,y+h*(low?.42:.57),w*1.33,h*.56,!flip);
       }
+      c.imageSmoothingEnabled=false;
       for(const [key,x,y,w,h,flip] of trees)if(within(v,x-w/2,x+w/2,y-h,y+2))stand(c,key,x,y,w,h,flip);
       if(paintSites)paintSites(c,state);
       for(const [key,x,y,w] of props)if(within(v,x-w,x+w,y-w*1.5,y+3))stand(c,key,x,y,w);

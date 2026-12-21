@@ -2165,14 +2165,15 @@ window.DongfuReady?.then(() => {
   const mini = document.getElementById('minimap');
   const mctx = mini.getContext('2d');
   const $ = id => document.getElementById(id);
-  let dpr = Math.min(2, window.devicePixelRatio || 1);
+  const canvasDensity=()=>Math.min(3,gameViewport.scale*(window.devicePixelRatio||1));
+  let dpr=canvasDensity();
   let sceneNeedsPaint=true;
   function invalidateScene(){sceneNeedsPaint=true;}
   window.addEventListener('dongfu-scenery-ready',()=>{miniSig='';invalidateScene();});
   canvas.addEventListener('contextrestored',invalidateScene);
   function fitCanvas() {
     invalidateScene();
-    dpr = Math.min(3, gameViewport.scale * (window.devicePixelRatio || 1));
+    dpr=canvasDensity();
     const w = Math.max(1, Math.round(VIEW_W * dpr)), h = Math.max(1, Math.round(VIEW_H * dpr));
     if (canvas.width !== w || canvas.height !== h) {
       canvas.width = w;
@@ -11576,6 +11577,7 @@ function drawEstateArt(c,role,level,anchor,flip=false,alpha=1,scale=1){
   }
   let last = performance.now(), frameNo = 0, frameErrCount = 0, frameErrLogged = false;
   function frame(now) {
+    if(dpr!==canvasDensity())fitCanvas();
     const dt = Math.min(2.2, (now - last) / 16.6667) || 1;
     last = now;
     // The comic has an opaque black backdrop. Do not decode and paint an unseen courtyard.
