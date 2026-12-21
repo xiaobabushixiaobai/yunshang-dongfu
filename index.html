@@ -1364,37 +1364,6 @@ html[data-preparing] body>:not(#titleScreen),html[data-preparing] #titleChoices 
   </main>
 </dialog>
 <div id="stage"><canvas id="game"></canvas></div>
-<style>
-#homeArt[hidden]{display:none}
-#bigMapPanel #homeArt{position:absolute;top:12.3%;right:10%;left:auto;transform:translateY(-50%);pointer-events:auto}
-#bigMapPanel #homeArt button{margin:0}
-#homeArt{
-  position:fixed;left:13px;top:124px;display:flex;align-items:center;gap:2px;
-  padding:3px;z-index:6;color:#244c44;background:#fff7e8f7;border:1px solid #8fbcb0;
-  box-shadow:0 2px 5px #30494438,inset 0 0 0 1px #fffefa;border-radius:11px 4px;
-  font:600 14px/1.2 GameUI,serif;letter-spacing:.06em;
-}
-#homeArt strong{padding:0 6px 0 8px;font-size:13px;color:#775038}
-#homeArt button{
-  display:inline-flex;align-items:center;justify-content:center;gap:5px;
-  font:inherit;line-height:28px;letter-spacing:inherit;min-width:70px;height:29px;
-  color:inherit;padding:0 8px;box-shadow:none;background:none;
-  border:1px solid transparent;border-radius:7px 3px;cursor:pointer;
-}
-#homeArt button:hover{background:#d5eee5}
-#homeArt button[aria-pressed=true]{background:#265c52;color:#fff3cc;border-color:#194d43}
-#homeArt button:focus-visible{outline:2px solid #ad7137;outline-offset:2px}
-#homeArt svg{width:15px;height:15px;fill:currentColor}
-#homeArtNote:not(:empty){position:absolute;left:0;top:calc(100% + 6px);white-space:nowrap;
-  padding:5px 10px;border-radius:5px;color:#fff4d7;background:#2a5049eb;font-size:13px}
-</style>
-<div id="homeArt" role="group" aria-label="洞府画风" hidden>
-  <strong>洞府</strong>
-  <button type="button" data-art="pixel" aria-pressed="true"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M1 1h6v6H1zM9 1h6v6H9zM1 9h6v6H1zM10 10h4v4h-4z"/></svg>像素</button>
-  <button type="button" data-art="paint" aria-pressed="false"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M6 8Q15 -2 15 1Q16 3 9 11Q8 9 6 8M5 9Q8 9 8 12Q8 16 0 15Q2 14 2 12Q2 9 5 9"/></svg>手绘</button>
-  <span id="homeArtNote" role="status" aria-live="polite"></span>
-</div>
-
 <div id="playShade" aria-hidden="true"></div>
 <section id="sceneryBar" aria-label="建造模式" hidden>
   <header>
@@ -9784,7 +9753,7 @@ for(const id of ['decorGroups','furnitureShelf'])$(id).addEventListener('wheel',
       }
       return;
     }
-    if((k===' '||k==='enter') && e.target.closest?.('#homeArt button,#playNav button,#rightTop button,#sceneryBar button,#settingsPanel button,#editorPanel button'))return;
+    if((k===' '||k==='enter') && e.target.closest?.('#playNav button,#rightTop button,#sceneryBar button,#settingsPanel button,#editorPanel button'))return;
     if(k===keyMap.scenery && !e.ctrlKey && !e.metaKey && !editMode && !panelOpen && !settingsOpen){
       e.preventDefault();
       if(!e.repeat)setSceneryMode(!sceneryOpen);
@@ -10317,7 +10286,7 @@ function drawEstateArt(c,role,level,anchor,flip=false,alpha=1,scale=1){
     const x=anchor.x-w*(flip?1-art.u:art.u), y=anchor.y-h*art.v;
     if(c===ctx&&!visible(x,y,w,h))return;
     const src='pixel/regions/estate-buildings/'+art.name+'.webp?v=court8';
-    const im=AutumnIsles.paintedFacade(art.name)||getImg('estate-art:'+art.name,src);
+    const im=getImg('estate-art:'+art.name,src);
     if(!usable(im))return;
     c.save();c.globalAlpha*=alpha;c.translate(x+(flip?w:0),y);
     if(flip)c.scale(-1,1);
@@ -11608,44 +11577,6 @@ function drawEstateArt(c,role,level,anchor,flip=false,alpha=1,scale=1){
     renderClock();
   }
   let last = performance.now(), frameNo = 0, frameErrCount = 0, frameErrLogged = false;
-  // A device preference only. Never mutate the active game skin, camera,
-  // player, court, route data or save slots to preview a different palette.
-  const artPanel=$('homeArt'),artNote=$('homeArtNote'),artKey='dongfu-105-home-art';
-  const artDock=artPanel.parentNode,atlasDock=$('bigMapPanel').querySelector('.bm-head');
-  let artStarted=false,artRevision=0,artTimer;
-  async function switchHomeArt(value){
-    const job=++artRevision,paint=value==='paint';
-    clearTimeout(artTimer);artNote.textContent='';
-    artTimer=setTimeout(()=>artNote.textContent='正在准备手绘洞府…',220);
-    const names=paint?courtSites().map(s=>courtArt(s.role,s.level).name):[];
-    const ok=await AutumnIsles.selectPaint(paint,names);
-    if(job!==artRevision)return;
-    clearTimeout(artTimer);
-    artNote.textContent=ok?'':'画面加载失败，请重试';
-    if(!ok){artTimer=setTimeout(()=>artNote.textContent='',4000);return;}
-    for(const btn of artPanel.querySelectorAll('button'))btn.setAttribute('aria-pressed',String(btn.dataset.art===value));
-    try{localStorage.setItem(artKey,value);}catch{}
-    miniSig='';invalidateScene();
-  }
-  artPanel.addEventListener('click',event=>{
-    const button=event.target.closest('button');
-    if(button)void switchHomeArt(button.dataset.art);
-  });
-  function syncHomeArt(){
-    const home=!bootPending&&!atTitle&&usesIllustratedHome()&&mode==='play'&&!gardenActive&&!pastureActive;
-    const onAtlas=panelOpen==='bigmap';
-    const show=home&&!editMode&&(onAtlas||!panelOpen&&!paused)&&!sceneryOpen&&!settingsOpen&&openingStep==='done';
-    const dock=onAtlas?atlasDock:artDock;
-    if(artPanel.parentNode!==dock)dock.append(artPanel);
-    if(artPanel.hidden===show)artPanel.hidden=!show;
-    if(home&&!artStarted){
-      artStarted=true;
-      let saved;
-      try{saved=localStorage.getItem(artKey);}catch{}
-      if(saved==='paint')void switchHomeArt(saved);
-    }
-  }
-
   function frame(now) {
     if(dpr!==canvasDensity())fitCanvas();
     const dt = Math.min(2.2, (now - last) / 16.6667) || 1;
@@ -11657,7 +11588,6 @@ function drawEstateArt(c,role,level,anchor,flip=false,alpha=1,scale=1){
     try {
       tickStudy();updateHeroNotice();
       homeTour.tick(now);
-      syncHomeArt();
       if (panelOpen==='bigmap') {
         update(dt);
         if(sceneNeedsPaint){sceneNeedsPaint=false;drawBigMap();}

@@ -63,7 +63,7 @@
     c.restore();
   }
   function cloudStep(c,x,y,width,variant,world=false){
-    if(world&&!AutumnIsles.isPainted()){
+    if(world){
       const im=AutumnIsles.courtClouds[variant%3],w=width*1.06,h=w*im.height/im.width;
       c.save();c.imageSmoothingEnabled=false;
       AutumnIsles.place(c,im,x-w/2,y-width*.045,w,h);c.restore();return;
@@ -150,7 +150,7 @@
     return mask;
   }
   function drawGroundedSprite(c,im,w,h,sill,flip,name,clock,charge,gathering,center){
-    c.imageSmoothingEnabled=AutumnIsles.isPainted()||!/^(court\/)?(gate|home|alchemy|forge|farm|nursery|terrace|bagua)-?[0-9]$/.test(name);
+    c.imageSmoothingEnabled=!/^(court\/)?(gate|home|alchemy|forge|farm|nursery|terrace|bagua)-?[0-9]$/.test(name);
     c.imageSmoothingQuality='high';
     const m=buildingMask(im),px=m.pad*w/m.w,py=m.pad*h/m.h;
     // On the ice dwelling the bridge ends above the export's transparent

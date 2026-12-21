@@ -146,7 +146,7 @@ window.DongfuEstateLife=(()=>{
     // Pivot at the painted eye, not at the centre of the export bounds.
     const size=r*(.26+.72*q);
     c.save();c.rotate(-.38*t);c.imageSmoothingQuality='high';
-    c.drawImage(AutumnIsles.paintedEye()||vortex,-size*.982,-size*.99,2*size,2*size);
+    c.drawImage(vortex,-size*.982,-size*.99,2*size,2*size);
     c.restore();
     if(gather&&q<1){
       const alpha=c.globalAlpha;
