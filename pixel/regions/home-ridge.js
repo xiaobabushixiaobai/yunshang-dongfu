@@ -486,7 +486,7 @@ window.AutumnIsles=(()=>{
     const gold=ramp('543741 804d43 a26342 bc8046 d8a25e eab979 efcf94 f6dfb1');
     const roof=ramp('2a3059 394f81 496fa3 519acf 79c5ea a3dfef ecf3d6');
     const stone=ramp('40344d 5c4860 7c6b7e 998697 bfa7a6 d1bcae e6d2bc f6e6d0');
-    for(const name of ['straight','tier','red','twin','fruit','sun','canes','bamboo','lamp','pillar','vase','wheat','rock','cranes','urn','flower']){
+    for(const name of ['straight','tier','red','twin','fruit','sun','canes','bamboo','lamp','pillar','vase','wheat','rock','urn','flower']){
       const [left,top,w,height]=source[name];
       const h=name==='canes'?217:name==='bamboo'?191:height;
       const cv=document.createElement('canvas');cv.width=w;cv.height=h;
@@ -499,7 +499,7 @@ window.AutumnIsles=(()=>{
         const r=d[i],g=d[i+1],b=d[i+2],v=.25*r+.60*g+.15*b;
         const border=!x||!y||x===w-1||!d[i-1]||!d[i+7]||!d[i-4*w+3]||!d[i+4*w+3];
         let col;
-        if(['vase','wheat','rock','cranes','urn','flower'].includes(name)){
+        if(['vase','wheat','rock','urn','flower'].includes(name)){
           // Small props sit one material step below the warm building highlights.
           d[i]=r*.90+19;d[i+1]=g*.94+12;d[i+2]=b*.83+25;continue;
         }
@@ -860,7 +860,7 @@ window.AutumnIsles=(()=>{
       ['vase',554,L,31],['wheat',239,L,34],['flower',874,L,51],['urn',1042,L,30],
       ['rock',1521,L,96],['wheat',1604,L,51],['flower',1653,L,53],
       ['wheat',130,771,32],['flower',293,F,43],['vase',894,F,35],['flower',1015,F,56],
-      ['flower',1328,F,40],['urn',1664,F,32],['urn',678,G,32],['cranes',212,G,112],['wheat',324,G,53],
+      ['flower',1328,F,40],['urn',1664,F,32],['urn',678,G,32],['wheat',324,G,53],
       ['rock',45,G,114],['flower',1830,G,60],['wheat',1689,G,41],['rock',1908,G,112]
     ];
     const lamps=[
