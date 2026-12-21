@@ -236,12 +236,100 @@ window.AutumnIsles=(()=>{
     c.drawImage(windowSky,0,0,w,h,x,y,w/gridSize,h/gridSize);
   }
 
+  // The clock is supplied by paintHome. Previews, edit mode and reduced
+  // motion use a null clock. Keep each canvas's two scenery passes in sync.
+  const breezeTimes=new WeakMap();
+  function breeze(t,x,y,flex){
+    // A broad gust travelling to the right, with a shorter ripple following it.
+    const phase=t*1.39-x*.012-y*.004;
+    const pulse=.68+.32*Math.sin(t*.84-x*.006+y*.002);
+    return .72*pulse*Math.sin(phase)+.20*Math.sin(phase*1.74+y*.053)
+      +.13*flex*Math.sin(t*3.95-x*.044+y*.025);
+  }
+
+  // Fork heights measured on the unscaled 105 sprites, in source pixels.
+  // The pine has three distinct joints. Other trees have a single crown.
+  const forks={straight:[98,137],tier:[75,123],red:[111,118],twin:[77,132],
+    fruit:[71,99],sun:[90,109]};
+  // Flexible stalks stop moving above their pot, rocks or root cluster.
+  // [fixed line in source pixels, maximum bend as a fraction of height]
+  const reeds={bamboo:[168,.042],canes:[187,.039],wheat:[75,.065],
+    flower:[35,.057],vase:[27,.055],urn:[29,.052]};
+  const rigs=new WeakMap();
+  function rigPlant(im,key){
+    const w=im.width,h=im.height,plant=pixels.get(key);
+    const px=x=>Math.round(w*x/plant.width),py=y=>Math.round(h*y/plant.height);
+    const parts=[];
+    function part(x,y,r,b,ax,ay,limit,stem=false){
+      parts.push({x,y,w:r-x,h:b-y,ax:ax-x,ay:ay-y,limit,stem,poses:[]});
+    }
+    if(reeds[key]){
+      const [line,bend]=reeds[key],cut=py(line);
+      part(0,0,w,cut,w/2,cut,Math.max(2,Math.min(10,Math.round(h*bend))),true);
+      part(0,cut,w,h,0,0,0);
+    }else{
+      const [cx,cy]=forks[key],ax=px(cx),ay=py(cy);
+      const reach=Math.max(3,Math.min(6,Math.round(h*.016)));
+      if(key==='straight'){
+        const a=px(92),b=px(104),split=py(57);
+        part(0,0,w,split,ax,split,reach);
+        part(0,split,a,ay,a,py(105),Math.max(2,reach-1));
+        part(b,split,w,ay,b,py(102),Math.max(2,reach-1));
+        // Keep an overlap inside the bark so rotating limbs cannot expose
+        // a hairline of sky at the hinge, including on fractional zooms.
+        part(px(89),split-1,px(107),ay,0,0,0);
+        part(px(84),split-2,px(129),split+2,0,0,0);
+      }else part(0,0,w,ay,ax,ay,reach);
+      part(0,ay-2,w,h,0,0,0);
+    }
+    rigs.set(im,parts);return parts;
+  }
+  function plantPose(im,part,step){
+    const {x,y,w,h,ax,ay,limit,stem,poses}=part;
+    if(poses[step+limit])return poses[step+limit];
+    const pad=limit+1;
+    const cv=document.createElement('canvas');cv.width=w+pad*2;cv.height=h+pad*2;
+    const p=cv.getContext('2d');p.imageSmoothingEnabled=false;
+    if(stem){
+      // Bend about the planted end. A run ends at the next whole-pixel
+      // offset. Copy each run at its original scale, including the leaf tips.
+      let start=0;
+      for(let k=Math.abs(step);k>=0;k--){
+        const end=k?Math.round(h*(1-Math.sqrt((k-.5)/Math.abs(step)))):h;
+        if(end>start)p.drawImage(im,x,y+start,w,end-start,pad+Math.sign(step)*k,pad+start,w,end-start);
+        start=end;
+      }
+    }else{
+      // Rotate the bough around its own woody fork. Rasterise on the same
+      // two-pixel grid used for the still sprite, never at camera resolution.
+      const arm=Math.max(Math.hypot(ax,ay),Math.hypot(w-ax,ay));
+      p.translate(pad+ax,pad+ay);p.rotate(step/arm);
+      p.drawImage(im,x,y,w,h,-ax,-ay,w,h);
+    }
+    poses[step+limit]=cv;
+    return cv;
+  }
+  function plant(c,key,x,y,w,h,flip,t){
+    const im=onGrid(pixels.get(key),w,h),parts=rigs.get(im)||rigPlant(im,key);
+    c.save();c.translate(Math.round(x-w/2)+(flip?w:0),y-h+1);c.scale((flip?-1:1)/gridSize,1/gridSize);
+    for(const part of parts){
+      const {x:sx,y:sy,w:sw,h:sh,limit}=part;
+      const dx=((sx+sw/2)/gridSize-w/2)*(flip?-1:1);
+      const gust=limit?breeze(t,x+dx,y-h+(sy+sh/2)/gridSize,part.stem?1:.42):0;
+      const step=Math.round(Math.max(-1,Math.min(1,gust))*limit)*(flip?-1:1);
+      if(!step)c.drawImage(im,sx,sy,sw,sh,sx,sy,sw,sh);
+      else c.drawImage(plantPose(im,part,step),sx-limit-1,sy-limit-1);
+    }
+    c.restore();
+  }
+
   function sprite(c,key,x,y,w,h,flip){
     place(c,pixels.get(key),x,y,w,h,flip);
   }
   const within=(v,l,r,t,b)=>l<v.x+v.w+1&&r>v.x-1&&t<v.y+v.h+1&&b>v.y-1;
-  function stand(c,key,x,y,w,h,flip){
+  function stand(c,key,x,y,w,h,flip,wind){
     h=h||Math.round(w*source[key][3]/source[key][2]);
+    if(wind!=null&&(forks[key]||reeds[key]))return plant(c,key,x,y,w,h,flip,wind);
     sprite(c,key,Math.round(x-w/2),y-h+1,w,h,flip);
   }
   // Warm pixels in the lamp's window, with a soft falloff outside the casing.
@@ -378,10 +466,10 @@ window.AutumnIsles=(()=>{
     const im=stonework(b-a,bridge,stream==null?undefined:stream-a);
     c.drawImage(im,a-5,y-24,im.width/2,im.height/2);
   }
-  function bridge(c,x,y,end){
+  function bridge(c,x,y,end,wind){
     rail(c,x,end,y,true);
-    drawBank(c,x,y,1);
-    drawBank(c,end,y,-1);
+    drawBank(c,x,y,1,wind);
+    drawBank(c,end,y,-1,wind);
   }
 
   // The original 1:1 cutouts are the coverage map. Pick hard colour bands
@@ -448,14 +536,14 @@ window.AutumnIsles=(()=>{
     }
     for(let x=0;x<56;x+=8)rows(x,10,['..44....','.4332...','4322244.','32213232','01121111'],leaves);
   });
-  function tree(c,key,x,y,w,h,flip){
+  function tree(c,key,x,y,w,h,flip,wind){
     const im=pixels.get(key);
     // Sink the old knotted roots below the walking plane. A small group of
     // blades sits in front of the cut stems, without covering their joints.
     const bamboo=key==='bamboo'||key==='canes';
     const k=Math.min(h/im.height,w*(bamboo?1.12:1.08)/im.width);
     const dw=Math.round(im.width*k),dh=Math.round(im.height*k);
-    stand(c,key,x,y,dw,dh,flip);
+    stand(c,key,x,y,dw,dh,flip,wind);
     if(bamboo){
       const cx=x+(key==='bamboo'?(flip?-.075:.075):-.015)*dw;
       const sw=Math.max(31,Math.round(dw*.43)),sh=Math.round(sw*15/58);
@@ -502,25 +590,42 @@ window.AutumnIsles=(()=>{
     let s=(x*4889+y*331+4321)>>>0;
     return (a,b)=>{s=(Math.imul(1664525,s)+1013904223)>>>0;return a+Math.floor(s/4294967296*(1+b-a));};
   }
-  function sproutsAt(rect,x,y,height,rand){
-    // Taper each leaf in steps. Different fans share the same broad colours.
+  function growTuft(tufts,x,y,height,rand){
+    // Draw five blade poses together. The root and the turf never move.
+    const leaves=[];
     const lean=rand(-3,3),count=rand(5,7);
     for(let j=0;j<count;j++){
       const u=2*j/(count-1)-1,bend=Math.round(u*height*.86)+lean;
       const h=Math.max(3,Math.round(height*(1-u*u*.58))-rand(0,3));
-      const root=x+Math.round(4*u),light=j%2===0?4:3;
-      for(let v=0;v<h;v++){
-        const t=v/h,w=t<.38?4:t<.66?3:t<.86?2:1;
-        const a=root+Math.round(t*t*bend+(t-t*t)*u*4)-Math.floor(w/2);
-        rect(a,y-v,w,1,grass[t<.22?0:t<.6?1:light-1]);
-        if(t>.21&&w>1)rect(a,y-v,1,1,grass[t>.72?5:light+1]);
+      leaves.push({u,bend,h,root:Math.round(4*u),light:j%2===0?4:3});
+    }
+    const width=48;
+    const frames=tile(width*5,height,rect=>{
+      for(let pose=-2;pose<=2;pose++)for(const {u,bend,h,root,light} of leaves){
+        for(let v=0;v<h;v++){
+          const t=v/h,w=t<.38?4:t<.66?3:t<.86?2:1;
+          const tip=bend+pose*(h/height)*1.5;
+          const a=(pose+2.5)*width+root+Math.round(t*t*tip+(t-t*t)*u*4)-Math.floor(w/2);
+          rect(a,height-1-v,w,1,grass[t<.22?0:t<.6?1:light-1]);
+          if(t>.21&&w>1)rect(a,height-1-v,1,1,grass[t>.72?5:light+1]);
+        }
       }
+    });
+    tufts.push({frames,width,x:x/gridSize,y:(y-headroom-height+1)/gridSize});
+  }
+  function drawTufts(c,tufts,l,y,wind,v,dir=1,originX=0,originY=0){
+    for(const {frames,width,x,y:top} of tufts){
+      const cx=l+x,cy=y+top;
+      if(v&&!within(v,cx-12,cx+12,cy,y+1))continue;
+      const pose=wind==null?0:dir*Math.round(2*breeze(wind,originX+dir*cx,originY+y,1));
+      c.drawImage(frames,(pose+2)*width,0,width,frames.height,
+        cx-width/(2*gridSize),cy,width/gridSize,frames.height/gridSize);
     }
   }
   function grassLine(l,r,y,n,flip,stream){
     const id=y*2048+l;
     if(edges.has(id))return edges.get(id);
-    const W=(r-l)*gridSize,random=seedFor(l,y),base=headroom;
+    const W=(r-l)*gridSize,random=seedFor(l,y),base=headroom,tufts=[];
     const profile=grassDepth.get(n),scale=profile.length/W,fall=(stream-l)*gridSize;
     // Follow the broad existing moss lobes. At their recesses the warm
     // bevel and mortar show through, never as a strip on top of the plants.
@@ -559,22 +664,23 @@ window.AutumnIsles=(()=>{
       }
       for(let x=random(28,69);x<W-22;x+=random(85,168)){
         if(Math.abs(x-fall)<42)continue;
-        sproutsAt(box,x,base-ground[x]+1,random(10,18),random);
-        if(random(0,3)===0&&x+31<W)sproutsAt(box,x+17,base-ground[x+17],random(6,10),random);
+        growTuft(tufts,x,base-ground[x]+1,random(10,18),random);
+        if(random(0,3)===0&&x+31<W)growTuft(tufts,x+17,base-ground[x+17],random(6,10),random);
       }
     });
-    edges.set(id,surface);
-    return surface;
+    const strip={surface,tufts};
+    edges.set(id,strip);
+    return strip;
   }
   // The outer half of each pier sits inside a rock shoulder. Paint it
   // after the rail so the moss reaches across the footing and hides its seam.
   const banks=new Map();
-  function drawBank(c,x,y,dir){
+  function drawBank(c,x,y,dir,wind){
     const key=y*2048+x;
-    let im=banks.get(key);
-    if(!im){
-      const rand=seedFor(x,y);
-      im=tile(54,headroom+44,(box,band,rows)=>{
+    let bank=banks.get(key);
+    if(!bank){
+      const rand=seedFor(x,y),tufts=[];
+      const im=tile(54,headroom+44,(box,band,rows)=>{
         const rock=['#393a62','#484875','#605987','#776e9c','#9482aa','#b7a1af'];
         const base=headroom;
         // From land on the left to the underside of the deck on the right.
@@ -613,13 +719,16 @@ window.AutumnIsles=(()=>{
           box(i,base+rim,1,Math.min(3,bottom-rim),grass[5]);
           if(i<second)box(i,base+rim,1,1,grass[6]);
         }
-        sproutsAt(box,rand(8,13),base,rand(9,14),rand);
-        if(rand(0,1))sproutsAt(box,21,base+1,rand(5,8),rand);
+        growTuft(tufts,rand(8,13),base,rand(9,14),rand);
+        if(rand(0,1))growTuft(tufts,21,base+1,rand(5,8),rand);
       });
-      banks.set(key,im);
+      bank={im,tufts};
+      banks.set(key,bank);
     }
+    const {im,tufts}=bank;
     c.save();c.translate(x,y);c.scale(dir,1);
     c.drawImage(im,-10,-headroom/gridSize,im.width/gridSize,im.height/gridSize);
+    drawTufts(c,tufts,-10,0,wind,null,dir,x,y);
     c.restore();
   }
 
@@ -788,6 +897,8 @@ window.AutumnIsles=(()=>{
     const railRuns=openings.map(([a,b,y])=>[a,b,y,islands.find(([l,r,h,,,,s])=>y===h&&s>=a-17&&s<=b+17)?.[6]]);
     function paint(c,v,clock,season,state,paintSites){
       const t=(clock||0)/1000;
+      const wind=clock==null?null:t;
+      breezeTimes.set(c,wind);
       if(!ready){void prepare();c.fillStyle='#b5c5ff';c.fillRect(0,0,1920,1080);return;}
       c.save();
       // Minify dense terrain only in distant views. Never interpolate enlarged pixels.
@@ -805,7 +916,8 @@ window.AutumnIsles=(()=>{
         c.imageSmoothingEnabled=false;
         const depth=ledge(c,l,r,y,n,flip);
         const turf=grassLine(l,r,y,n,flip,stream);
-        c.drawImage(turf,l,y-headroom/gridSize,w,turf.height/gridSize);
+        c.drawImage(turf.surface,l,y-headroom/gridSize,w,turf.surface.height/gridSize);
+        drawTufts(c,turf.tufts,l,y,wind,v);
         if(stream)water(c,stream-11,y,22,Math.min(drop,h*1.09),t);
         const cloudHeight=Math.min(h,Math.max(depth*1.1,h*.59));
         const phase=t*.155+l*.043,delta=Math.round(Math.sin(phase)*w*.045);
@@ -818,23 +930,24 @@ window.AutumnIsles=(()=>{
         sprite(c,'fog2',(l+r-reach*.96)*.5-delta,y+cloudHeight*(low?.42:.50),reach*.96,cloudHeight*.65,!flip);
       }
       c.imageSmoothingEnabled=false;
-      for(const [key,x,y,w,h,flip] of trees)if(within(v,x-w/2,x+w/2,y-h,y+2))tree(c,key,x,y,w,h,flip);
+      for(const [key,x,y,w,h,flip] of trees)if(within(v,x-w*.57-5,x+w*.57+5,y-h-5,y+2))tree(c,key,x,y,w,h,flip,wind);
       if(paintSites)paintSites(c,state);
       c.imageSmoothingEnabled=false;
-      for(const [key,x,y,w] of props)if(within(v,x-w,x+w,y-w*1.5,y+3))stand(c,key,x,y,w);
+      for(const [key,x,y,w] of props)if(within(v,x-w,x+w,y-w*1.5,y+3))stand(c,key,x,y,w,undefined,false,wind);
       for(const [x,y,h] of lamps)if(within(v,x-h,x+h,y-h,y+2))lamp(c,x,y,h,t,h>=41);
       c.restore();
     }
     function front(c,v){
       if(!ready)return;
+      const wind=breezeTimes.get(c);
       c.save();c.imageSmoothingEnabled=false;
       for(const [a,b,y,s] of railRuns)if(within(v,a-5,b+5,y-26,y+1))rail(c,a,b,y,false,s);
-      for(const [l,y,r] of bridges)if(within(v,l-18,r+18,y-30,y+24))bridge(c,l,y,r);
+      for(const [l,y,r] of bridges)if(within(v,l-18,r+18,y-30,y+24))bridge(c,l,y,r,wind);
       if(v.y+v.h>983){
         for(const [key,x,w,y] of [['rock',45,163,1095],['wheat',115,101,1083],['wheat',230,90,1088],
           ['rock',511,174,1116],['wheat',606,111,1098],['wheat',696,74,1103],
           ['rock',1275,163,1121],['wheat',1436,124,1111],['rock',1538,206,1122],['wheat',1732,123,1087],
-          ['rock',1895,150,1107]])stand(c,key,x,y,w,undefined,x>1000);
+          ['rock',1895,150,1107]])if(within(v,x-w,x+w,y-w*1.5,y+3))stand(c,key,x,y,w,undefined,x>1000,wind);
         lamp(c,62,1090,118,0,true);lamp(c,1850,1090,113,0,true);
       }
       c.restore();
