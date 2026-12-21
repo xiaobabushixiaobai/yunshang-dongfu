@@ -156,12 +156,74 @@ window.AutumnIsles=(()=>{
     }
     return loading;
   }
-  function sprite(c,key,x,y,w,h,flip=false){
-    const im=pixels.get(key)||atlas;
-    const [sx,sy,sw,sh]=im===atlas?source[key]:[0,0,im.width,im.height];
-    if(!flip){c.drawImage(im,sx,sy,sw,sh,x,y,w,h);return;}
-    c.save();c.translate(x+w,y);c.scale(-1,1);
-    c.drawImage(im,sx,sy,sw,sh,0,0,w,h);c.restore();
+  // Match the two samples per world unit used by the stone posts. Keep
+  // native art and pivots intact. Only store fixed-size in-game variants.
+  const gridSize=2,registered=new WeakMap();
+  const snap=v=>Math.round(v*gridSize)/gridSize;
+  function onGrid(im,width,height){
+    const w=Math.round(width*gridSize),h=Math.round(height*gridSize);
+    if(im.width===w&&im.height===h)return im;
+    let bank=registered.get(im);
+    if(!bank){bank=new Map();registered.set(im,bank);}
+    const key=w*65536+h;
+    if(bank.has(key))return bank.get(key);
+    const cv=document.createElement('canvas');cv.width=w;cv.height=h;
+    const p=cv.getContext('2d');
+    p.imageSmoothingEnabled=false;
+    // For enlarged cutouts, continue a diagonal corner into the new cells
+    // only when its two adjacent source texels agree. No new blended colours.
+    if(w>im.width*1.06&&im.width<1300){
+      const sw=im.width,sh=im.height;
+      const src=new Uint32Array(im.getContext('2d').getImageData(0,0,sw,sh).data.buffer);
+      const out=p.createImageData(w,h),d=new Uint32Array(out.data.buffer);
+      for(let y=0;y<h;y++){
+        const v=(y+.5)*sh/h,b=Math.floor(v),dy=v-b<.5?-sw:sw;
+        for(let x=0;x<w;x++){
+          const u=(x+.5)*sw/w,a=Math.floor(u),dx=u-a<.5?-1:1,i=b*sw+a;
+          let val=src[i];
+          if(a>0&&a<sw-1&&b>0&&b<sh-1&&src[i+dx]===src[i+dy]&&
+             src[i+dx]!==src[i-dy]&&src[i+dy]!==src[i-dx])val=src[i+dx];
+          d[y*w+x]=val;
+        }
+      }
+      p.putImageData(out,0,0);
+    }else p.drawImage(im,0,0,w,h);
+    bank.set(key,cv);return cv;
+  }
+  function place(c,im,x,y,w,h,flip=false){
+    const cv=onGrid(im,w,h),dw=cv.width/gridSize,dh=cv.height/gridSize;
+    if(!flip){c.drawImage(cv,snap(x),snap(y),dw,dh);return;}
+    c.save();c.translate(snap(x)+dw,snap(y));c.scale(-1,1);
+    c.drawImage(cv,0,0,dw,dh);c.restore();
+  }
+  // Parallax changes with zoom. Keep just one reusable viewport tile for
+  // the sky instead of indexing a new full panorama for every zoom factor.
+  const windowSky=document.createElement('canvas');
+  let skyPosition='';
+  function paintSky(c,im,v,parallax,dw,dh,density){
+    if(density<=1.5||im!==pixels.get('sky')){
+      c.imageSmoothingEnabled=dw*density<(im.naturalWidth||im.width);
+      c.drawImage(im,v.x*parallax,v.y*parallax,dw,dh);return;
+    }
+    const x=snap(v.x)-1,y=snap(v.y)-1;
+    const w=Math.ceil(v.w*gridSize)+4,h=Math.ceil(v.h*gridSize)+4;
+    const px=snap(v.x*parallax)-x,py=snap(v.y*parallax)-y;
+    const key=px+','+py+','+dw+','+dh;
+    if(skyPosition!==key||windowSky.width<w||windowSky.height<h){
+      if(windowSky.width<w)windowSky.width=Math.ceil(w/128)*128;
+      if(windowSky.height<h)windowSky.height=Math.ceil(h/128)*128;
+      const p=windowSky.getContext('2d');
+      p.imageSmoothingEnabled=false;
+      p.clearRect(0,0,windowSky.width,windowSky.height);
+      p.drawImage(im,px*gridSize,py*gridSize,Math.round(dw*gridSize),Math.round(dh*gridSize));
+      skyPosition=key;
+    }
+    c.imageSmoothingEnabled=false;
+    c.drawImage(windowSky,0,0,w,h,x,y,w/gridSize,h/gridSize);
+  }
+
+  function sprite(c,key,x,y,w,h,flip){
+    place(c,pixels.get(key),x,y,w,h,flip);
   }
   const within=(v,l,r,t,b)=>l<v.x+v.w+1&&r>v.x-1&&t<v.y+v.h+1&&b>v.y-1;
   function stand(c,key,x,y,w,h,flip){
@@ -182,7 +244,7 @@ window.AutumnIsles=(()=>{
   }
   function water(c,x,y,w,h,t){
     // Bent ribbons, broad azure shadow bands and broken whitewater.
-    c.save();c.translate(x,y+1);
+    c.save();c.translate(x,y);
     const fades=(color,stop)=>{
       const g=c.createLinearGradient(0,0,0,h);
       g.addColorStop(0,color);g.addColorStop(stop,color);g.addColorStop(1,color+'00');return g;
@@ -193,11 +255,12 @@ window.AutumnIsles=(()=>{
     }
     c.fillStyle=shine;
     for(const i of [0,3,5,7,12,13,16,21]){
-      const pos=Math.floor((t*(62+i%3*17)+i*33+x)%(h+32))-32;
-      c.fillRect(i,0,1,5+(i*5)%17);
-      c.fillRect(i,Math.max(0,pos),1,Math.min(pos+30,30));
+      const pos=snap((t*(62+i%3*17)+i*33+x)%(h+32))-32;
+      const width=i===7||i===12?1:.5;
+      c.fillRect(i,0,width,5+(i*5)%17);
+      if(pos>-30)c.fillRect(i,Math.max(0,pos),width,Math.min(pos+30,30));
     }
-    c.fillRect(-2,0,w+4,1);c.fillRect(1,1,w-2,1);
+    c.fillRect(-2,0,w+4,.5);c.fillRect(-.5,.5,w+1,.5);c.fillRect(1,1,w-2,1);
     c.fillStyle='#bfdeed';c.fillRect(2,2,w-4,1);
     c.restore();
   }
@@ -368,7 +431,7 @@ window.AutumnIsles=(()=>{
     if(bamboo){
       const cx=x+(key==='bamboo'?(flip?-.075:.075):-.015)*dw;
       const sw=Math.max(31,Math.round(dw*.43)),sh=Math.round(sw*15/58);
-      c.drawImage(sprouts,Math.round(cx-sw/2),y-sh+1,sw,sh);
+      place(c,sprouts,Math.round(cx-sw/2),y-sh+1,sw,sh);
     }
   }
 
@@ -404,20 +467,33 @@ window.AutumnIsles=(()=>{
   // Geometry comes from the three authored cliff silhouettes. The lip of
   // each island stays on its walk line. Both axes use ONE scale. A tall
   // centre hidden behind the cloud bank should never show through the row below.
-  const cliffs=new Map(),paving=new Map();
-  function rim(w){
-    if(!paving.has(w)){
-      paving.set(w,tile(2*w,9,(rect,band)=>{
-        const joints=Math.max(1,Math.round(w/17));
-        band(0,0,2*w,['#ffebd0','#f5d8b7','#edc8ab','#dbb396','#d09f8c','#b8887e','#a47573','#774f5d','#533c51']);
-        for(let j=1;j<joints;j++){
-          const x=Math.round(2*w*j/joints);
-          rect(x,0,1,8,'#6c505b');rect(x+1,1,1,4,'#ffe7c3');rect(x-1,5,1,2,'#855e65');
-          if(j%3!==0)rect(x+3,1,6+j%5,1,'#ffedcb');
-        }
-      }));
+  const cliffs=new Map();
+  // First continuous row of vegetation in each native cut. The source
+  // contains a few rows of masonry below the old separately drawn paving.
+  const turfRow={0:16,1:17,3:20};
+  // Use the existing shape of each coloured plane to cast a short shadow
+  // and split its sun-facing lip. The contours and alpha stay untouched.
+  function bevels(d,w,h){
+    const base=d.slice(),stride=4*w;
+    for(let y=14;y<h-4;y++)for(let x=4;x<w-4;x++){
+      const k=y*stride+4*x;
+      if(base[k+3]<100)continue;
+      const hi=k-stride*3-8,lo=k+stride*3+8;
+      if(!base[hi+3]||!base[lo+3])continue;
+      const g=base[k+1],tuft=g>base[k+2]+16,overhang=base[hi+1]>base[hi+2]+16;
+      let v=0;
+      if(tuft){
+        if(g>149&&g>base[hi+1]+40)v=18;
+        else if(g>119&&g>base[lo+1]+55)v=-14;
+      }else if(overhang){
+        if(g>45)v=-11;
+      }else if(g>74){
+        if(g>base[hi+1]+26&&g>base[k-stride*2-8+1]+14)v=14;
+        else if(g>base[lo+1]+25&&g>base[k+stride*2+4+1]+14)v=-12;
+      }
+      if(!v)continue;
+      d[k]+=v;d[k+1]+=v;d[k+2]+=v>0?v*.74:v*.6;
     }
-    return paving.get(w);
   }
   function prepareRidges(){
     const moss=[0x565031,0x797036,0x9b9343,0xb3ac4e,0xcdc463,0xe1d574,0xf1de87];
@@ -456,17 +532,17 @@ window.AutumnIsles=(()=>{
         const same=a===b&&(b===e||b===f)?a:e===f&&(a===e||b===e)?e:0;
         if(same&&Math.abs((same&255)-(data[i]&255))<32)data[i]=same;
       }
-      c.putImageData(lightPixels(cell),0,0);
-      cliffs.set(n,cv);
+      bevels(d,w,h);
+      const face=document.createElement('canvas');face.width=w;face.height=h-turfRow[n];
+      face.getContext('2d').putImageData(lightPixels(cell),0,-turfRow[n]);
+      cliffs.set(n,face);
     }
   }
   function ledge(c,l,r,y,n,flip){
     const im=cliffs.get(n),w=r-l,scale=w/im.width;
-    c.save();c.imageSmoothingEnabled=false;
-    c.translate(flip?r:l,y+4);c.scale(flip?-scale:scale,scale);
-    c.drawImage(im,0,10,im.width,im.height-10,0,0,im.width,im.height-10);
-    c.restore();c.drawImage(rim(w),l,y,w,4.5);
-    return 4+(im.height-10)*scale;
+    const depth=snap(im.height*scale);
+    place(c,im,l,y,w,depth,flip);
+    return depth;
   }
 
   function create(lots){
@@ -542,8 +618,7 @@ window.AutumnIsles=(()=>{
       const backdrop=state?.skyImage||pixels.get('sky');
       const parallax=Math.max(0,Math.min(.6,(1920-v.w)/1600));
       const dw=1920-(1920-v.w)*parallax,dh=1080-(1080-v.h)*parallax;
-      c.imageSmoothingEnabled=dw*density<(backdrop.naturalWidth||backdrop.width);
-      c.drawImage(backdrop,v.x*parallax,v.y*parallax,dw,dh);
+      paintSky(c,backdrop,v,parallax,dw,dh,density);
       if(backdrop===pixels.get('sky')){
         c.fillStyle='#f3ecef38';c.fillRect(v.x,v.y,v.w,v.h);
       }
@@ -560,7 +635,7 @@ window.AutumnIsles=(()=>{
         // waterfall mouth clear. Two offset banks hide the hanging point.
         const low=y===G;
         const reach=Math.max(w*1.45,3.60*cloudHeight);
-        c.imageSmoothingEnabled=reach*density<source['fog'+(n%2)][2];
+        c.imageSmoothingEnabled=false;
         sprite(c,'fog'+(n%2),(l+r-reach)*.5+delta,y+cloudHeight*(low?.30:.29),reach,cloudHeight*.67,flip);
         sprite(c,'fog2',(l+r-reach*.96)*.5-delta,y+cloudHeight*(low?.42:.50),reach*.96,cloudHeight*.65,!flip);
       }
@@ -588,7 +663,7 @@ window.AutumnIsles=(()=>{
     }
     return {paint,front,prepare};
   }
-  return {create,courtClouds};
+  return {create,courtClouds,place};
 })();
 
 // V105 web. A single horizontal surface per island row, vertical cloud paths only.

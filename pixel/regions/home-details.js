@@ -66,7 +66,7 @@
     if(world){
       const im=AutumnIsles.courtClouds[variant%3],w=width*1.06,h=w*im.height/im.width;
       c.save();c.imageSmoothingEnabled=false;
-      c.drawImage(im,x-w/2,y-width*.045,w,h);c.restore();return;
+      AutumnIsles.place(c,im,x-w/2,y-width*.045,w,h);c.restore();return;
     }
     if(!cloudSprites.length)return;
     const i=variant>=3?(variant===3?3:4+variant%2):variant;
