@@ -1294,7 +1294,8 @@ body.skill-open #skillPanel{z-index:360;max-height:min(68cqh,650px);overflow:aut
 body.skill-open #quickBar{display:flex!important;visibility:visible!important;z-index:361!important}
 #skillRows .skill-row[draggable=true]{cursor:grab;border-left:3px solid #829d86}
 #skillRows .skill-row[draggable=true]:active{cursor:grabbing}
-</style></head>
+</style><style id="actor-pixels">#roomHeld,#roomAvatar,#heroPanel .hero-figure img,.ink-portrait img,.opening-face,img[src*="pixel/sect/tianlan/portrait-"],img[src*="hero-meditate-175"]{image-rendering:pixelated}</style>
+</head>
 <body data-region="world">
 <style>
 html[data-preparing] body>:not(#titleScreen),html[data-preparing] #titleChoices {display:none!important}
@@ -6470,7 +6471,7 @@ for(const id of ['decorGroups','furnitureShelf'])$(id).addEventListener('wheel',
     if(!marker.hidden){marker.style.left=avatar.style.left;marker.style.top=avatar.style.top;}
     avatar.style.width='auto';avatar.style.height=HERO_DRAW_H*zoom+'px';
     avatar.style.zIndex=Math.floor(roomWalker.y)*4+6;
-    const hand=$('roomHeld'),c=hand.getContext('2d');
+    const hand=$('roomHeld'),c=hand.getContext('2d');c.imageSmoothingEnabled=false;
     c.clearRect(0,0,hand.width,hand.height);
     const moving=roomKeys.size&&performance.now()-(roomWalker.lastMove||-Infinity)<90;
     const face=roomWalker.face,sideways=face==='left'||face==='right';
@@ -10637,7 +10638,7 @@ function drawEstateArt(c,role,level,anchor,flip=false,alpha=1,scale=1){
     for(const name of ['gesture','front',...Object.keys(HARVEST_SPELLS),...Object.keys(FIELD_SPELLS)])preload('pixel/edition176/'+name+'.webp');
   }
   function drawPixelFlightSword(image,custom=false) {
-    ctx.save();if(custom)ctx.filter=swordFinish();
+    ctx.save();ctx.imageSmoothingEnabled=false;if(custom)ctx.filter=swordFinish();
     const h=SWORD_DRAW_W*image.naturalHeight/image.naturalWidth;
     // Match the flying jian's top ridge to the boots.
     const style=custom?swordShape():{length:1,depth:1},w=SWORD_DRAW_W*style.length,height=h*style.depth;
@@ -10659,7 +10660,7 @@ function drawEstateArt(c,role,level,anchor,flip=false,alpha=1,scale=1){
       if(usable(art)){
         const h=HERO_DRAW_H*(recall?1:.73),w=h*art.naturalWidth/art.naturalHeight;
         ctx.save();ctx.translate(x,y);ctx.scale(player.face,1);
-        ctx.imageSmoothingEnabled=true;ctx.imageSmoothingQuality='high';
+        ctx.imageSmoothingEnabled=false;
         if(!DongfuHeroSequence.draw(ctx,action,0,0,HERO_DRAW_H,1,gameTime/1600))
           ctx.drawImage(art,-w/2,-h,w,h);
         if(recall){
@@ -10704,7 +10705,7 @@ function drawEstateArt(c,role,level,anchor,flip=false,alpha=1,scale=1){
     ctx.translate(x,y);
     const facing=collecting?gather.face:player.sword?flightFace:player.face;
     ctx.scale(facing<0?-1:1,1);
-    ctx.imageSmoothingEnabled=true;ctx.imageSmoothingQuality='high';
+    ctx.imageSmoothingEnabled=false;
     ctx.drawImage(art,(cell%4)*256,Math.floor(cell/4)*256,256,256,-size/2,-size+size*4/256,size,size);
     ctx.restore();
     return true;
@@ -10718,7 +10719,7 @@ function drawEstateArt(c,role,level,anchor,flip=false,alpha=1,scale=1){
     ctx.save();
     ctx.translate(x,y-lift);
     ctx.scale(player.face<0?-1:1,1);
-    ctx.imageSmoothingEnabled=true;ctx.imageSmoothingQuality='high';
+    ctx.imageSmoothingEnabled=false;
     ctx.drawImage(art,-width/2,-height,width,height);
     ctx.restore();
     return true;
@@ -10781,7 +10782,7 @@ function drawEstateArt(c,role,level,anchor,flip=false,alpha=1,scale=1){
         const sword=getImg('sect:sword',SWORD_IMG);
         if (usable(sword))drawPixelFlightSword(sword);
       }
-      ctx.imageSmoothingEnabled=true;ctx.imageSmoothingQuality='high';
+      ctx.imageSmoothingEnabled=false;
       const stride=pose.flying||pose.stationary?0:Math.floor(pose.frame/2)%8;
       if(artisan){
         const w=h*actor.naturalWidth/actor.naturalHeight;
@@ -10805,7 +10806,7 @@ function drawEstateArt(c,role,level,anchor,flip=false,alpha=1,scale=1){
     const src='pixel/sect/tianlan/walk-'+storyElder.index+'.webp',elder=getImg(src,src);
     if(usable(elder)){
       const size=HERO_DRAW_H*256/224;
-      ctx.save();ctx.translate(pose.elderX??(x+(pose.stance??face)*17),pose.elderY??y);ctx.scale(face*(1+Math.sin(landing*Math.PI)*.03),1-Math.sin(landing*Math.PI)*.07);ctx.imageSmoothingEnabled=true;
+      ctx.save();ctx.translate(pose.elderX??(x+(pose.stance??face)*17),pose.elderY??y);ctx.scale(face*(1+Math.sin(landing*Math.PI)*.03),1-Math.sin(landing*Math.PI)*.07);ctx.imageSmoothingEnabled=false;
       ctx.drawImage(elder,0,0,256,256,-size/2,-size*248/256,size,size);ctx.restore();
     }
   }

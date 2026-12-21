@@ -35,7 +35,7 @@ window.DongfuAttire=(()=>{
   const underHand=new Path2D('M-160 -130H160V40H-160Z M4 -81H32V-60L29 -59L31 -51L28 -50L27 -45L15 -48V-56L12 -59L3 -62Z');
   function sideSword(c,h,breath,handRaised=false){
     if(weapon?!blade?.naturalWidth:!mount)return;
-    c.save();c.imageSmoothingQuality='high';
+    c.save();c.imageSmoothingEnabled=false;
     c.translate(0,h*.005*breath);c.scale(h/221,h/221);
     if(!handRaised)c.clip(underHand,'evenodd');
     c.translate(41,-57);
@@ -64,7 +64,7 @@ window.DongfuAttire=(()=>{
     layer.width=w;layer.height=h;
     const ctx=layer.getContext('2d',{willReadFrequently:true});
     if(!coatPixels){
-      ctx.drawImage(cloak,0,0,224,224);
+      ctx.imageSmoothingEnabled=false;ctx.drawImage(cloak,0,0,224,224);
       coatPixels=ctx.getImageData(0,0,224,224).data;
       ctx.clearRect(0,0,w,h);
     }
@@ -84,12 +84,13 @@ window.DongfuAttire=(()=>{
       if(p[k+3]<50||r<108||g<97||r-b>88||g-b>52)continue;
       if(hand&&(left+i-hand[0])**2+(top+j-hand[1])**2<81)continue;
     // Skew around the embroidered hem as the coat lifts, without shifting the cel.
-    const u=(i+(j-.7*ch)*tilt)/cw,v=(j-(i-.42*cw)*tilt)/ch;
+    const tx=i-(left+i)%3+1,ty=j-(top+j)%3+1;
+    const u=(tx+(ty-.7*ch)*tilt)/cw,v=(ty-(tx-.42*cw)*tilt)/ch;
     if(u<0||u>=1||v<0||v>=1)continue;
     const idx=4*(Math.floor(25+v*164)*224+Math.floor(55+u*114));
       if(coatPixels[idx+3]<180)continue;
-      const edge=Math.min(i,j,cw-i,ch-j);
-      const tint=Math.min(1,(g-97)/31,.48+v*1.1,edge/6),shade=.42+.58*g/220;
+      const edge=Math.min(tx,ty,cw-tx,ch-ty);
+      const tint=Math.round(Math.min(1,(g-97)/31,.48+v*1.1,edge/6)*4)/4,shade=Math.round((.42+.58*g/220)*8)/8;
       for(let channel=0;channel<3;channel++)
         p[k+channel]+=tint*(shade*coatPixels[idx+channel]-p[k+channel]);
     }
@@ -110,11 +111,11 @@ window.DongfuAttire=(()=>{
       if(img.dataset.outfit!==key)return;
       const paper=document.createElement('canvas');paper.width=386;paper.height=590;
       const c=paper.getContext('2d');
-      c.scale(2,2);c.imageSmoothingQuality='high';c.drawImage(base,0,0);
+      c.scale(2,2);c.imageSmoothingEnabled=false;c.drawImage(base,0,0);
       if(coat){
         const layer=document.createElement('canvas');layer.width=224;layer.height=295;
         const pen=layer.getContext('2d',{willReadFrequently:true});
-        pen.drawImage(layers[2],0,0,224,224);
+        pen.imageSmoothingEnabled=false;pen.drawImage(layers[2],0,0,224,224);
         const pixels=pen.getImageData(0,0,224,224).data;
         pen.clearRect(0,0,224,295);pen.drawImage(base,0,0);
         tintCloth(pen,pixels,21,127,152,119);

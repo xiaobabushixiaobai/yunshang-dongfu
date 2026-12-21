@@ -84,7 +84,7 @@ window.DongfuSwordplay=(()=>{
   }
   function drawCel(c,image,index,x,y,scale,face){
     if(!image.naturalWidth)return false;
-    c.save();c.translate(x,y);c.scale(face*scale,scale);c.imageSmoothingEnabled=true;
+    c.save();c.translate(x,y);c.scale(face*scale,scale);c.imageSmoothingEnabled=false;
     const sx=index%columns*cell,sy=Math.floor(index/columns)*cell;
     c.drawImage(...DongfuAttire.cloth(image,sx,sy,cell,cell,null,index),cell,cell,-192,-280,cell,cell);
     if(swords[index]){

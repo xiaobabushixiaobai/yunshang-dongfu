@@ -178,7 +178,7 @@
     if(!im?.naturalWidth)return false;
     const cell=phase(t)==='release'?2:1;
     const size=h*256/224;
-    c.save();c.translate(x,y);c.scale(face,1);c.imageSmoothingEnabled=true;
+    c.save();c.translate(x,y);c.scale(face,1);c.imageSmoothingEnabled=false;
     c.drawImage(im,cell*256,0,256,256,-size/2,-size*252/256,size,size);c.restore();return true;
   }
   function hand(p,type,face){return {x:p.x+p.w/2+face*14,y:p.y+p.h-28};}

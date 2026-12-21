@@ -30,50 +30,8 @@ window.DongfuHeroSequence=(()=>{
     const raw=document.createElement('canvas'),out=document.createElement('canvas');
     raw.width=out.width=w;raw.height=out.height=h;
     const a=raw.getContext('2d'),b=out.getContext('2d');
+    a.imageSmoothingEnabled=b.imageSmoothingEnabled=false;
     a.drawImage(strideSource,0,0);
-    try{
-      const pixels=a.getImageData(0,0,w,h),d=pixels.data;
-      // Flood only neutral matte connected to the exterior. Bright fabric and the
-    // paper charm are enclosed by ink. Do not key out their interior highlights.
-    const step=w*4,neighbors=[-step-4,-step,-step+4,-4,4,step-4,step,step+4];
-    const queue=[];
-    const white=i=>d[i+2]>183&&d[i]-d[i+2]<31&&d[i+1]>188;
-    for(let i=0;i<d.length;i+=4){
-      if(d[i+3]<20){d[i+3]=0;continue;}
-      if(white(i)&&neighbors.some(offset=>d[i+offset+3]<20))queue.push(i);
-    }
-    while(queue.length){
-      const i=queue.pop();
-      if(!d[i+3])continue;
-      d[i+3]=0;
-      for(const offset of neighbors){
-        const j=i+offset;
-        if(d[j+3]&&white(j))queue.push(j);
-      }
-    }
-    // Recover the colour of the neighbouring ink under the antialiased edge.
-    // Read from a frozen copy so that facing left and right gives the same result.
-    const src=d.slice();
-    for(let i=0;i<src.length;i+=4){
-      const alpha=src[i+3];
-      if(!alpha||src[i+1]<100)continue;
-      let ref=i,edge=false,solid=0;
-      for(const offset of neighbors){
-        const j=i+offset;
-        if(!src[j+3])edge=true;
-        if(src[j+3]>=224){
-          solid++;
-          if(src[j+1]<src[ref+1])ref=j;
-        }
-      }
-      if(!edge)continue;
-      if(!solid){d[i+3]=0;continue;}
-      if(src[i+1]>src[ref+1]+16){
-        for(let k=0;k<3;k++)d[i+k]=Math.min(src[i+k],src[ref+k]+6);
-      }else if(alpha<208&&src[i+1]>146)d[i+3]=0;
-    }
-    a.putImageData(pixels,0,0);
-    }catch(e){if(e.name!=='SecurityError')throw e;}
     runTorsoOffset.forEach((shift,i)=>{
       const x=i%runColumns*runSize,y=Math.floor(i/runColumns)*runSize;
       b.drawImage(raw,x,y,256,116,x,y+shift,256,116);
@@ -137,14 +95,13 @@ function draw(c,name,x,y,height,face,progress,compression=0,lean=0){
     const foot=standingCast?251:name==='flight'?flightFeet[frame]:authored?305:342;
     c.save();c.translate(x,y);c.scale((face<0?-1:1)*(1+compression*.6),1-compression);
     if(lean&&!running)c.transform(1,0,-lean,1,0,0);
-    c.imageSmoothingEnabled=true;
+    c.imageSmoothingEnabled=false;
     if(name==='run'||name==='jump'){
       const lift=name==='jump'?-.13:0;
       DongfuAttire.sword(c,0,(-.34+lift)*height,-height*.45,(-.12+lift)*height);
     }
     if(name==='run'&&runSheet){
       const runScale=height/208,width=runSize*runScale;
-      if(runScale<1)c.imageSmoothingQuality='high';
       const [stride,sx,sy]=DongfuAttire.cloth(runSheet,strideFrame%runColumns*runSize,Math.floor(strideFrame/runColumns)*runSize,runSize,runSize,coatBox('run-cycle',strideFrame));
       c.drawImage(stride,sx,sy,runSize,runSize,-128*runScale,-230*runScale,width,width);
     }else{
@@ -210,7 +167,7 @@ c.drawImage(...DongfuAttire.cloth(image,frame%columns*side,Math.floor(frame/colu
       c.restore();
     }
     c.save();c.translate(x,y);c.scale(face*height/221,height/221);c.translate(-172,-342);
-    c.imageSmoothingQuality='high';
+    c.imageSmoothingEnabled=false;
     cut(boots);
     c.translate(186,303-mix(6));c.rotate(mix(1)*rad);c.translate(-186,-303);
     if(mix(5)>6)arm(true,id===2?mix(5)*.44:mix(5),id===2?mix(5)*1.84:mix(5));
@@ -262,7 +219,7 @@ c.drawImage(...DongfuAttire.cloth(image,frame%columns*side,Math.floor(frame/colu
       return draw(c,'standing-cast',x,y,height,face,8.25/30);
     const phase=(gait%1+1)%1,frame=runStops.findIndex(stop=>phase<stop);
     const sx=frame%4*256,sy=Math.floor(frame/4)*256;
-    c.save();c.translate(x,y);c.scale(face*height/224,height/224);
+    c.save();c.translate(x,y);c.scale(face*height/224,height/224);c.imageSmoothingEnabled=false;
     c.save();c.scale(.72,.83);c.translate(-128,-230);c.clip(bootCuts[frame%4]);
     c.drawImage(runSheet,sx,sy,256,256,0,0,256,256);c.restore();
     c.translate(-144,-251);c.clip(sealBody);

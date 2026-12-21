@@ -40,7 +40,7 @@ window.DongfuSwordRig=(()=>{
     if(!atlas.naturalWidth)return false;
     for(const {bone,part,rect} of slots[p.id]){
       const joint=p.joints[bone],{x,y,width,height}=part;
-      c.save();c.translate(joint.x,-joint.y);c.rotate(-joint.rotation);
+      c.save();c.translate(joint.x,-joint.y);c.imageSmoothingEnabled=false;c.rotate(-joint.rotation);
       c.drawImage(atlas,...rect,x-width/2,-y-height/2,width,height);
       c.restore();
     }
