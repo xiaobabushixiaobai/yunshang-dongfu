@@ -58,6 +58,7 @@ window.DongfuValley=(()=>{
   function scenery({dir,sky,ledges,decor,depth,bounds,props,slabs,stone,trim,backdrop,drawPlatform,distant=[]}){
     if(!themes.has(dir))themes.set(dir,{sky,ledges,decor,stone,trim});
     let loading,art,retryAt=0;
+    const reliefs=[[2,2,528,340],[534,2,514,390],[1066,2,528,379],[1598,2,528,344],[2130,2,446,390]];
     // A shared stone sill overlaps the adjoining terraces. The walk line stays unchanged.
     const court=dir==='courtyard';
     if(dir==='courtyard')slabs=CourtScenery.connections(slabs,CourtCliffs);
@@ -78,10 +79,10 @@ window.DongfuValley=(()=>{
       return sideReady;
     }
     function prepare(){
-      if(!loading)loading=Promise.all([sky,ledges,decor,depth,guardian,court?'../'+cragSheet:null,...distant,...(court?['../court-span']:[])].map(async key=>{
+      if(!loading)loading=Promise.all([sky,ledges,decor,depth,guardian,court?'../'+cragSheet:dir==='moon'||dir==='tianlan'?'../reliefs':null,...distant,...(court?['../court-span']:[])].map(async key=>{
         if(!key)return null;
         const image=new Image();
-        image.src='pixel/regions/'+dir+'/'+key+'.webp?v=pixel105';
+        image.src='pixel/regions/'+dir+'/'+key+'.webp?v=relief105';
         await image.decode();
         return image;
       }).concat(dir==='courtyard'?[prepareSide()]:[])).then(images=>{
@@ -137,6 +138,18 @@ window.DongfuValley=(()=>{
           return;
         }
         if(name==='plum'&&season!==0){garden.plant(c,cx,base,height,season,time,2);return;}
+        const pine=dir==='tianlan'&&name==='pine';
+        if(pine||dir==='moon'&&name==='portal'){
+          const id=pine?(Math.floor(cx/87)+Math.floor(base/104))%4:4;
+          const [u,v,rw,rh]=reliefs[id],width=height*rw/rh;
+          c.save();c.translate(Math.round(cx),base+1);if(flip)c.scale(-1,1);
+          if(pine&&time!=null)c.transform(1,0,-garden.breeze(cx,base,time)*.012,1,0,0);
+          c.drawImage(crags,u,v,rw,rh,-width*.5,-height,width,height);
+          if(!pine&&time!=null){
+            for(const side of [-1,1])DongfuSectLife.halo(c,side*width*.404,-height*.414,height*.095,.52+.11*Math.sin(time*.003+side));
+          }
+          c.restore();return;
+        }
         const [sx,sy,sw,sh,feet,secondary]=trim[name],k=height/sh;
         const image=secondary===2?festival:secondary?layer:atlas,w=sw*k,top=(sy-feet)*k;
         // The courtyard also borrows trees and details from the sect atlases.

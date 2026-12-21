@@ -120,7 +120,7 @@ const props=[];
 // 1920 by 1080 map. All measurements are in world units.
 window.AutumnIsles=(()=>{
   'use strict';
-  const source={"cliff0":[1,1,1212,396],"cliff1":[1216,1,1212,401],"cliff3":[2431,1,1212,399],"cliff2":[1,405,2152,703],"fog0":[2156,405,1631,264],"fog1":[1,1111,1629,262],"fog2":[1633,1111,1622,157],"straight":[3258,1111,190,227],"tier":[3451,1111,148,194],"fruit":[3602,1111,142,166],"sun":[1,1376,175,188],"red":[179,1376,223,198],"twin":[405,1376,159,210],"canes":[567,1376,265,253],"bamboo":[835,1376,265,226],"lamp":[1103,1376,58,80],"pillar":[1164,1376,72,98],"vase":[1239,1376,60,57],"wheat":[1302,1376,128,110],"rock":[1433,1376,129,82],"cranes":[1565,1376,130,112],"span":[1698,1376,176,66],"urn":[1877,1376,60,56],"flower":[1940,1376,85,47]};
+  const source={"shelf":[1,1,1168,132],"fog0":[1172,1,1631,264],"fog1":[1,268,1629,262],"fog2":[1633,268,1622,157],"straight":[3258,268,228,272],"tier":[3489,268,178,233],"fruit":[1,543,170,199],"sun":[174,543,210,225],"red":[387,543,268,238],"twin":[658,543,191,253],"canes":[852,543,318,304],"bamboo":[1173,543,318,271],"lamp":[1494,543,70,96],"pillar":[1567,543,86,117],"vase":[1656,543,72,69],"wheat":[1731,543,154,132],"rock":[1888,543,155,99],"cranes":[2046,543,156,135],"span":[2205,543,211,79],"urn":[2419,543,72,67],"flower":[2494,543,102,57]};
   const atlas=new Image(),sky=new Image();
   let loading,ready=false;
   const light=[0,1,2,3,4,4,5,6,7,8,9,10,11,12,12,13,14,15,16,17,18,19,20,20,21,22,23,24,25,26,27,28,28,29,30,31,32,33,34,34,35,36,37,37,38,39,40,41,41,42,43,44,44,45,46,47,48,48,49,50,51,51,52,53,54,55,55,56,57,58,58,59,60,61,62,63,64,65,66,67,68,69,70,71,72,73,74,75,76,77,78,79,80,80,81,82,83,84,85,86,87,88,89,90,91,92,93,94,95,96,97,98,99,100,101,102,104,105,106,107,108,109,110,111,113,114,115,116,117,118,119,120,122,123,124,125,126,127,128,129,131,132,133,134,135,136,137,138,140,141,142,143,144,145,146,147,148,149,150,152,153,154,155,156,157,158,159,160,161,162,163,164,166,167,168,169,170,171,172,173,174,175,176,177,178,179,181,182,183,184,185,186,187,188,189,190,191,192,194,195,196,197,198,199,200,201,202,203,205,206,207,208,209,210,211,212,213,214,215,217,218,219,220,221,222,223,224,225,226,227,228,229,231,232,233,234,235,236,237,238,239,240,241,242,243,244,245,246,248,249,250,251,252,253,254,255];
@@ -164,7 +164,7 @@ window.AutumnIsles=(()=>{
       atlas.src='pixel/autumn/islands.webp';
       sky.src='pixel/autumn/dawn.png';
       loading=Promise.all([atlas.decode(),sky.decode()]).then(()=>{
-        lightSky();prepareGarden();prepareRidges();
+        lightSky();prepareGarden();
         ready=true;window.dispatchEvent(new Event('dongfu-scenery-ready'));return true;
       },err=>{loading=null;console.error('秋境图集载入失败',err);return false;});
     }
@@ -258,7 +258,7 @@ window.AutumnIsles=(()=>{
   const rigs=new WeakMap();
   function rigPlant(im,key){
     const w=im.width,h=im.height,plant=pixels.get(key);
-    const px=x=>Math.round(w*x/plant.width),py=y=>Math.round(h*y/plant.height);
+    const px=x=>Math.round(w*x*1.2/plant.width),py=y=>Math.round(h*y*1.2/plant.height);
     const parts=[];
     function part(x,y,r,b,ax,ay,limit,stem=false){
       parts.push({x,y,w:r-x,h:b-y,ax:ax-x,ay:ay-y,limit,stem,poses:[]});
@@ -368,7 +368,7 @@ window.AutumnIsles=(()=>{
   }
   // Native 2 px per world unit. Rasterise the modular stonework once. Only
   // the length of the lintel and paving varies between the short and long spans.
-  const masonry=['#484058','#68566c','#816a78','#9a8185','#b3958c','#c8ab97','#dec3a2','#f4dcae'];
+  const masonry=['#756579','#857182','#816a78','#9a8185','#b3958c','#c8ab97','#dec3a2','#f4dcae'];
   function tile(w,h,paint){
     const cv=document.createElement('canvas');cv.width=w;cv.height=h;
     const p=cv.getContext('2d');
@@ -478,17 +478,17 @@ window.AutumnIsles=(()=>{
   function prepareGarden(){
     const ramp=s=>s.split(' ').map(v=>parseInt(v,16));
     const brush=(colors,v)=>colors[Math.min(colors.length-1,Math.max(0,v|0))];
-    const bark=ramp('3a2940 5d3238 864335 aa5b39 cc7c3e eca650 ffce76');
-    const pine=ramp('24354c 214e54 24654e 36844b 5aa246 91bf44 c3d44c ece87b');
+    const bark=ramp('784442 81483b 864335 aa5b39 cc7c3e eca650 ffce76');
+    const pine=ramp('305960 256152 24654e 36844b 5aa246 91bf44 c3d44c ece87b');
     const red=ramp('542941 83283d b93731 d54a2b ec672c f28d37 ffa944 ffc76b');
     const sun=ramp('6a3333 a44425 cb671e e58b19 f4a81b fbc531 ffda55 ffec87');
-    const cane=ramp('293a3e 36563e 527b35 7b9c32 a9bb36 cfd344 dde462 f2ec87');
-    const gold=ramp('543741 804d43 a26342 bc8046 d8a25e eab979 efcf94 f6dfb1');
-    const roof=ramp('2a3059 394f81 496fa3 519acf 79c5ea a3dfef ecf3d6');
-    const stone=ramp('40344d 5c4860 7c6b7e 998697 bfa7a6 d1bcae e6d2bc f6e6d0');
+    const cane=ramp('48613d 496940 527b35 7b9c32 a9bb36 cfd344 dde462 f2ec87');
+    const gold=ramp('93523b 98533c a26342 bc8046 d8a25e eab979 efcf94 f6dfb1');
+    const roof=ramp('435b88 466693 496fa3 519acf 79c5ea a3dfef ecf3d6');
+    const stone=ramp('6c607a 7d687e 7c6b7e 998697 bfa7a6 d1bcae e6d2bc f6e6d0');
     for(const name of ['straight','tier','red','twin','fruit','sun','canes','bamboo','lamp','pillar','vase','wheat','rock','urn','flower']){
       const [left,top,w,height]=source[name];
-      const h=name==='canes'?217:name==='bamboo'?191:height;
+      const h=name==='canes'?Math.round(217*w/265):name==='bamboo'?Math.round(191*w/265):height;
       const cv=document.createElement('canvas');cv.width=w;cv.height=h;
       const p=cv.getContext('2d');p.drawImage(atlas,left,top,w,h,0,0,w,h);
       const map=p.getImageData(0,0,w,h),d=map.data;
@@ -497,7 +497,6 @@ window.AutumnIsles=(()=>{
         const i=4*(y*w+x);
         if(!d[i+3])continue;
         const r=d[i],g=d[i+1],b=d[i+2],v=.25*r+.60*g+.15*b;
-        const border=!x||!y||x===w-1||!d[i-1]||!d[i+7]||!d[i-4*w+3]||!d[i+4*w+3];
         let col;
         if(['vase','wheat','rock','urn','flower'].includes(name)){
           // Small props sit one material step below the warm building highlights.
@@ -518,7 +517,6 @@ window.AutumnIsles=(()=>{
         }else{
           col=b>25&&r<225?brush(bark,(v-12)/26):name==='fruit'&&r-g>154?brush(red,(v-24)/22):brush(sun,(v-25)/29);
         }
-        if(border)col=light||v<82?0x372a41:v>154?0x805037:0x493048;
         d[i]=col>>16;d[i+1]=(col>>8)&255;d[i+2]=col&255;
       }
       p.putImageData(lightPixels(map),0,0);pixels.set(name,cv);
@@ -566,7 +564,7 @@ window.AutumnIsles=(()=>{
           box(x-dx,y+dy,dx*2+1,1,ink);
         }
       };
-      for(const [x,y,w,h] of puffs)fill(x,y,w+1,h+1,'#56416b');
+      for(const [x,y,w,h] of puffs)fill(x,y,w+1,h+1,'#9d86ae');
       for(const [x,y,w,h] of puffs)fill(x,y,w,h,'#a699cf');
       for(const [x,y,w,h] of puffs){
         fill(x,y-1,w,Math.max(0,h-1),'#ffd3ac');
@@ -582,7 +580,7 @@ window.AutumnIsles=(()=>{
 
   // Cached at the same two pixels per map unit as the cliffs and rails.
   // The grassy contour rises above the walk line. All solid surfaces meet at y.
-  const edges=new Map(),grassDepth=new Map();
+  const edges=new Map();
   const grass=['#305048','#407245','#579442','#72ab40','#9dc443','#bfd74e','#e5e878'];
   const slab=['#564760','#775861','#966d64','#b1866a','#d5a773','#e8c28c','#ffe1a4'];
   const headroom=24;
@@ -626,7 +624,7 @@ window.AutumnIsles=(()=>{
     const id=y*2048+l;
     if(edges.has(id))return edges.get(id);
     const W=(r-l)*gridSize,random=seedFor(l,y),base=headroom,tufts=[];
-    const profile=grassDepth.get(n),scale=profile.length/W,fall=(stream-l)*gridSize;
+    const fall=(stream-l)*gridSize;
     // Follow the broad existing moss lobes. At their recesses the warm
     // bevel and mortar show through, never as a strip on top of the plants.
     const surface=tile(W,base+8,(box,band,rows)=>{
@@ -641,16 +639,15 @@ window.AutumnIsles=(()=>{
       }
       const ground=new Int8Array(W);
       for(let i=0;i<W;i++){
-        const u=Math.floor((i+.5)*scale),j=flip?profile.length-u-1:u;
-        const d=profile[j];
+        const u=(flip?W-i:i)+n*31;
+        const d=7+6*Math.sin(u*.061)+5*Math.cos(u*.117);
         const phase=i+l-y,roll=Math.sin(phase*.074)+.61*Math.sin(phase*.161)+.38*Math.sin(phase*.41);
         const water=Math.abs(i-fall)<23;
         const lift=water?0:Math.max(0,Math.min(6,Math.round(.7+roll*1.38+Math.min(d,23)*.078)));
         ground[i]=lift;
         const hang=water?0:Math.round(Math.min(8,Math.max(0,(d-8)*1.1+roll)));
         if(hang===8){
-          // Reveal the continuous original overhang in front of the brick.
-          box(i,base,1,8,null);
+          box(i,base,1,8,grass[4]);box(i,base+6,1,2,grass[2]);
         }else if(hang>0){
           box(i,base,1,hang,grass[4]);
           box(i,base+hang-1,1,1,grass[2]);
@@ -732,96 +729,36 @@ window.AutumnIsles=(()=>{
     c.restore();
   }
 
-  // Geometry comes from the three authored cliff silhouettes. The lip of
-  // each island stays on its walk line. Both axes use ONE scale. A tall
-  // centre hidden behind the cloud bank should never show through the row below.
-  const cliffs=new Map();
-  // First continuous row of vegetation in each native cut. The source
-  // contains a few rows of masonry below the old separately drawn paving.
-  const turfRow={0:16,1:17,3:20};
-  // Use the existing shape of each coloured plane to cast a short shadow
-  // and split its sun-facing lip. The contours and alpha stay untouched.
-  function bevels(d,w,h){
-    const base=d.slice(),stride=4*w;
-    for(let y=14;y<h-4;y++)for(let x=4;x<w-4;x++){
-      const k=y*stride+4*x;
-      if(base[k+3]<100)continue;
-      const hi=k-stride*3-8,lo=k+stride*3+8;
-      if(!base[hi+3]||!base[lo+3])continue;
-      const g=base[k+1],tuft=g>base[k+2]+16,overhang=base[hi+1]>base[hi+2]+16;
-      let v=0;
-      if(tuft){
-        if(g>149&&g>base[hi+1]+40)v=18;
-        else if(g>119&&g>base[lo+1]+55)v=-14;
-      }else if(overhang){
-        if(g>45)v=-11;
-      }else if(g>74){
-        if(g>base[hi+1]+26&&g>base[k-stride*2-8+1]+14)v=base[k]>base[k+2]?6:14;
-        else if(g>base[lo+1]+25&&g>base[k+stride*2+4+1]+14)v=-12;
+  // Cut at the moss seams of the five small rocks in the sect ledge.
+  // Short islands show two or three stones. Long walks repeat whole panels.
+  const seams=[0,267,458,733,918,1168];
+  const panels={2:[0,4],3:[0,2,4],4:[0,1,3,4],5:[0,1,2,3,4]};
+  function ledge(c,l,r,y,flip){
+    const [sx,sy,,sh]=source.shelf,span=r-l;
+    const rocks=Math.max(2,Math.round(span/73)),count=Math.ceil(rocks/5);
+    let drawn=0,maxDepth=0;
+    c.save();
+    c.translate(flip?r:l,y);
+    if(flip)c.scale(-1,1);
+    for(let j=0;j<count;j++){
+      const end=Math.round(rocks*(j+1)/count),take=end-drawn;
+      const ids=panels[take],sourceWidth=ids.reduce((sum,id)=>sum+seams[id+1]-seams[id],0);
+      const start=snap(span*drawn/rocks),stop=snap(span*end/rocks);
+      const depth=snap(sh*(stop-start)/sourceWidth);
+      let offset=0;
+      // Preserve both tapered ends. Only join at shallow notches in the moss.
+      for(const id of ids){
+        const u=seams[id],len=seams[id+1]-u;
+        const left=start+snap((stop-start)*offset/sourceWidth);
+        offset+=len;
+        const right=start+snap((stop-start)*offset/sourceWidth);
+        c.drawImage(atlas,sx+u,sy,len,sh,left,0,right-left,depth);
       }
-      if(!v)continue;
-      d[k]+=v;d[k+1]+=v;d[k+2]+=v>0?v*.74:v*.6;
+      maxDepth=Math.max(maxDepth,depth);
+      drawn=end;
     }
-  }
-  function prepareRidges(){
-    const moss=[0x305048,0x407245,0x579442,0x72ab40,0x9dc443,0xbfd74e,0xe5e878];
-    // Cool foundations, with restrained reflected sunlight below the grass.
-    const gneiss=[0x343355,0x47456d,0x585680,0x6a648c,0x817699,0x9884a2,0xa78ba0,0xb88e92,0xca978a,0xd8aa91];
-    for(const n of [0,1,3]){
-      const [sx,sy,w,h]=source['cliff'+n];
-      const cv=document.createElement('canvas');cv.width=w;cv.height=h;
-      const c=cv.getContext('2d');c.drawImage(atlas,sx,sy,w,h,0,0,w,h);
-      const cell=c.getImageData(0,0,w,h),d=cell.data,original=d.slice();
-      // Measure the unlit overhang, before shading flattens adjacent colours.
-      const lip=new Uint8Array(w);
-      for(let x=0;x<w;x++){
-        for(let j=0;j<64;j++){
-          const i=4*((turfRow[n]+j)*w+x);
-          if(!original[i+3]||original[i+1]<=original[i+2]+18||original[i+1]<original[i]*.68)break;
-          lip[x]++;
-        }
-      }
-      grassDepth.set(n,lip);
-      for(let y=10;y<h;y++)for(let x=0;x<w;x++){
-        const i=(y*w+x)*4;
-        if(!d[i+3])continue;
-        const r=d[i],g=d[i+1],b=d[i+2],v=(r*2+g*3+b)/6;
-        let color;
-        if(g>b+18&&g>r*.68){
-          const q=Math.min(6,Math.max(0,Math.floor((v-30)/32)));
-          color=moss[q];
-          // A broken, sun-facing rim on the existing strands of moss.
-          if(y>12&&q>=2&&x>2&&original[i-8+1]<g-35)color=moss[Math.min(6,q+1)];
-
-        }else{
-          const q=v<40?0:v<57?1:v<71?2:v<96?3:v<119?4:v<134?5:v<163?6:v<178?7:v<210?8:9;
-          color=gneiss[q];
-          // Fine facets on the lit side only. Use neighbouring coverage,
-          // so the highlights turn with the natural joint lines.
-          if(x>2&&y>18&&q>=4&&d[i-8+3]&&original[i-8]<r-28)color=gneiss[Math.min(9,q+1)];
-        }
-        d[i]=color>>16;d[i+1]=(color>>8)&255;d[i+2]=color&255;
-      }
-      // Merge isolated one-tone flecks into an existing neighbouring tone.
-      // Keep the original silhouette, all large facets and the fine moss edges.
-      const data=new Uint32Array(d.buffer),before=data.slice();
-      for(let i=11*w+1;i<data.length-w-1;i++){
-        if(d[i*4+3]!==255)continue;
-        const a=before[i-1],b=before[i+1],e=before[i-w],f=before[i+w];
-        const same=a===b&&(b===e||b===f)?a:e===f&&(a===e||b===e)?e:0;
-        if(same&&Math.abs((same&255)-(data[i]&255))<32)data[i]=same;
-      }
-      bevels(d,w,h);
-      const face=document.createElement('canvas');face.width=w;face.height=h-turfRow[n];
-      face.getContext('2d').putImageData(lightPixels(cell),0,-turfRow[n]);
-      cliffs.set(n,face);
-    }
-  }
-  function ledge(c,l,r,y,n,flip){
-    const im=cliffs.get(n),w=r-l,scale=w/im.width;
-    const depth=snap(im.height*scale);
-    place(c,im,l,y,w,depth,flip);
-    return depth;
+    c.restore();
+    return maxDepth;
   }
 
   function create(lots){
@@ -914,20 +851,19 @@ window.AutumnIsles=(()=>{
         const margin=Math.max(w*.30,1.86*h-.45*w);
         if(!within(v,l-margin,r+margin,y-headroom/gridSize,y+Math.max(h*1.5,drop||0)))continue;
         c.imageSmoothingEnabled=false;
-        const depth=ledge(c,l,r,y,n,flip);
+        const depth=ledge(c,l,r,y,flip);
         const turf=grassLine(l,r,y,n,flip,stream);
         c.drawImage(turf.surface,l,y-headroom/gridSize,w,turf.surface.height/gridSize);
         drawTufts(c,turf.tufts,l,y,wind,v);
-        if(stream)water(c,stream-11,y,22,Math.min(drop,h*1.09),t);
-        const cloudHeight=Math.min(h,Math.max(depth*1.1,h*.59));
+        const cloudHeight=Math.min(h*.7,depth*1.55);
         const phase=t*.155+l*.043,delta=Math.round(Math.sin(phase)*w*.045);
-        // Clouds cross the lower rock face. Keep the upper ledge and the
-        // waterfall mouth clear. Two offset banks hide the hanging point.
+        // Keep the small rock silhouettes clear above the passing mist.
         const low=y===G;
-        const reach=Math.max(w*1.45,3.60*cloudHeight);
+        const reach=Math.max(w*1.13,3.60*cloudHeight);
         c.imageSmoothingEnabled=false;
-        sprite(c,'fog'+(n%2),(l+r-reach)*.5+delta,y+cloudHeight*(low?.30:.29),reach,cloudHeight*.67,flip);
-        sprite(c,'fog2',(l+r-reach*.96)*.5-delta,y+cloudHeight*(low?.42:.50),reach*.96,cloudHeight*.65,!flip);
+        sprite(c,'fog'+(n%2),(l+r-reach)*.5+delta,y+depth*.77,reach,cloudHeight*.67,flip);
+        sprite(c,'fog2',(l+r-reach*.96)*.5-delta,y+depth*(low?.96:1.12),reach*.96,cloudHeight*.65,!flip);
+        if(stream)water(c,stream-11,y,22,Math.min(drop,h*1.09),t);
       }
       c.imageSmoothingEnabled=false;
       for(const [key,x,y,w,h,flip] of trees)if(within(v,x-w*.57-5,x+w*.57+5,y-h-5,y+2))tree(c,key,x,y,w,h,flip,wind);

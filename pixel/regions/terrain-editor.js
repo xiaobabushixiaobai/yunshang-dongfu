@@ -69,7 +69,7 @@
       function trace(line,color,active){
         if(!line.length)return;
         ctx.beginPath();line.forEach(([x,y],i)=>i?ctx.lineTo(x,y):ctx.moveTo(x,y));
-        ctx.lineWidth=active?7:5;ctx.strokeStyle='#18342f';ctx.stroke();
+        ctx.lineWidth=active?7:5;ctx.strokeStyle='#66887d';ctx.stroke();
         ctx.lineWidth=active?4:2.5;ctx.strokeStyle=color;ctx.stroke();
         if(active)for(const [x,y] of line){ctx.beginPath();ctx.arc(x,y,5,0,Math.PI*2);ctx.fillStyle=color;ctx.fill();}
       }

@@ -59,7 +59,7 @@ const gameViewport = (() => {
 </script>
 <title>云上洞府 · 仙楼七域 · Build 178</title>
 <link rel="icon" type="image/webp" href="pixel/edition176/front.webp">
-<link rel="stylesheet" href="pixel/edition178/title-screen.css">
+<link rel="stylesheet" href="pixel/edition178/title-dawn.css">
 <style>
   :root{
     --bg:#070a12; --panel:rgba(17,24,38,.92); --line:rgba(125,170,220,.20);
@@ -1312,38 +1312,11 @@ html[data-preparing] body>:not(#titleScreen),html[data-preparing] #titleChoices 
 #assetBackground[hidden],#assetBackground button[hidden] {display:none}
 </style>
 <dialog id="titleScreen" open aria-labelledby="gameTitle" lang="zh-CN">
-  <img class="title-painting" src="pixel/edition178/title-landscape.webp" alt="戴斗笠的旅人遥望云山间的洞府">
-  <div class="title-frame" aria-hidden="true"></div>
+  <img class="title-painting" fetchpriority="high" src="pixel/edition178/title-dawn.webp" alt="晨光中，斗笠旅人遥望云上洞府">
+  <div class="title-frame" aria-hidden="true"><i class="title-fire" style="--x:94.4%;--y:64.8%;--delay:-0s;--time:3s"></i><i class="title-fire" style="--x:43.3%;--y:51.3%;--delay:-0.34s;--time:3s"></i><i class="title-fire" style="--x:50.3%;--y:51.5%;--delay:-0.68s;--time:3s"></i><i class="title-fire" style="--x:58.4%;--y:51.3%;--delay:-1.02s;--time:3s"></i><i class="title-fire" style="--x:70.6%;--y:51.3%;--delay:-1.36s;--time:3s"></i><i class="title-fire" style="--x:83.2%;--y:49.5%;--delay:-1.7000000000000002s;--time:3s"></i><i class="title-fire" style="--x:59.1%;--y:39.5%;--delay:-2.04s;--time:3s"></i><i class="title-fire" style="--x:69.4%;--y:39.5%;--delay:-2.3800000000000003s;--time:3s"></i><i class="title-fall" style="--x:57.67%;--y:60%;--delay:-0s;--time:2s"></i><i class="title-fall" style="--x:58.12%;--y:60%;--delay:-0.51s;--time:2s"></i><i class="title-fall" style="--x:58.8%;--y:60%;--delay:-1.02s;--time:2s"></i><i class="title-fall" style="--x:59.5%;--y:60%;--delay:-1.53s;--time:2s"></i><i class="title-fall" style="--x:60%;--y:60%;--delay:-2.04s;--time:2s"></i><i class="title-leaf" style="--x:65.6%;--y:6%;--delay:-0s;--time:10s"></i><i class="title-leaf" style="--x:90%;--y:3%;--delay:-3.6s;--time:11s"></i><i class="title-leaf" style="--x:78%;--y:13%;--delay:-7.2s;--time:12s"></i><i class="title-leaf" style="--x:97%;--y:14%;--delay:-10.8s;--time:10s"></i><i class="title-leaf" style="--x:84%;--y:10%;--delay:-14.4s;--time:11s"></i><i class="title-leaf" style="--x:94%;--y:4%;--delay:-18s;--time:12s"></i><i class="title-glint" style="--x:64.1%;--y:25.5%;--delay:-0s;--time:5s"></i><i class="title-glint" style="--x:57.4%;--y:30%;--delay:-0.83s;--time:5s"></i><i class="title-glint" style="--x:49.2%;--y:42.1%;--delay:-1.66s;--time:5s"></i><i class="title-glint" style="--x:74.3%;--y:41.4%;--delay:-2.4899999999999998s;--time:5s"></i><i class="title-glint" style="--x:94.4%;--y:54.3%;--delay:-3.32s;--time:5s"></i><i class="title-glint" style="--x:59.5%;--y:59.1%;--delay:-4.1499999999999995s;--time:5s"></i></div>
   <main class="title-content">
-    <h1 id="gameTitle" aria-label="云上洞府">
-      <svg viewBox="0 0 416 106" aria-hidden="true">
-        <defs>
-          <linearGradient id="titleInk" x2="0" y2="1">
-            <stop stop-color="#101f1b"/><stop offset=".6" stop-color="#1d4039"/><stop offset="1" stop-color="#32584b"/>
-          </linearGradient>
-        </defs>
-        <g fill="url(#titleInk)">
-          <path d="M20 26Q38 27 63 17Q70 15 79 21Q82 25 72 25L33 33Q27 33 20 26M2 49Q17 51 69 39Q77 36 87 40L93 45Q91 47 75 46Q44 48 17 57Q10 58 2 49"/>
-          <path d="M40 49L51 51Q54 53 47 59L25 79L69 72L29 85L18 91Q10 82 15 80Q25 76 39 55ZM56 61Q83 69 82 84Q80 94 74 88Q64 71 56 61"/>
-          <path d="M133 11Q143 9 152 17L150 27L147 79L138 80Q141 58 139 25Q139 17 133 11M146 46Q160 43 167 39Q174 38 181 43Q184 47 172 48Q154 52 146 49M94 83Q112 84 161 77L179 73Q191 75 194 82Q193 84 183 83Q148 81 107 91Q101 91 94 83"/>
-          <path d="M197 14Q219 15 216 28Q213 34 207 26ZM192 37Q214 39 209 51Q206 56 202 50ZM192 78L201 78L220 45L209 81Q208 96 201 90ZM220 22Q233 24 232 31L229 85Q228 99 222 87Q220 82 222 63Q224 31 220 22M225 24Q243 22 268 16L275 13Q290 18 285 25L283 37L284 84Q284 96 275 99Q271 91 259 84L273 85Q277 68 274 23L270 22L235 29Z"/>
-          <path d="M232 40L256 33Q263 31 268 37Q265 40 243 44Q237 45 232 40M235 51L241 52L258 47Q270 49 266 54L261 66Q267 70 256 70L245 72Q239 82 238 69ZM244 57L245 66L255 64L257 54Z" fill-rule="evenodd"/>
-          <path d="M332 6Q350 6 350 15Q348 23 342 20ZM308 24Q327 25 363 17Q373 14 381 21Q385 25 368 25Q342 26 318 31L312 30ZM304 22Q318 26 316 35Q315 80 286 95Q304 73 306 37ZM333 32Q345 35 341 40L331 53Q335 55 334 62L332 92Q328 101 324 88L326 59Q320 65 308 70Q331 44 333 32"/>
-          <path d="M337 55Q355 51 372 45Q381 43 386 49Q384 51 377 51L345 59Q342 59 337 55M353 30Q368 31 367 38L366 46L368 85Q369 95 359 101Q356 94 344 87L358 88Q360 80 357 39ZM338 63Q353 64 352 75Q349 81 343 73Z"/>
-        </g>
-        <g transform="translate(391 52) rotate(3)">
-          <rect width="22" height="41" rx="4" fill="#a83d25"/>
-          <rect x="2" y="2" width="18" height="37" rx="3" fill="none" stroke="#ffd09c"/>
-          <path d="M6 8H16M5 13H17M11 8Q11 17 5 19M11 13L17 19M6 24V27H16V24M11 22V27M5 36L6 30H15L16 36H18M8 32L13 36M13 32L8 36" fill="none" stroke="#ffebc5" stroke-width="1.5"/>
-        </g>
-      </svg>
-    </h1>
-    <div class="title-rule" aria-hidden="true">
-      <svg viewBox="0 0 320 26" fill="none" stroke="currentColor">
-        <path d="M0 15H112Q142 15 143 8Q142 2 136 7Q134 12 141 12H153M320 15H208Q178 15 177 8Q178 2 184 7Q186 12 179 12H167M122 18Q145 18 151 13L160 3L169 13Q175 18 198 18M144 22Q154 22 160 17Q166 22 176 22"/>
-        <path d="M160 7L164 12L160 16L156 12Z" fill="currentColor"/>
-      </svg>
-    </div>
+    <h1 id="gameTitle" aria-label="云上洞府"></h1>
+    <div class="title-rule" aria-hidden="true"></div>
     <div id="assetPreparation" role="region" aria-label="游戏资源准备">
       <p role="status">正在读取资源清单</p>
       <progress aria-label="游戏资源加载进度"></progress><output aria-live="off"></output>
@@ -1351,9 +1324,9 @@ html[data-preparing] body>:not(#titleScreen),html[data-preparing] #titleChoices 
       <button type="button" id="enterEarly" hidden>先进入游戏 · 后台继续加载</button>
     </div>
     <nav id="titleChoices" aria-label="主菜单">
-      <button type="button" id="titleNew" disabled><svg aria-hidden="true" viewBox="0 0 32 32"><circle cx="20" cy="8" r="3"/><path d="M2 24L13 7L20 19L24 14L30 24M8 16L13 13L16 15M3 26H29M12 23L18 16"/></svg>新游戏</button>
-      <button type="button" id="titleContinue" disabled><svg aria-hidden="true" viewBox="0 0 32 32"><path d="M6 5H27Q24 5 24 9V25Q24 28 21 28H5Q2 28 2 23H18Q18 28 21 28M6 23V8Q6 4 10 5M12 10H19M12 14H19M12 18H16M27 5Q30 5 30 10H25"/></svg>继续游戏<small id="titleSaveInfo"></small></button>
-      <button type="button" id="titleSettings" disabled><svg aria-hidden="true" viewBox="0 0 32 32"><circle cx="16" cy="16" r="5"/><path d="M16 2L20 7L26 6L25 12L30 16L25 20L26 26L20 25L16 30L12 25L6 26L7 20L2 16L7 12L6 6L12 7Z"/></svg>设置</button>
+      <button type="button" id="titleNew" disabled><svg aria-hidden="true" viewBox="0 0 16 16"><path fill-rule="evenodd" d="M2 13V12H3V10H4V8H5V6H6V4H8V6H9V8H10V9H11V7H13V9H14V11H15V13ZM10 2H13V3H14V5H13V6H10V5H9V3H10ZM4 14H14V15H4Z"/></svg>新游戏</button>
+      <button type="button" id="titleContinue" disabled><svg aria-hidden="true" viewBox="0 0 16 16"><path fill-rule="evenodd" d="M2 1H13V2H14V4H13V13H12V14H2V13H1V11H3V4H1V2H2ZM4 3V11H10V12H12V3ZM5 5H10V6H5ZM5 7H9V8H5Z"/></svg>继续游戏<small id="titleSaveInfo"></small></button>
+      <button type="button" id="titleSettings" disabled><svg aria-hidden="true" viewBox="0 0 16 16"><path fill-rule="evenodd" d="M6 1H10V3H12V2H13V3H14V5H13V6H15V10H13V11H14V13H13V14H11V13H10V15H6V13H5V14H3V13H2V11H3V10H1V6H3V5H2V3H3V2H5V3H6ZM7 5V6H6V7H5V9H6V10H7V11H9V10H10V9H11V7H10V6H9V5Z"/></svg>设置</button>
     </nav>
     <div id="assetBackground" hidden><span></span><button type="button" hidden>继续下载</button></div>
     <section id="titleConfirm" hidden aria-labelledby="titleConfirmText">
@@ -10610,7 +10583,7 @@ function drawEstateArt(c,role,level,anchor,flip=false,alpha=1,scale=1){
   function drawHandles(p) {
     for (const h of HANDLES) {
       const [hx, hy] = handlePos(p, h);
-      ctx.fillStyle = '#ffc27a'; ctx.strokeStyle = '#1a2334'; ctx.lineWidth = 2;
+      ctx.fillStyle = '#ffc27a'; ctx.strokeStyle = '#975638'; ctx.lineWidth = 2;
       rr(ctx, hx - 5, hy - 5, 10, 10, 2); ctx.fill(); ctx.stroke();
     }
   }

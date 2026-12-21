@@ -480,12 +480,12 @@ window.CourtRegions=(()=>{
   'use strict';
 // Draw at the same surface used by walks and by the portal/NPC anchors.
   const colors={
-    tianlan:['#47324f','#99717b','#e6b679','#fff1bd'],
-    grove:['#303446','#536839','#aec344','#ffe982'],
-    moon:['#233751','#397877','#94c5ac','#fff1b1'],
-    night:['#322342','#6b4566','#c48161','#ffcf7d'],
-    snow:['#293663','#5082bd','#a4def8','#fff8e8'],
-    lava:['#291f3d','#6f354e','#d16432','#ffbc49']
+    tianlan:['#815263','#99717b','#e6b679','#fff1bd'],
+    grove:['#52633c','#536839','#aec344','#ffe982'],
+    moon:['#42676f','#397877','#94c5ac','#fff1b1'],
+    night:['#664567','#6b4566','#c48161','#ffcf7d'],
+    snow:['#495e94','#5082bd','#a4def8','#fff8e8'],
+    lava:['#713f51','#6f354e','#d16432','#ffbc49']
   };
   function balustrade(c,l,r,y,dir,h=20){
     const count=Math.max(1,Math.round((r-l)/51)),pal=colors[dir],top=y-h;
