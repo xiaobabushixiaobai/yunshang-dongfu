@@ -12098,7 +12098,7 @@ function previewCourt(c,p){
     const end=target?(start.y===target.y?target.top:target.y):p.y;
     const count=Math.max(1,Math.round(Math.abs(end-start.y)/23));
     c.save();c.globalAlpha=target?.9:.34;
-    for(let i=0;i<count;i++)DongfuHomeDetails.cloudStep(c,start.x,start.y+(end-start.y)*(i+.5)/count,51,i%3);
+    for(let i=0;i<count;i++)DongfuHomeDetails.cloudStep(c,start.x,start.y+(end-start.y)*(i+.5)/count,51,i%3,true);
     c.restore();markCourt(c,{x:start.x,y:end},target);
   }else if(yardTab==='move'||yardTab==='looks'){
     const s=buildingAt(p);if(!s)return;

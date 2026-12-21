@@ -44,9 +44,10 @@
   sheet.src='pixel/regions/cloud-steps.webp';
   // Layers behind the cloak and just in front of the boots use the stair ink.
   function rideCloud(c,x,y,height,face,phase,amount,front){
-    if(amount<=0||!cloudSprites.length)return;
+    if(amount<=0)return;
+    const cloudSprites=AutumnIsles.courtClouds;
     const wave=Math.sin(phase*Math.PI*2);
-    c.save();c.translate(x,y);c.scale(face*height,height);
+    c.save();c.translate(x,y);c.scale(face*height,height);c.imageSmoothingEnabled=false;
     c.globalAlpha*=amount;
     if(!front){
       for(let i=0;i<3;i++){
@@ -61,7 +62,12 @@
     }
     c.restore();
   }
-  function cloudStep(c,x,y,width,variant){
+  function cloudStep(c,x,y,width,variant,world=false){
+    if(world){
+      const im=AutumnIsles.courtClouds[variant%3],w=width*1.06,h=w*im.height/im.width;
+      c.save();c.imageSmoothingEnabled=false;
+      c.drawImage(im,x-w/2,y-width*.045,w,h);c.restore();return;
+    }
     if(!cloudSprites.length)return;
     const i=variant>=3?(variant===3?3:4+variant%2):variant;
     c.drawImage(cloudSprites[i],x-width*.53,y-width*.045,width*1.06,width*.315);
@@ -122,7 +128,7 @@
         cloudStep(c,x+width*.43,y+width*.04,width*.35,5);
       }
       c.globalAlpha=alpha*(tip?.9:.98);
-      cloudStep(c,x,y,width,variant+(contrast?3:0));
+      cloudStep(c,x,y,width,variant+(contrast?3:0),region==='world');
     }
     c.restore();
   }
