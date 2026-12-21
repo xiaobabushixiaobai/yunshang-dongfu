@@ -141,7 +141,7 @@ window.DongfuEstateLife=(()=>{
     c.save();c.translate(x,y);
     c.beginPath();c.arc(0,0,r,0,Math.PI*2);c.clip();
     const mist=c.createRadialGradient(0,0,0,0,0,r);
-    mist.addColorStop(0,'#f5f1df');mist.addColorStop(.78,'#dce3dc');mist.addColorStop(1,'#c1d0cc');
+    mist.addColorStop(0,'#bcfff0');mist.addColorStop(.78,'#00acb9');mist.addColorStop(1,'#02465a');
     c.fillStyle=mist;c.fillRect(-r,-r,2*r,2*r);
     // Pivot at the painted eye, not at the centre of the export bounds.
     const size=r*(.26+.72*q);

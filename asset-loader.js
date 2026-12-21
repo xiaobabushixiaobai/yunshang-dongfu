@@ -92,6 +92,7 @@ window.DongfuReady = (async () => {
   // The normal path still prepares everything. Early entry needs a controlling worker,
   // all executable files, the opening illustrations, actors and map previews.
   function priority(name) {
+    if (name.startsWith('pixel/autumn/')) return 0;
     if (/\.(js|css|ogg)$/.test(name) || name === 'index.html' ||
         /^pixel\/(edition178\/(prologue\/|title-|elder-sword|sequences\/)|sect\/tianlan\/|regions\/terrain-|ui\/|edition176\/front)/.test(name)) return 0;
     if (/^pixel\/regions\/(tiles\/(sect-island|courtyard-v6)\/|estate-buildings\/\w+-0\.webp)/.test(name)) return 1;

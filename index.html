@@ -10238,6 +10238,7 @@ for(const id of ['decorGroups','furnitureShelf'])$(id).addEventListener('wheel',
   const backdrop=sky&&getImg('courtSky:'+sky,yard.skyPath(sky));
   DongfuHomeTerrain.paint(c,view,time,worldSeason(),{homeBuildings,levels:estate.levels,altarLevel,skyImage:backdrop&&usable(backdrop)?backdrop:null},paintHomeOverlay);
     DongfuHomeDetails.drawCloudSteps(c,'world');
+    if(!live)DongfuHomeTerrain.front(c,view);
     c.restore();
   }
   function paintHomeOverlay(c,{homeBuildings}){
@@ -11077,8 +11078,8 @@ function drawEstateArt(c,role,level,anchor,flip=false,alpha=1,scale=1){
     if(homeTour.pose)drawTourRiders(homeTour.pose);else drawPlayer();
     if(usesIllustratedHome()){
       const v={x:cam.x,y:cam.y,w:CAM_W,h:CAM_H};
-      CourtScenery.paint(ctx,2,v);
-      CourtScenery.paint(ctx,1,v);
+      DongfuHomeTerrain.front(ctx,v);
+
     }else CourtRegions.front(ctx);
     if(altarMeditating&&altarCharge>0&&realmExp<realmNeed()&&!reduceSwordMotion.matches)
       DongfuEstateLife.absorb(ctx,player.x+player.w/2,player.y+player.h-13,ambientTime,HERO_DRAW_H);
@@ -12984,7 +12985,7 @@ $('sceneryToggle').onclick=()=>setSceneryMode(!sceneryOpen);
   function savedAltar(){
     try{
       const p=JSON.parse(localStorage.getItem(altarStorage));
-      const stock=[3,4,5,6,7,8].map(v=>DongfuHomeTerrain.previousFor(v).sites.terrace);
+      const stock=[3,4,5,6,7,8,12].map(v=>DongfuHomeTerrain.previousFor(v).sites.terrace);
       if(p&&Number.isFinite(p.x)&&Number.isFinite(p.y)&&p.x>=0&&p.x<=1920&&p.y>=0&&p.y<=1080 && !stock.some(old=>p.x===old.x&&p.y===old.y))return p;
     }catch{}
     const {x,y}=DongfuHomeTerrain.sites.terrace;

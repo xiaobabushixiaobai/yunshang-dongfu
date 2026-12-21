@@ -174,12 +174,36 @@
       if(!shift)return obj;
       const {old,next}=shift;
       const supported=platforms.some(p=>p.y===next.y&&p.x<=x&&x<=p.x+p.w);
-      return {...obj,x:supported?obj.x:next.x+(x-old.x)*next.w/old.w-dx,y:obj.y+next.y-old.y};
+      return {...obj,x:supported?obj.x:next.x+(x-old.x)*next.w/old.w-dx,y:obj.y+(previous.version===12?terrain.ground(x,old.y):next.y)-old.y};
     };
     let {estate,player}=data;
     if(Array.isArray(estate?.scenery))estate={...estate,scenery:estate.scenery.map(item=>anchor(item))};
     if(player&&(!player.area||player.area==='world')&&!player.indoor&&!player.sword)player=anchor(player,14,44);
-    return {...data,platforms,estate,player,homeLayoutVersion:terrain.version};
+    const fresh=home.geometry();
+    const pen=estate?.court?.nursery;
+    if(pen){
+      const standard=previous.nurseryDoor||terrain.previous.nurseryDoor;
+      const nursery=close(pen.x,standard.x)&&close(pen.y,standard.y)?{...pen,...terrain.nurseryDoor}:anchor(pen);
+      estate={...estate,court:{...estate.court,nursery}};
+    }
+    const buildings=data.buildings?.map(b=>{
+      const role=b.key===home.baguaKey?'bagua':home.siteOf(b),p=previous.sites[role];
+      const to=fresh.buildings.find(item=>item.key===b.key);
+      if(!p||!to)return b;
+      const base=role==='bagua'?{...p.rect,y:p.y-p.rect.h*1424/1440}:p.rect;
+      if(['x','y','w','h'].every(k=>close(b[k],base[k])))return {...b,x:to.x,y:to.y,link:to.link};
+      return anchor(b,b.w/2,role==='bagua'?b.h*1424/1440:b.h);
+    });
+    const old=data.cultivationAltar;
+    const cultivationAltar=old&&close(old.x,previous.sites.terrace.x)&&close(old.y,previous.sites.terrace.y)
+      ?{...old,x:terrain.sites.terrace.x,y:terrain.sites.terrace.y}:anchor(old);
+    const nodes=data.nodes?.map(node=>{
+      if(node.pid!==71054||node.once)return node;
+      const deck=terrain.decks.find(d=>d.id===node.pid);
+      return {...node,off:terrain.isletOffset(deck)};
+    });
+    return {...data,platforms,buildings,estate,player,nodes,cultivationAltar,homeLayoutVersion:terrain.version};
+
   }
   function moveToIllustration(data) {
     if(!data || data.homeLayoutVersion>=terrain.version)return data;

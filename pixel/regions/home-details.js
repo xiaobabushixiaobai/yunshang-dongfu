@@ -144,7 +144,7 @@
     return mask;
   }
   function drawGroundedSprite(c,im,w,h,sill,flip,name,clock,charge,gathering,center){
-    c.imageSmoothingEnabled=true;
+    c.imageSmoothingEnabled=!/^(court\/)?(gate|home|alchemy|forge|farm|nursery|terrace|bagua)-?[0-9]$/.test(name);
     c.imageSmoothingQuality='high';
     const m=buildingMask(im),px=m.pad*w/m.w,py=m.pad*h/m.h;
     // On the ice dwelling the bridge ends above the export's transparent
