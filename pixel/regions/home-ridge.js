@@ -123,7 +123,7 @@ window.AutumnIsles=(()=>{
   const source={"cliff0":[1,1,1212,396],"cliff1":[1216,1,1212,401],"cliff3":[2431,1,1212,399],"cliff2":[1,405,2152,703],"fog0":[2156,405,1631,264],"fog1":[1,1111,1629,262],"fog2":[1633,1111,1622,157],"straight":[3258,1111,190,227],"tier":[3451,1111,148,194],"fruit":[3602,1111,142,166],"sun":[1,1376,175,188],"red":[179,1376,223,198],"twin":[405,1376,159,210],"canes":[567,1376,265,253],"bamboo":[835,1376,265,226],"lamp":[1103,1376,58,80],"pillar":[1164,1376,72,98],"vase":[1239,1376,60,57],"wheat":[1302,1376,128,110],"rock":[1433,1376,129,82],"cranes":[1565,1376,130,112],"span":[1698,1376,176,66],"urn":[1877,1376,60,56],"flower":[1940,1376,85,47]};
   const atlas=new Image(),sky=new Image();
   let loading,ready=false;
-  const light=[0,1,2,3,5,6,7,8,9,10,11,12,14,15,16,17,18,19,20,21,23,24,25,26,27,28,29,31,32,33,34,35,36,37,38,40,41,42,43,44,45,46,47,49,50,51,52,53,54,55,56,58,59,60,61,62,63,64,66,67,68,69,70,71,72,73,75,76,77,78,79,80,81,82,84,85,86,87,88,89,90,92,93,94,95,96,97,98,99,101,102,103,104,105,106,107,108,110,111,112,113,114,115,116,118,119,120,121,122,123,124,125,127,128,129,130,131,132,133,134,136,137,138,139,140,141,142,144,145,146,147,148,149,150,151,153,154,155,156,157,158,159,160,162,163,164,165,166,167,168,169,171,172,173,174,175,176,177,179,180,181,182,183,184,185,186,188,189,190,191,192,193,194,195,197,198,199,200,201,202,203,205,206,207,208,209,210,211,212,214,215,216,217,218,219,220,221,223,224,225,226,227,228,229,231,231,231,232,232,233,233,234,234,235,235,236,236,237,237,238,238,239,239,240,240,241,241,242,242,243,243,243,244,244,245,245,246,246,247,247,248,248,249,249,250,250,251,251,252,252,253,253,254,254,255,255];
+  const light=[0,1,2,3,4,4,5,6,7,8,9,10,11,12,12,13,14,15,16,17,18,19,20,20,21,22,23,24,25,26,27,28,28,29,30,31,32,33,34,34,35,36,37,37,38,39,40,41,41,42,43,44,44,45,46,47,48,48,49,50,51,51,52,53,54,55,55,56,57,58,58,59,60,61,62,63,64,65,66,67,68,69,70,71,72,73,74,75,76,77,78,79,80,80,81,82,83,84,85,86,87,88,89,90,91,92,93,94,95,96,97,98,99,100,101,102,104,105,106,107,108,109,110,111,113,114,115,116,117,118,119,120,122,123,124,125,126,127,128,129,131,132,133,134,135,136,137,138,140,141,142,143,144,145,146,147,148,149,150,152,153,154,155,156,157,158,159,160,161,162,163,164,166,167,168,169,170,171,172,173,174,175,176,177,178,179,181,182,183,184,185,186,187,188,189,190,191,192,194,195,196,197,198,199,200,201,202,203,205,206,207,208,209,210,211,212,213,214,215,217,218,219,220,221,222,223,224,225,226,227,228,229,231,232,233,234,235,236,237,238,239,240,241,242,243,244,245,246,248,249,250,251,252,253,254,255];
   function lightPixels(frame){
     const d=frame.data;
     for(let i=0;i<d.length;i+=4){
@@ -138,11 +138,25 @@ window.AutumnIsles=(()=>{
     return cv;
   }
   function lightSky(){
+    // Preserve the cool blue openings and warm rays in the original sky.
+    // Apply once on load, independently of buildings, actors and interface.
+    const [red,green,blue]=[[29,29,30,30,30,31,31,32,32,32,33,33,33,34,34,35,35,35,36,36,36,37,37,38,38,38,39,39,39,40,40,41,41,41,42,42,42,43,43,44,44,44,45,45,45,46,46,47,47,47,48,48,48,49,49,50,50,50,51,51,51,52,52,52,53,53,54,54,54,55,55,55,56,56,57,57,57,58,58,58,59,59,60,60,60,61,61,61,62,62,63,63,63,64,64,64,65,65,66,66,66,67,67,67,68,68,69,69,69,70,70,70,71,71,72,72,72,73,73,73,73,74,74,74,74,74,75,75,75,75,75,75,76,76,76,76,76,77,77,77,77,77,78,78,78,78,78,78,79,79,79,79,79,80,80,80,81,81,82,83,83,84,85,85,86,87,87,88,89,90,90,91,92,92,93,94,94,95,96,96,97,99,101,102,104,106,108,110,111,113,115,117,118,120,122,124,126,127,129,131,133,135,138,140,142,144,146,149,151,153,155,157,159,162,164,166,168,171,173,175,178,180,182,185,187,189,192,194,196,199,201,204,207,211,214,217,220,223,227,230,233,234,236,237,239,240,242,243,245,246,248,249,251,252,254,255],[42,42,43,43,44,44,45,45,45,46,46,47,47,48,48,48,49,49,50,50,50,51,51,52,52,53,53,53,54,54,55,55,56,56,56,57,57,58,58,59,59,59,60,60,61,61,61,62,62,63,63,64,64,64,65,65,66,66,67,67,67,68,68,69,69,70,70,70,71,71,72,72,73,73,73,74,74,75,75,75,76,76,77,77,78,78,78,79,79,80,80,81,81,81,82,82,83,83,84,84,84,85,85,86,86,86,87,87,88,88,89,89,89,90,90,91,91,92,92,93,93,94,95,96,96,97,98,98,99,100,100,101,102,103,103,104,105,105,106,107,107,108,109,110,110,111,112,112,113,114,114,115,116,117,117,118,119,120,121,122,123,124,126,127,128,129,130,131,132,133,134,135,136,137,139,140,141,142,143,144,145,146,148,149,150,151,153,154,155,156,158,159,160,161,163,164,165,166,168,169,170,172,173,175,176,177,179,180,181,183,184,186,187,188,190,191,192,193,195,196,197,198,199,201,202,203,204,205,207,208,209,210,211,212,213,215,216,217,218,219,220,221,223,224,225,226,228,229,230,231,233,234,235,236,238,239],[83,84,84,85,85,86,87,87,88,88,89,90,90,91,92,92,93,93,94,95,95,96,96,97,98,98,99,99,100,101,101,102,103,103,104,104,105,106,106,107,107,108,109,109,110,110,111,112,112,113,114,114,115,115,116,117,117,118,118,119,120,120,121,121,122,123,123,124,124,125,126,126,127,128,128,129,129,130,131,131,132,132,133,134,134,135,135,136,137,137,138,139,139,140,140,141,142,142,143,143,144,145,145,146,146,147,148,148,149,150,150,151,151,152,153,153,154,154,155,156,156,157,158,159,159,160,161,161,162,163,163,164,165,166,166,167,168,168,169,170,170,171,172,173,173,174,175,175,176,177,177,178,179,180,180,181,182,183,184,184,185,186,187,188,189,189,190,191,192,193,194,194,195,196,197,198,199,199,200,201,202,203,203,204,205,205,206,207,207,208,209,210,210,211,212,212,213,214,214,215,216,216,217,217,218,218,219,220,220,221,221,222,222,223,223,224,224,224,225,225,225,225,225,226,226,226,226,226,227,227,227,225,222,220,217,215,212,210,207,205,202,202,202,202,202,202,202,202,201,201,201,201,201,201,201,201]];
     for(const key of ['sky','fog0','fog1','fog2']){
       const [x,y,w,h]=source[key]||[0,0,sky.naturalWidth,sky.naturalHeight];
       const cv=document.createElement('canvas');cv.width=w;cv.height=h;
-      cv.getContext('2d').drawImage(key==='sky'?sky:atlas,x,y,w,h,0,0,w,h);
-      pixels.set(key,lightTile(cv));
+      const ctx=cv.getContext('2d');
+      ctx.drawImage(key==='sky'?sky:atlas,x,y,w,h,0,0,w,h);
+      const frame=ctx.getImageData(0,0,w,h),d=frame.data;
+      for(let i=0;i<d.length;i+=4){
+        if(!d[i+3])continue;
+        const r=d[i],g=d[i+1],b=d[i+2],shade=(r+2*g+b)>>2;
+        const sun=Math.min(1,Math.max(0,(r-g)/36));
+        const clear=Math.min(1,Math.max(0,(g-r-20)/17));
+        d[i]=red[shade]+22*sun-33*clear;
+        d[i+1]=green[shade]+14*clear-6*sun;
+        d[i+2]=blue[shade]+23*clear-16*sun;
+      }
+      ctx.putImageData(frame,0,0);pixels.set(key,cv);
     }
   }
   function prepare(){
@@ -249,8 +263,8 @@ window.AutumnIsles=(()=>{
       const g=c.createLinearGradient(0,0,0,h);
       g.addColorStop(0,color);g.addColorStop(stop,color);g.addColorStop(1,color+'00');return g;
     };
-    const shine=fades('#eef7f6',.58);
-    for(const [i,dx,color] of [[0,22,'#68a5d0'],[1,4,'#9cd4ee'],[6,2,'#d5ecf3'],[11,10,'#82c4ef'],[12,5,'#badff1'],[18,2,'#d5e9f4']]){
+    const shine=fades('#e3fcf4',.58);
+    for(const [i,dx,color] of [[0,22,'#296fba'],[1,4,'#50b7e3'],[6,2,'#9ee8f2'],[11,10,'#36a3df'],[12,5,'#75d8ec'],[18,2,'#b0f1ef']]){
       c.fillStyle=fades(color,.52);c.fillRect(i,0,dx,h);
     }
     c.fillStyle=shine;
@@ -261,12 +275,12 @@ window.AutumnIsles=(()=>{
       if(pos>-30)c.fillRect(i,Math.max(0,pos),width,Math.min(pos+30,30));
     }
     c.fillRect(-2,0,w+4,.5);c.fillRect(-.5,.5,w+1,.5);c.fillRect(1,1,w-2,1);
-    c.fillStyle='#bfdeed';c.fillRect(2,2,w-4,1);
+    c.fillStyle='#82d8ec';c.fillRect(2,2,w-4,1);
     c.restore();
   }
   // Native 2 px per world unit. Rasterise the modular stonework once. Only
   // the length of the lintel and paving varies between the short and long spans.
-  const masonry=['#454057','#60566c','#7a6b7e','#908193','#a699a1','#bcb0ae','#cfc1b6','#dfd0bd'];
+  const masonry=['#484058','#68566c','#816a78','#9a8185','#b3958c','#c8ab97','#dec3a2','#f4dcae'];
   function tile(w,h,paint){
     const cv=document.createElement('canvas');cv.width=w;cv.height=h;
     const p=cv.getContext('2d');
@@ -376,13 +390,13 @@ window.AutumnIsles=(()=>{
   function prepareGarden(){
     const ramp=s=>s.split(' ').map(v=>parseInt(v,16));
     const brush=(colors,v)=>colors[Math.min(colors.length-1,Math.max(0,v|0))];
-    const bark=ramp('3a2940 563642 774749 985f4c b87b53 d99e6b ebbe88');
-    const pine=ramp('273047 264059 375c6b 4e7980 699584 96ac78 c0c77b e4db9a');
-    const red=ramp('553046 783247 a84248 c8584e df6e54 e18e60 eba66d f2c18c');
-    const sun=ramp('6a3a41 97503a ba6c3f d68747 e79e53 eab65f efcf80 f6dd9a');
-    const cane=ramp('373535 515435 75753a a79948 c7b251 e1c569 e7d780 f0df9b');
+    const bark=ramp('3a2940 5d3238 864335 aa5b39 cc7c3e eca650 ffce76');
+    const pine=ramp('24354c 214e54 24654e 36844b 5aa246 91bf44 c3d44c ece87b');
+    const red=ramp('542941 83283d b93731 d54a2b ec672c f28d37 ffa944 ffc76b');
+    const sun=ramp('6a3333 a44425 cb671e e58b19 f4a81b fbc531 ffda55 ffec87');
+    const cane=ramp('293a3e 36563e 527b35 7b9c32 a9bb36 cfd344 dde462 f2ec87');
     const gold=ramp('543741 804d43 a26342 bc8046 d8a25e eab979 efcf94 f6dfb1');
-    const roof=ramp('2c2b50 3c4871 516891 628cb2 82b6d9 aacfe5 e1ebeb');
+    const roof=ramp('2a3059 394f81 496fa3 519acf 79c5ea a3dfef ecf3d6');
     const stone=ramp('40344d 5c4860 7c6b7e 998697 bfa7a6 d1bcae e6d2bc f6e6d0');
     for(const name of ['straight','tier','red','twin','fruit','sun','canes','bamboo','lamp','pillar','vase','wheat','rock','cranes','urn','flower']){
       const [left,top,w,height]=source[name];
@@ -399,7 +413,7 @@ window.AutumnIsles=(()=>{
         let col;
         if(['vase','wheat','rock','cranes','urn','flower'].includes(name)){
           // Small props sit one material step below the warm building highlights.
-          d[i]=r*.80+37;d[i+1]=g*.81+32;d[i+2]=b*.75+44;continue;
+          d[i]=r*.90+19;d[i+1]=g*.94+12;d[i+2]=b*.83+25;continue;
         }
         if(light){
           if(b>r+8&&b>g+4)col=brush(roof,(v+1)/33);
@@ -423,7 +437,7 @@ window.AutumnIsles=(()=>{
     }
   }
   const sprouts=tile(58,15,(box,band,rows)=>{
-    const leaves=['#3d3744','#415543','#687e4d','#98ac61','#cbd278','#eee099'];
+    const leaves=['#293a3e','#36563e','#527b35','#7b9c32','#a9bb36','#dde462'];
     for(const [x,y,side] of [[3,8,1],[9,5,-1],[16,2,1],[21,6,1],[29,0,-1],[32,3,1],[40,2,-1],[47,5,-1],[54,9,-1]]){
       for(let j=0;j<15-y;j++){
         const u=x+Math.round(side*j*.65),w=Math.min(6,j+1,16-y-j);
@@ -481,8 +495,8 @@ window.AutumnIsles=(()=>{
   // Cached at the same two pixels per map unit as the cliffs and rails.
   // The grassy contour rises above the walk line. All solid surfaces meet at y.
   const edges=new Map(),grassDepth=new Map();
-  const grass=['#666135','#8b853c','#a9a148','#c3ba58','#d4cb65','#ded574','#eee288'];
-  const slab=['#59536b','#77677a','#968189','#ae9794','#c5ae9e','#d5bfaa','#ebd8bb'];
+  const grass=['#305048','#407245','#579442','#72ab40','#9dc443','#bfd74e','#e5e878'];
+  const slab=['#564760','#775861','#966d64','#b1866a','#d5a773','#e8c28c','#ffe1a4'];
   const headroom=24;
   function seedFor(x,y){
     let s=(x*4889+y*331+4321)>>>0;
@@ -641,10 +655,9 @@ window.AutumnIsles=(()=>{
     }
   }
   function prepareRidges(){
-    const moss=[0x565031,0x797036,0x9b9343,0xb3ac4e,0xcdc463,0xe1d574,0xf1de87];
-    // Leave the six cool shadow tones intact. Keep the sunlit facets
-    // below the colour of the grass even after the daylight pass.
-    const gneiss=[0x333555,0x42426b,0x534f7d,0x635d8b,0x776e9c,0x9482aa,0x9d85a4,0xac899b,0xbf9093,0xc99c98];
+    const moss=[0x305048,0x407245,0x579442,0x72ab40,0x9dc443,0xbfd74e,0xe5e878];
+    // Cool foundations, with restrained reflected sunlight below the grass.
+    const gneiss=[0x343355,0x47456d,0x585680,0x6a648c,0x817699,0x9884a2,0xa78ba0,0xb88e92,0xca978a,0xd8aa91];
     for(const n of [0,1,3]){
       const [sx,sy,w,h]=source['cliff'+n];
       const cv=document.createElement('canvas');cv.width=w;cv.height=h;
@@ -785,9 +798,6 @@ window.AutumnIsles=(()=>{
       const parallax=Math.max(0,Math.min(.6,(1920-v.w)/1600));
       const dw=1920-(1920-v.w)*parallax,dh=1080-(1080-v.h)*parallax;
       paintSky(c,backdrop,v,parallax,dw,dh,density);
-      if(backdrop===pixels.get('sky')){
-        c.fillStyle='#f3ecef38';c.fillRect(v.x,v.y,v.w,v.h);
-      }
       for(const [l,r,y,h,n,flip,stream,drop] of islands){
         const w=r-l;
         const margin=Math.max(w*.30,1.86*h-.45*w);
