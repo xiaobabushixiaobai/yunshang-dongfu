@@ -59,7 +59,7 @@ window.DongfuValley=(()=>{
     if(!themes.has(dir))themes.set(dir,{sky,ledges,decor,stone,trim});
     let loading,art,retryAt=0;
     // A shared stone sill overlaps the adjoining terraces. The walk line stays unchanged.
-    const court=dir==='courtyard'||dir==='tianlan';
+    const court=dir==='courtyard';
     if(dir==='courtyard')slabs=CourtScenery.connections(slabs,CourtCliffs);
     const spans=court?slabs.filter(s=>s.kind==='bridge'||s.kind==='short'):[];
     const cragSheet=dir==='courtyard'?'court-crags':'wild-crags';
@@ -78,10 +78,10 @@ window.DongfuValley=(()=>{
       return sideReady;
     }
     function prepare(){
-      if(!loading)loading=Promise.all([sky,ledges,decor,depth,guardian,'../'+cragSheet,...distant,...(court?['../court-span']:[])].map(async key=>{
+      if(!loading)loading=Promise.all([sky,ledges,decor,depth,guardian,court?'../'+cragSheet:null,...distant,...(court?['../court-span']:[])].map(async key=>{
         if(!key)return null;
         const image=new Image();
-        image.src='pixel/regions/'+dir+'/'+key+'.webp?v=realms70';
+        image.src='pixel/regions/'+dir+'/'+key+'.webp?v=pixel105';
         await image.decode();
         return image;
       }).concat(dir==='courtyard'?[prepareSide()]:[])).then(images=>{
@@ -114,13 +114,9 @@ window.DongfuValley=(()=>{
       const bw=scale*landscape.width,bh=scale*landscape.height;
       const pan=Math.max(0,Math.min(bw-w,(dx?x/dx:.5)*(bw-w)+bias*w));
       const bx=x-pan,by=y-(dy?y/dy:.5)*(bh-h);
-      c.imageSmoothingEnabled=true;
+      c.imageSmoothingEnabled=dir==="courtyard";
       c.drawImage(landscape,bx,by,bw,bh);
-      if(dir==='tianlan'&&time!=null){
-        c.save();c.translate(bx,by);
-        DongfuSectLife.cascade(c,time,scale);
-        c.restore();
-      }
+      // Waterfalls belong to the distant pixel panorama.
       if(festival)DongfuSkyLife.draw(c,view,dx,dy,festival,time);
       const alpine=dir==='snow'||dir==='lava';
       if(dir==='snow')season=3;
@@ -158,11 +154,7 @@ window.DongfuValley=(()=>{
       }
       backdrop(c,view,dx,dy,layer,prop);
       // Just the parallax background. Keep foreground ink and ground contrast intact.
-      if(haze){c.fillStyle=haze;c.fillRect(x,y,w,h);}
-      // Fade just the distant ink. The field, architecture and actors draw afterwards.
-      c.fillStyle=dir==='night'?'rgba(201,211,232,.08)':'rgba(255,251,239,.11)';
-      c.fillRect(x,y,w,h);
-
+      if(haze&&dir==="courtyard"){c.fillStyle=haze;c.fillRect(x,y,w,h);}
 
       if(dir==='courtyard'){
         CourtCliffs.paint(c,slabs,view,buildings);

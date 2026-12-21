@@ -63,7 +63,7 @@
     c.restore();
   }
   function cloudStep(c,x,y,width,variant,world=false){
-    if(world){
+    if(world||window.AutumnIsles?.courtClouds?.length){
       const im=AutumnIsles.courtClouds[variant%3],w=width*1.06,h=w*im.height/im.width;
       c.save();c.imageSmoothingEnabled=false;
       AutumnIsles.place(c,im,x-w/2,y-width*.045,w,h);c.restore();return;

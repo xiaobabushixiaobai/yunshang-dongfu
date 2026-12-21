@@ -478,16 +478,76 @@ window.CourtCliffs=(()=>{
 // 宗门、野外和园舍。只引用原图集和可行走线，几何与交互仍由游戏管理。
 window.CourtRegions=(()=>{
   'use strict';
-  const {sticker}=CourtScenery;
-  // 各图集里立边的第一行。地面直接接到脚线，平台下的花纹、垂藤、灯笼等按原比例保留。
-  const lips={
-    tianlan:{rock:1036,jade:192,bank:485},
-    grove:{rock:204,jade:473,bridge:754,bank:1065},
-    moon:{rock:154,jade:411,bridge:730,bank:998},
-    night:{rock:151,jade:410,bridge:728,bank:997},
-    snow:{rock:150,jade:408,bridge:727,bank:998},
-    lava:{rock:165,jade:432,bridge:740,bank:1011}
+// Draw at the same surface used by walks and by the portal/NPC anchors.
+  const colors={
+    tianlan:['#47324f','#99717b','#e6b679','#fff1bd'],
+    grove:['#303446','#536839','#aec344','#ffe982'],
+    moon:['#233751','#397877','#94c5ac','#fff1b1'],
+    night:['#322342','#6b4566','#c48161','#ffcf7d'],
+    snow:['#293663','#5082bd','#a4def8','#fff8e8'],
+    lava:['#291f3d','#6f354e','#d16432','#ffbc49']
   };
+  function balustrade(c,l,r,y,dir,h=20){
+    const count=Math.max(1,Math.round((r-l)/51)),pal=colors[dir],top=y-h;
+    function box(x,y,w,h,n){c.fillStyle=pal[n];c.fillRect(Math.round(x),Math.round(y),Math.round(w),h)}
+    for(const v of [top+4,top+11]){
+      box(l,v,r-l,3,0);box(l,v,r-l,1,2);
+    }
+    for(let i=0;i<=count;i++){
+      const x=Math.round(l+i*(r-l)/count);
+      box(x-2,top,5,h,0);box(x-1,top+1,3,h-2,1);box(x-1,top+1,1,h-2,2);
+      box(x-3,top+1,7,3,0);box(x-2,top+1,5,2,2);box(x-1,top,3,1,3);
+      box(x-3,y-3,7,4,0);box(x-2,y-2,5,2,1);box(x-2,y-2,5,1,2);
+    }
+  }
+  function shelf(c,dir,im,{left,right,y,kind}){
+    const span=right-left,bridge=kind==='bridge'||kind==='short';
+    const count=Math.max(1,Math.round(span/(bridge?285:390)));
+    for(let i=0;i<count;i++){
+      const x=Math.round(left+i*span/count),w=Math.round(left+(i+1)*span/count)-x;
+      const h=Math.round(Math.max(19,Math.min(66,w*im.naturalHeight/im.naturalWidth)));
+      // Arches are narrower at the bridgehead. Keep the same stone or ice lip.
+      c.save();
+      c.translate(x,y);
+      if((i+left+y)%2===1){c.translate(w,0);c.scale(-1,1)}
+      const depth=bridge&&dir==='tianlan'?Math.min(h,15):h;
+      c.drawImage(im,0,0,im.naturalWidth,im.naturalHeight*depth/h,-1,0,w+2,depth);
+      if(bridge&&dir==='tianlan'){
+        c.fillStyle=colors[dir][0];c.fillRect(-1,depth-2,w+2,2);
+        c.fillStyle=colors[dir][2];c.fillRect(-1,depth-4,w+2,2);
+      }
+      c.restore();
+    }
+  }
+  function backdrop(c,image,decks,farm){
+    c.imageSmoothingEnabled=false;
+    if(!image?.naturalWidth)return;
+    c.drawImage(image,0,0,farm?1600:1672,farm?1101:941);
+  }
+  function room(c,image,decks,season,time,seen,farm){
+    const g=DongfuSeasonGarden;
+    c.imageSmoothingEnabled=false;
+    // Keep both banks of six pots and the centre landing free for interactions.
+    for(let i=0;i<decks.length;i++){
+      const {left,right,y}=decks[i];
+      if(!seen(left-12,y-96,right-left+24,114))continue;
+      for(const side of [-1,1]){
+        if(i===decks.length-1&&(farm||side===-1))continue;
+        const x=side<0?left+32:right-32;
+        if(!seen(x-58,y-88,116,90))continue;
+        g.tuft(c,x+side*19,y,24+(i%2)*9,season,time,i);
+        if(time!=null)DongfuSectLife.halo(c,x,y-(farm?45:55),farm?15:18,.64+.2*Math.sin(time*.0026+x));
+      }
+    }
+    fronts.set(c,()=>{
+      for(const [i,{left,right,y}] of decks.entries()){
+        if(i===decks.length-1||!seen(left-5,y-24,right-left+10,28))continue;
+        const x=i%2===0?right-14:left+14;
+        g.plant(c,x,y+1,13+i*2,season,time,i%2);
+      }
+    });
+  }
+
   const rear=new Set(['pine','plum','tall','rock','pillars','lanternTree']);
   const near=new Set(['lamp','garden','flag','censer','tea','books','lotus','festoon']);
   // 只在同一块画布上合成角色前的两层。小地图先画完自己的前景，不能覆盖主镜头。
@@ -523,7 +583,7 @@ window.CourtRegions=(()=>{
       c.save();c.globalAlpha*=sect?.32:.28;
       for(const {left,right,y} of terrain){
         const seed=Math.round(left+y),w=right-left;
-        if(w<160||seed%4===1)continue;
+        if(w<215||seed%3===1||[...trees,...buildings].some(([,cx,cy])=>cy===y&&cx>left-16&&cx<right+16))continue;
         const x=left+w*(seed%2?.26:.73);
         const drift=Math.max(-11,Math.min(11,(view.x+view.w/2-x)*.04));
         rooted([treeName,x+drift,y,Math.min(y-3,117+seed%43),seed%3===0]);
@@ -556,19 +616,9 @@ window.CourtRegions=(()=>{
         }
       }
     }
-    function face(s){
-      const {left,right,y,kind}=s;
-      const [sx,sy,sw,sh]=stone[kind],edge=lips[dir][kind],h=sy+sh-edge;
-      const width=right-left+8;
-      c.drawImage(platforms,sx,edge,sw,h,left-4,y,width,h*width/sw);
-    }
-    for(const s of bridges){
-      if(sect)CourtScenery.shortBridge(c,bridge,s.left,s.right,s.y);
-      else face(s);
-    }
+    for(const s of bridges)shelf(c,dir,platforms,s);
     for(const s of terrain){
-      if(s.kind==='rock'||s.kind==='bank')under(s);
-      face(s);
+      shelf(c,dir,platforms,s);
       if(!snow&&!lava)garden.border(c,s,season,time,dir);
     }
     // 人物及可采集物由原来的游戏循环绘制，靠外两层等角色绘制完再落笔。
@@ -586,141 +636,13 @@ window.CourtRegions=(()=>{
         }
       }
 
-      for(const [,x,y,,flip] of rails){
-        if(!bridges.some(s=>s.y===y&&s.left<x+27&&x-27<s.right))prop(['rail',x,y,19,flip]);
+      for(const [,x,y] of rails){
+        if(!bridges.some(s=>s.y===y&&s.left<x+27&&x-27<s.right))balustrade(c,x-26,x+26,y,dir);
       }
-      // 桥柱固定在桥口。中央留出视线，桥下原有的悬灯与绳结保持完整。
-      const style=sect?5:dir==='grove'?4:lava?5:3;
       for(const {left,right,y} of bridges){
-        const length=right-left;
-        if(sect){
-          // 端柱轴心距原图边缘约 26 像素。相邻节只露一根柱，不叠两排栏。
-          const n=Math.max(1,Math.round(length/92)),w=length/n;
-          for(let i=0;i<n;i++)sticker(c,style,left+(i+.5)*w,y,w*450/398,false,18);
-        }else{
-          const w=Math.min(79,length*.31);
-          sticker(c,style,left+w/2,y,w);
-          sticker(c,style,right-w/2,y,w,true);
-        }
-      }
-      for(const {left,right,y} of terrain){
-        const seed=Math.round(left+y),w=right-left;
-        if(!seen(left,right,y-32,y+32))continue;
-        if(snow)garden.snowcap(c,left+w*.72,y,56);
-        if(!sect&&w>190&&seed%3!==0){
-          const x=left+w*(seed%2?.25:.75);
-          sticker(c,moon||snow?3:style,x,y,66,seed%2===0);
-        }
+        if(right-left>16)balustrade(c,left+3,right-3,y,dir);
       }
     });
   }
-  // 每个房间只在原图解码后裁一次。只重排岸内的横条，保留两端竹叶、门楼与远山的连续笔触。
-  const rooms=new WeakMap();
-  function plate(image,decks,farm){
-    if(rooms.has(image))return rooms.get(image);
-    if(!image.naturalWidth)return null;
-    const k=farm?2:1,base=document.createElement('canvas');
-    base.width=image.naturalWidth;base.height=image.naturalHeight;
-    const g=base.getContext('2d');
-    g.drawImage(image,0,0);
-    const strip=document.createElement('canvas'),s=strip.getContext('2d');
-    const up=114,down=78;
-    strip.height=(up+down)*k;
-    for(const [i,{y}] of decks.entries()){
-      const back=farm?16:[10,11,15][i],lip=farm?0:[11,10,17][i];
-      const [x,end]=farm?[i===3?204:119,1557]:[[54,1641],[57,1640],[0,1672]][i];
-      strip.width=k*(end-x);
-      // 上方保留围栏全高，侧面从石板前缘或草沿开始。各自回接到同一条水平脚线。
-      const band=(from,to,a,b)=>s.drawImage(image,k*x,k*(y+from),strip.width,k*(to-from),
-        0,k*(up+a),strip.width,k*(b-a));
-      band(-up,-77,-up,-77+back);
-      band(-77,-back,-77+back,0);
-      band(lip,lip+25,0,25);
-      band(lip+25,down,25,down);
-      s.globalCompositeOperation='destination-in';
-      const edge=s.createLinearGradient(0,0,strip.width,0);
-      edge.addColorStop(0,'transparent');edge.addColorStop(farm&&i===3?.003:.01,'black');
-      edge.addColorStop(.99,'black');edge.addColorStop(1,'transparent');
-      s.fillStyle=edge;s.fillRect(0,0,strip.width,strip.height);
-      g.drawImage(strip,x*k,(y-up)*k);
-    }
-    rooms.set(image,base);
-    return base;
-  }
-  function backdrop(c,image,decks,farm){
-    const base=plate(image,decks,farm);
-    if(!base)return;
-    c.save();
-    c.drawImage(base,0,0,farm?1600:1672,farm?1101:941);
-    c.restore();
-  }
-  function room(c,image,decks,season,time,seen,farm){
-    const g=DongfuSeasonGarden;
-    const style=Number(image.src.match(/(\d)\.webp/)?.[1]||1)-1;
-    // 栏内留出六格种植带、中央升降口、食槽和两端出入口。远树下缘藏在背栏内。
-    {
-      c.save();c.globalAlpha*=.31;
-      for(const [i,{y}] of decks.entries()){
-        if(!seen(170,y-172,1300,180))continue;
-        const flip=(style+i)%2===1;
-        const x=flip?1184+(i*77)%157:456-(i*53)%147;
-        const top=farm?y-36:y-28;
-        c.save();c.beginPath();c.rect(x-149,top-146,298,146);c.clip();
-        sticker(c,[2,0,1,2][(style+i)%4],x,top+7,169,flip);
-        sticker(c,2,x+(flip?-81:81),top+8,106,!flip);
-        c.restore();
-      }
-      c.restore();
-    }
-    for(const [i,{left,right,y}] of decks.entries()){
-      if(!seen(left-125,y-175,right-left+250,240))continue;
-      // 最低一层左右两端都是出入口，灵田最左侧第一格也要留空。
-      if(i===decks.length-1)continue;
-      for(const sign of [-1,1]){
-        const x=sign<0?left+37:right-45;
-        const flip=sign===1,variant=i+(flip?1:0)+style;
-        {
-          g.plant(c,x+sign*13,y,farm?76:90,season,time,variant%2?2:1);
-        }
-        if(variant%2===0){
-          const screen=trellis;
-          if(screen.naturalWidth){
-            const width=farm?44:62;
-            c.drawImage(screen,x-sign*10-width/2,y-width,width,width);
-          }
-        }
-        g.tuft(c,x-sign*20,y,27+variant,season,time,variant);
-      }
-    }
-    g.court(c,decks,season,time,seen,farm);
-    fronts.set(c,()=>{
-      for(const [i,{left,right,y}] of decks.entries()){
-        if(!seen(left-30,y-55,right-left+60,110))continue;
-        {
-          const charm=(farm?[2,6,5,3]:[2,3,1,6])[style],sprite=pendants[charm];
-          if(sprite.naturalWidth){
-            const w=charm<=2?32:22,h=w*sprite.naturalHeight/sprite.naturalWidth;
-            const offset=i%2?164:84;
-            for(const x of [left+offset,right-offset]){
-              c.drawImage(sprite,x-w/2,y+(farm?14:4),w,h);
-            }
-          }
-        }
-        if(i===decks.length-1)continue;
-        for(const sign of [-1,1]){
-          const x=sign<0?left+37:right-45;
-          sticker(c,6+(style+i+(sign>0?1:0))%3,x-sign*8,y,farm?53:84,sign>0);
-          sticker(c,farm?4:3,x,y,farm?61:91);
-        }
-      }
-    });
-  }
-  const trellis=new Image();
-  trellis.src='pixel/regions/estate-buildings/court/ground12.webp';
-  const pendants={};
-  for(const id of [1,2,3,5,6]){
-    const im=pendants[id]=new Image();
-    im.src='pixel/regions/estate-buildings/court/hang'+id+'.webp';
-  }
-  return {land,front,room,backdrop,mini:image=>rooms.get(image)||image};
+  return {land,front,room,backdrop,mini:image=>image};
 })();

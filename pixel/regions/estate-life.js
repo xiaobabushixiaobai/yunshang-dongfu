@@ -282,6 +282,7 @@ window.DongfuEstateLife=(()=>{
       const layer=document.createElement('canvas');
       layer.width=Math.round(w*unit);layer.height=Math.round(h*unit);
       const g=layer.getContext('2d',{willReadFrequently:true});
+      if(box)g.imageSmoothingEnabled=false;
       g.drawImage(im,ox*unit,oy*unit,w*unit,h*unit,0,0,layer.width,layer.height);
       const strips=[];
       for(const [a,b,r,d,travel] of parts){
@@ -304,7 +305,7 @@ window.DongfuEstateLife=(()=>{
       for(let j=0,k=0;j<height;j++){
         const dx=amplitude*v[j];
         for(let i=0;i<width;i++,k+=4){
-          const sx=Math.min(width-1,Math.max(0,i+dx*u[i])),left=Math.floor(sx),mix=sx-left;
+          const sx=Math.min(width-1,Math.max(0,i+dx*u[i])),left=box?Math.round(sx):Math.floor(sx),mix=box?0:sx-left;
           const p=k+(left-i)*4,q=mix?p+4:p;
           for(let n=0;n<4;n++)out[k+n]=source[p+n]+(source[q+n]-source[p+n])*mix;
         }

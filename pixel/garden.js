@@ -31,7 +31,7 @@ window.DongfuGardenLayout = (() => {
     }
   }
   // Keep the art, spell contact point and root line inside the stone coping.
-  const potArt={src:"pixel/regions/gardens/tilled.webp",aspect:5,plantingHeight:.61,soilHeight:.59};
+  const potArt={src:"pixel/regions/gardens/tilled.webp",aspect:52/19,plantingHeight:.81,soilHeight:.81};
   const plantStageScale=[1.5,1.4,1,1];
   const potImages={
     empty:new Image(),tilled:new Image(),watered:new Image()
@@ -43,10 +43,9 @@ window.DongfuGardenLayout = (() => {
     const image=plot.w?potImages.watered:plot.t||plot.s?potImages.tilled:potImages.empty;
     if(!image.complete||!image.naturalWidth)return;
     const height=width*image.naturalHeight/image.naturalWidth;
-    // Only expose the rounded ends on the outer edges of a run of tilled plots.
-    const left=joins&1?image.naturalWidth*.07:0,right=joins&2?image.naturalWidth*.07:0;
-    ctx.drawImage(image,left,0,image.naturalWidth-left-right,image.naturalHeight,
-      cx-width/2-(left?.45:0),base-height,width+(left?.45:0)+(right?.45:0),height);
+    ctx.save();ctx.imageSmoothingEnabled=false;
+    ctx.drawImage(image,Math.round(cx-width/2),Math.round(base-height),width,Math.round(height));
+    ctx.restore();
   }
   function drawPlant(ctx,image,stage,cx,base,potHeight,size,now){
     const frame=image.naturalWidth/4;
@@ -55,7 +54,7 @@ window.DongfuGardenLayout = (() => {
     // The old plants have a soil mound ending on row 504. The five rare
     // plants have bare roots ending on 495. Keep all 512 rows in the frame.
     const bare=stage>0&&/(violetStar|frostLotus|frostStar|solarBloom|goldenBough)\.webp/.test(image.src);
-    const ground=base-potHeight*(bare?.66:.61);
+    const ground=base-potHeight*(bare?.85:.81);
     const root=width*(bare?495:504)/512;
     ctx.save();ctx.translate(cx,ground);
     if(stage&&now!=null&&!reducedMotion.matches){
