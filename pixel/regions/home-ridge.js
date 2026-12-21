@@ -633,7 +633,7 @@ window.AutumnIsles=(()=>{
       }else if(overhang){
         if(g>45)v=-11;
       }else if(g>74){
-        if(g>base[hi+1]+26&&g>base[k-stride*2-8+1]+14)v=14;
+        if(g>base[hi+1]+26&&g>base[k-stride*2-8+1]+14)v=base[k]>base[k+2]?6:14;
         else if(g>base[lo+1]+25&&g>base[k+stride*2+4+1]+14)v=-12;
       }
       if(!v)continue;
@@ -642,7 +642,9 @@ window.AutumnIsles=(()=>{
   }
   function prepareRidges(){
     const moss=[0x565031,0x797036,0x9b9343,0xb3ac4e,0xcdc463,0xe1d574,0xf1de87];
-    const gneiss=[0x333555,0x42426b,0x534f7d,0x635d8b,0x776e9c,0x9482aa,0xa993b3,0xc79db0,0xe4b0a9,0xf0c2ae];
+    // Leave the six cool shadow tones intact. Keep the sunlit facets
+    // below the colour of the grass even after the daylight pass.
+    const gneiss=[0x333555,0x42426b,0x534f7d,0x635d8b,0x776e9c,0x9482aa,0x9d85a4,0xac899b,0xbf9093,0xc99c98];
     for(const n of [0,1,3]){
       const [sx,sy,w,h]=source['cliff'+n];
       const cv=document.createElement('canvas');cv.width=w;cv.height=h;
