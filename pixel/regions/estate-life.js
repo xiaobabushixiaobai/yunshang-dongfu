@@ -252,11 +252,11 @@ window.DongfuEstateLife=(()=>{
   // Work in the native painting. Sample each strip from its unmodified
   // source, tapering movement at all four edges. Opaque paper stays opaque
   // behind the pendants and no copy of a stationary lantern remains.
-  // One architectural texel covers 6/5 of its previous visible width.
+  // Scale the original architectural grid in both axes in one pass.
   // Measure the incoming image and the active camera, not the backing screen.
   // Keep this grid in local space, so walking and mirroring do not change
   // which colours form the lintel, posts or edges of the doorway.
-  const facadeStep=1.2,facadeTiles=new WeakMap(),poseFrame=new WeakMap();
+  const facadeStep=1.44,facadeTiles=new WeakMap(),poseFrame=new WeakMap();
   function facade(c,im,x,y,w,h,sx=0,sy=0,sw=im.width,sh=im.height){
     const transform=c.getTransform();
     const refW=Math.min(sw,Math.abs(w)*Math.hypot(transform.a,transform.b));
