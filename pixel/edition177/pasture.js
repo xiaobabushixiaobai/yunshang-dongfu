@@ -418,7 +418,7 @@ window.openPasture=function(api){
       if(p)text(status,pens[i].x,pens[i].y+28);
     }
     if(ready(arch)){
-      c.save();c.translate(gate.x-archWidth/2,gate.y-archHeight+3);
+      c.save();c.translate(gate.x-archWidth/2,gate.y-archHeight);
       DongfuEstateLife.draw(c,arch,'court/petArch',archWidth,archHeight,calmEstatePortals.matches?null:now);
       c.restore();
     }else drawEstatePortal(c,gate.x,gate.y,now,true,atGate());

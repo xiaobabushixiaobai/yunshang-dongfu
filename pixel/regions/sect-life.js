@@ -92,12 +92,12 @@ window.DongfuSectLife=(()=>{
     }
   }
   const hangers={
-    festoon:[[87,96,148,232,8],[149,116,229,259,10],[230,123,317,298,12],[318,116,400,259,10],[401,96,458,232,8]],
-    flag:[[615,53,717,303,6]],gate:[[687,154,723,244,4],[814,154,849,244,4]],
-    tea:[[447,436,498,567,6]],books:[[1402,432,1470,554,6]],
-    incense:[[1051,458,1086,583,4],[1474,458,1513,583,4]],
-    lanternTree:[[1083,778,1150,906,6],[1153,747,1230,867,6],[1254,713,1344,860,7],[1373,764,1441,860,6]],
-    seeds:[[956,805,1003,911,5]],beasts:[[1045,774,1085,878,5],[1449,774,1490,878,5]]
+    festoon:[[123,125,181,252,5],[181,130,240,284,6],[240,135,321,309,7],[321,130,379,284,6],[379,125,437,252,5]],
+    gate:[[692,162,727,252,4],[813,162,849,252,4]],
+    tea:[[407,460,475,605,5]],books:[[1401,439,1458,569,5]],
+    incense:[[1054,490,1089,559,3],[1469,490,1504,559,3]],
+    lanternTree:[[1118,835,1158,887,4],[1263,767,1286,813,3],[1339,850,1365,906,3],[1394,829,1421,878,4]],
+    repair:[[455,730,484,792,3]]
   };
   function draw(c,im,name,[sx,sy,sw,sh,feet],scale,x,y,time){
     const t=time*.001+x*.006+y*.013;
@@ -108,11 +108,11 @@ window.DongfuSectLife=(()=>{
       c.drawImage(art,sx,sy,sw,sh);
     }else c.drawImage(im,sx*hd,sy*hd,sw*hd,sh*hd,sx,sy,sw,sh);
     switch(name){
-      case 'alchemy':furnace(c,764,591,t,false);smoke(c,807,419,73,t);break;
-      case 'forge':furnace(c,1278,579,t,true);break;
+      case 'alchemy':furnace(c,756,583,t,false);smoke(c,809,411,51,t);break;
+      case 'forge':furnace(c,1274,573,t,true);break;
       case 'repair':
         // The wheel in this elevation has a fixed axle and an overlaid chute.
-        DongfuBambooLife.flow(c,time,[[449,873,452,952,7,13,1]]);break;
+        DongfuBambooLife.flow(c,time,[[443,877,447,952,7,13,1]]);break;
       case 'hall':
         for(const u of [79,159,352,432])halo(c,u,u===79||u===432?272:253,39,pulse);break;
       case 'arrays':
@@ -149,22 +149,22 @@ window.DongfuSectLife=(()=>{
         }
         break;
       }
-      case 'incense':smoke(c,1280,511,68,t);break;
-      case 'censer':smoke(c,766,462,150,t);break;
+      case 'incense':smoke(c,1280,518,53,t);break;
+      case 'censer':smoke(c,775,452,71,t);break;
       case 'festoon':
-        for(const [u,v] of [[191,176],[274,187],[357,176]])halo(c,u,v,59,.43+.22*Math.sin(3*t+u));break;
+        for(const [u,v] of [[152,169],[209,194],[279,209],[351,194],[407,169]])halo(c,u,v,59,.43+.22*Math.sin(3*t+u));break;
       case 'gate':
-        for(const x of [705,832])halo(c,x,193,25,pulse);break;
+        for(const x of [711,831])halo(c,x,201,25,pulse);break;
       case 'flag':drift(c,674,36,61,t,'leaf',2);break;
       case 'rail':drift(c,1240,142,106,t,'petal',2);break;
       case 'lotus':rings(c,256,846,104,t);drift(c,289,738,90,t,'petal',3);break;
-      case 'lamp':drift(c,1282,822,73,t,'ember',3);halo(c,1281,790,84,pulse);break;
-      case 'tea':smoke(c,285,558,58,t);halo(c,470,506,43,pulse);break;
-      case 'books':halo(c,1437,481,50,pulse);break;
-      case 'library':for(const u of [62,93,427,457])halo(c,u,u===62||u===457?261:145,18,pulse);break;
+      case 'lamp':drift(c,1282,822,73,t,'ember',3);halo(c,1281,789,73,pulse);break;
+      case 'tea':smoke(c,275,530,37,t);halo(c,437,511,39,pulse);break;
+      case 'books':halo(c,1430,484,40,pulse);break;
+      case 'library':for(const u of [58,86,439,465])halo(c,u,u===58||u===465?260:154,18,pulse);break;
       case 'lanternTree':
         drift(c,1188,757,150,t,'petal');
-        for(const [u,v] of [[1119,827],[1300,758],[1412,799],[1196,784],[1362,839]])halo(c,u,v+6*Math.sin(t+u),53,.5+.37*Math.sin(3*t+u));break;
+        for(const [u,v] of [[1138,818],[1274,748],[1408,805],[1194,786],[1355,835]])halo(c,u,v+6*Math.sin(t+u),53,.5+.37*Math.sin(3*t+u));break;
       case 'arena':
         rings(c,259,564,115,t);
         for(const side of [-1,1]){

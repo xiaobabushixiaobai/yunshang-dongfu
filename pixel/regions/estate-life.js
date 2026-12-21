@@ -6,35 +6,16 @@ window.DongfuEstateLife=(()=>{
   // Each joint marks the left, hinge, right and free edge in a 300-wide
   // elevation. The last value is travel at the tip. Leave masonry still.
   const joints={
-    'home-0':[[16,88,43,142,2],[270,67,293,114,2]],
-    'home-1':[[1,84,36,137,4],[266,84,298,137,4],[25,52,48,85,2],[250,52,273,85,2]],
-    'home-2':[[278,77,298,114,2]],'home-3':[[58,46,85,78,2],[214,46,243,78,2],[6,102,34,144,2],[265,102,294,144,2]],
-    'farm-0':[[94,74,118,123,3],[118,75,139,115,2],[266,73,294,111,2]],
-    'farm-1':[[0,63,34,108,4],[171,71,196,101,2],[218,73,236,101,2],[236,71,253,101,2],[273,77,295,112,2]],
-    'farm-2':[[72,70,105,110,4],[33,75,52,110,2],[132,74,149,110,2],[271,86,294,130,2]],
-    'farm-3':[[67,70,93,104,3.5],[94,70,119,104,3.5],[0,65,32,102,3.8],[147,64,166,102,2],[29,63,64,84,1.8],[124,63,149,84,1.5]],
-    'bagua-0':[[75,78,232,116,1.8],[3,75,29,115,2],[249,78,272,116,2]],
-    'bagua-1':[[193,70,231,138,4],[4,65,39,119,3],[58,82,77,124,2],[82,78,193,121,2]],
-    'bagua-2':[[96,73,122,126,3],[174,73,200,126,3],[9,89,30,121,2],[120,70,174,105,2]],
-    'bagua-3':[[90,94,115,139,3],[169,94,194,139,3],[6,97,28,136,2],[113,87,170,110,1.5],[191,91,207,140,2]],
-    'bagua-4':[[1,92,25,145,3],[42,99,89,139,1.6],[220,99,272,139,1.6],[101,75,115,104,1.5],[179,75,193,104,1.5]],
-    'alchemy-0':[[246,77,285,141,2]],'alchemy-1':[[0,98,32,159,4],[258,94,288,146,3]],
-    'alchemy-2':[[79,87,109,149,3.5],[199,87,230,149,3.5],[270,102,290,145,2]],
-    'alchemy-3':[[0,94,39,159,3],[236,97,284,137,2]],'alchemy-4':[[60,84,87,140,2.5],[9,54,34,92,2],[232,111,282,155,2]],
-    'forge-1':[[18,102,44,145,3],[246,112,266,159,2]],
-    'forge-2':[[47,87,73,136,3],[3,107,25,153,2],[265,107,290,149,2]],
-    'forge-3':[[96,89,120,126,2],[178,89,203,126,2],[260,98,290,130,2]],
-    'forge-4':[[0,92,25,151,3],[82,104,112,139,1.6],[205,104,234,139,1.6]],
-    'nursery-0':[[69,77,136,113,1.5],[193,77,251,113,1.5]],
-    'nursery-1':[[111,76,130,106,1.6],[170,76,189,106,1.6]],
-    'nursery-2':[[98,82,126,133,3.4],[179,82,208,133,3.4]],
-    'nursery-3':[[18,94,43,137,3],[265,94,293,143,3],[113,83,134,117,2],[181,83,202,117,2]],
-    'nursery-4':[[4,87,25,126,2],[261,85,289,127,2]],
-    'gate-0':[[98,67,118,96,2],[181,67,200,96,2]],
-    'terrace-1':[[163,28,193,90,3.6],[71,79,101,137,2],[207,83,230,137,2]],
-    'terrace-2':[[52,75,78,136,3],[231,78,255,133,3]],
-    'terrace-3':[[71,59,90,114,2.4],[220,60,241,114,2.4]],
-    'court/petArch':[[14,135,51,205,5],[249,135,286,205,5],[102,110,122,149,2],[177,110,198,149,2]],
+    'gate-0':[[109,68,121,90,2],[180,68,192,90,2]],
+    'home-1':[[10,81,37,136,3],[263,81,291,136,3]],
+    'farm-0':[[103,82,123,118,2],[123,83,143,110,2]],
+    'farm-1':[[5,57,35,107,3],[175,69,195,99,2],[220,69,237,99,2],[237,69,254,99,2]],
+    'bagua-0':[[86,75,106,124,2],[167,96,183,125,2],[248,72,261,108,2]],
+    'alchemy-2':[[86,117,100,146,2],[202,117,216,146,2]],
+    'nursery-2':[[89,81,117,132,3],[179,81,207,132,3]],
+    'nursery-3':[[25,127,42,145,2],[273,130,290,146,2]],
+    'terrace-1':[[160,30,189,88,3],[88,75,98,97,1.5],[201,75,211,97,1.5]],
+    'court/petArch':[[79,138,106,199,4],[194,138,221,199,4]],
     'court/gate1':[[86,68,120,121,4],[179,68,210,121,4]],
     'court/gate2':[[90,72,121,121,4],[176,72,209,121,4]],
     'court/gate3':[[88,70,118,132,4],[179,70,208,132,4],[141,37,158,85,1.5]],
@@ -59,7 +40,7 @@ window.DongfuEstateLife=(()=>{
     'court/home4':[[74,79,98,120,2],[147,69,176,116,3],[221,42,253,94,2]],
     'court/home5':[[81,65,102,105,2],[146,65,169,105,2]]
   };
-  const apertures=[null,[149,75,52],[154.6,87,48.5],[156,88,44.2]];
+  const apertures=[null,[148,77,52],[155,89,51.5],[150,86,41.5]];
   const vortex=typeof Image==='undefined'?null:new Image();
   if(vortex)vortex.src='pixel/regions/qi-eye.webp';
   // The level 2 and 3 paintings have a solid sky inside a scalloped brass frame.
@@ -76,7 +57,7 @@ window.DongfuEstateLife=(()=>{
     const pixels=g.getImageData(a,b,len,len),d=pixels.data;
     for(let j=0;j<len;j++)for(let i=0;i<len;i++){
       const x=(a+i+.5)/unit-cx,y=(b+j+.5)/unit-cy;
-      if(x*x+y*y>r*r||y+cy>(n===2?131.5:124.7))continue;
+      if(x*x+y*y>r*r||y+cy>(n===2?132:124))continue;
       const k=4*(j*len+i);
       const edge=d[k]-d[k+2];
       // Background whites are cooler than the gilding even at the rim.
@@ -166,7 +147,7 @@ window.DongfuEstateLife=(()=>{
   // expressed on a fixed design grid, independent of the HD export scale.
   const gridWidths={'terrace-1':675,'terrace-2':676,'terrace-3':735,
     'court/terrace1':613,'court/terrace2':617,'court/terrace3':598,'court/terrace4':530,'court/terrace5':545};
-  const floors={'terrace-1':[340,322,166,32],'terrace-2':[348,343,168,34],'terrace-3':[379,357,175,34]};
+  const floors={'terrace-1':[337,319,98,22],'terrace-2':[351,338,95,22],'terrace-3':[367,342,84,21]};
   const accents={
     'court/terrace1':{tint:[139,247,115],points:[[108,220,38],[499,220,38],[160,94,32],[330,40,27],[457,90,33],[552,154,30]]},
     'court/terrace2':{tint:[255,111,13],points:[[165,242,37],[166,114,41],[331,59,36],[454,135,39],[462,211,35],[308,337,50]]},
@@ -282,7 +263,7 @@ window.DongfuEstateLife=(()=>{
       const layer=document.createElement('canvas');
       layer.width=Math.round(w*unit);layer.height=Math.round(h*unit);
       const g=layer.getContext('2d',{willReadFrequently:true});
-      if(box)g.imageSmoothingEnabled=false;
+      g.imageSmoothingEnabled=false;
       g.drawImage(im,ox*unit,oy*unit,w*unit,h*unit,0,0,layer.width,layer.height);
       const strips=[];
       for(const [a,b,r,d,travel] of parts){
@@ -305,7 +286,7 @@ window.DongfuEstateLife=(()=>{
       for(let j=0,k=0;j<height;j++){
         const dx=amplitude*v[j];
         for(let i=0;i<width;i++,k+=4){
-          const sx=Math.min(width-1,Math.max(0,i+dx*u[i])),left=box?Math.round(sx):Math.floor(sx),mix=box?0:sx-left;
+          const sx=Math.min(width-1,Math.max(0,i+dx*u[i])),left=Math.round(sx),mix=0;
           const p=k+(left-i)*4,q=mix?p+4:p;
           for(let n=0;n<4;n++)out[k+n]=source[p+n]+(source[q+n]-source[p+n])*mix;
         }
@@ -316,9 +297,7 @@ window.DongfuEstateLife=(()=>{
   }
   // Elevation drawings share a 300-unit width. Origins here are fixture centres
   // on the *new* paintings. A ruined hearth has no fire before it is restored.
-  const wheels={'forge-2':[57,161,20,.64],'forge-3':[44,129,18,.68],
-    'bagua-3':[141,110,14,-.25],'nursery-4':[150,120,27,-.43],
-    'gate-0':[150,51,10,.24],'court/forge4':[76,101,26,.63]};
+  const wheels={"forge-2":[54,159,23,0.64],"forge-3":[55,129,17,0.68],"bagua-3":[142,109,16,-0.25],"nursery-4":[151,127,31,-0.43],"gate-0":[150,50,11,0.24],"court/forge4":[76,101,26,0.63]};
   // Keep the outer brush strokes still, fade out the moving ink well before
   // the first post or tassel. Do this once for each loaded painting.
   const discs=new WeakMap();
@@ -353,32 +332,31 @@ window.DongfuEstateLife=(()=>{
     const heat=.46+.15*Math.cos(3.1*t);
     switch(role){
       case 'home':{
-        const windows=[[[87,127],[218,127]],[[85,105],[217,105]],[[85,113],[229,113]],[[78,138],[226,138],[151,69]]];
+        const windows=[[[86,130],[217,130],[28,112]],[[86,105],[215,105],[24,104],[276,104]],[[85,113],[229,113]],[[78,138],[226,138],[151,69]]];
         for(const [x,y] of windows[n])halo(c,x,y,25,heat+.12*Math.cos(t+x));
         if(n===2)drift(c,44,30,69,t,'petal');
         if(n===3)drift(c,260,96,57,t,'leaf',3);
         break;
       }
       case 'gate':
-        for(const x of [32,240])halo(c,x,94,20,heat);
+        for(const x of [45,230])halo(c,x,96,18,heat);
         drift(c,257,55,70,t,'petal');break;
       case 'farm':
         if(n>=2)drift(c,206,49,74,t,'petal',5);
         if(n===1)drift(c,193,51,55,t,'leaf');
-        if(!n)drift(c,94,50,63,t,'leaf',2);
+        if(n>=2)halo(c,n===2?90:81,94,20,heat);if(!n)drift(c,94,50,63,t,'leaf',2);
         break;
       case 'alchemy':
         if(!n){drift(c,79,42,99,t,'leaf',3);break;}
         if(n<4)hearth(c,[0,153,155,151][n],[0,171,165,183][n],.33,t,false);
         else{smoke(c,148,124,36,t);drift(c,154,121,42,t,'ember');}
-        if(n===3)halo(c,53,162,14,heat);
+        if(n===2)for(const x of [92,209])halo(c,x,109,15,heat);
         break;
       case 'forge':{
         if(!n){drift(c,207,61,78,t,'leaf',3);break;}
-        const [x,y,k]=[null,[139,174,.55],[158,175,.5],[148,141,.42],[149,152,.5]][n];
+        const [x,y,k]=[null,[136,176,.51],[147,175,.49],[147,138,.4],[149,149,.45]][n];
         hearth(c,x,y,k,t);
-        for(const [u,v] of [null,[[184,42]],[[171,40]],[[64,30],[227,30]],[[49,33],[248,33]]][n])
-          smoke(c,u,v,24,t+u);
+        for(const [u,v] of [null,[[177,43]],[[162,44]],[[69,31],[222,31]],[[46,34],[248,34]]][n])smoke(c,u,v,19,t+u);
         break;
       }
       case 'bagua':
@@ -389,13 +367,13 @@ window.DongfuEstateLife=(()=>{
         break;
       case 'nursery':
         if(n<=1)drift(c,83,43,72,t,'leaf');
-        if(n===2)rings(c,151,136,20,t);
-        if(n===3)water(c,239,112,5,28,t);
-        if(n===4){water(c,230,114,6,29,t);drift(c,54,38,58,t,'petal');}
+        if(n===2){rings(c,152,139,19,t);for(const x of [113,193])halo(c,x,100,17,heat);}
+        if(n===3)water(c,242,127,6,14,t);
+        if(n===4){water(c,230,115,7,31,t);drift(c,54,38,58,t,'petal');}
         break;
       case 'terrace':
         if(!n){drift(c,86,45,91,t,'leaf');break;}
-        for(const x of n===3?[34,64,249,281]:[54,248])halo(c,x,H*.58,17,heat);break;
+        for(const [x,y] of [null,[[59,98],[238,98]],[[60,105],[250,105]],[[47,110],[72,94],[228,94],[254,110]]][n])halo(c,x,y,16,heat);break;
     }
   }
   // Each custom elevation has its own material, moving parts and emitter origin.

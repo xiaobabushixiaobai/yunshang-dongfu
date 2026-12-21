@@ -120,7 +120,7 @@ const props=[];
 // 1920 by 1080 map. All measurements are in world units.
 window.AutumnIsles=(()=>{
   'use strict';
-  const source={"shelf":[1,1,1168,132],"fog0":[1172,1,1631,264],"fog1":[1,268,1629,262],"fog2":[1633,268,1622,157],"straight":[3258,268,228,272],"tier":[3489,268,178,233],"fruit":[1,543,170,199],"sun":[174,543,210,225],"red":[387,543,268,238],"twin":[658,543,191,253],"canes":[852,543,318,304],"bamboo":[1173,543,318,271],"lamp":[1494,543,70,96],"pillar":[1567,543,86,117],"vase":[1656,543,72,69],"wheat":[1731,543,154,132],"rock":[1888,543,155,99],"cranes":[2046,543,156,135],"span":[2205,543,211,79],"urn":[2419,543,72,67],"flower":[2494,543,102,57]};
+  const source={"shelf":[2,2,1168,132],"fog0":[1173,2,1631,264],"fog1":[2,269,1629,262],"fog2":[1634,269,1622,157],"straight":[1266,576,528,340],"tier":[1797,576,514,390],"fruit":[3376,576,388,299],"sun":[2,969,388,296],"red":[393,969,388,287],"twin":[784,969,388,396],"canes":[3259,269,318,304],"bamboo":[2,576,318,271],"lamp":[1175,969,110,217],"pillar":[1288,969,110,242],"vase":[638,576,72,69],"wheat":[323,576,154,132],"rock":[480,576,155,99],"cranes":[713,576,156,135],"span":[872,576,211,79],"urn":[1086,576,72,67],"flower":[1161,576,102,57],"pineWest":[2314,576,528,379],"pineEast":[2845,576,528,344]};
   const atlas=new Image(),sky=new Image();
   let loading,ready=false;
   const light=[0,1,2,3,4,4,5,6,7,8,9,10,11,12,12,13,14,15,16,17,18,19,20,20,21,22,23,24,25,26,27,28,28,29,30,31,32,33,34,34,35,36,37,37,38,39,40,41,41,42,43,44,44,45,46,47,48,48,49,50,51,51,52,53,54,55,55,56,57,58,58,59,60,61,62,63,64,65,66,67,68,69,70,71,72,73,74,75,76,77,78,79,80,80,81,82,83,84,85,86,87,88,89,90,91,92,93,94,95,96,97,98,99,100,101,102,104,105,106,107,108,109,110,111,113,114,115,116,117,118,119,120,122,123,124,125,126,127,128,129,131,132,133,134,135,136,137,138,140,141,142,143,144,145,146,147,148,149,150,152,153,154,155,156,157,158,159,160,161,162,163,164,166,167,168,169,170,171,172,173,174,175,176,177,178,179,181,182,183,184,185,186,187,188,189,190,191,192,194,195,196,197,198,199,200,201,202,203,205,206,207,208,209,210,211,212,213,214,215,217,218,219,220,221,222,223,224,225,226,227,228,229,231,232,233,234,235,236,237,238,239,240,241,242,243,244,245,246,248,249,250,251,252,253,254,255];
@@ -247,10 +247,9 @@ window.AutumnIsles=(()=>{
       +.13*flex*Math.sin(t*3.95-x*.044+y*.025);
   }
 
-  // Fork heights measured on the unscaled 105 sprites, in source pixels.
-  // The pine has three distinct joints. Other trees have a single crown.
-  const forks={straight:[98,137],tier:[75,123],red:[111,118],twin:[77,132],
-    fruit:[71,99],sun:[90,109]};
+  // Hinges mark the last fork above each immobile trunk and stone base.
+  const forks={straight:[.49,.61],tier:[.58,.58],pineWest:[.47,.62],pineEast:[.53,.62],
+    red:[.5,.62],twin:[.48,.62],fruit:[.48,.59],sun:[.51,.61]};
   // Flexible stalks stop moving above their pot, rocks or root cluster.
   // [fixed line in source pixels, maximum bend as a fraction of height]
   const reeds={bamboo:[168,.042],canes:[187,.039],wheat:[75,.065],
@@ -258,7 +257,7 @@ window.AutumnIsles=(()=>{
   const rigs=new WeakMap();
   function rigPlant(im,key){
     const w=im.width,h=im.height,plant=pixels.get(key);
-    const px=x=>Math.round(w*x*1.2/plant.width),py=y=>Math.round(h*y*1.2/plant.height);
+    const py=y=>Math.round(h*y*1.2/plant.height);
     const parts=[];
     function part(x,y,r,b,ax,ay,limit,stem=false){
       parts.push({x,y,w:r-x,h:b-y,ax:ax-x,ay:ay-y,limit,stem,poses:[]});
@@ -268,18 +267,9 @@ window.AutumnIsles=(()=>{
       part(0,0,w,cut,w/2,cut,Math.max(2,Math.min(10,Math.round(h*bend))),true);
       part(0,cut,w,h,0,0,0);
     }else{
-      const [cx,cy]=forks[key],ax=px(cx),ay=py(cy);
+      const [cx,cy]=forks[key],ax=Math.round(w*cx),ay=Math.round(h*cy);
       const reach=Math.max(3,Math.min(6,Math.round(h*.016)));
-      if(key==='straight'){
-        const a=px(92),b=px(104),split=py(57);
-        part(0,0,w,split,ax,split,reach);
-        part(0,split,a,ay,a,py(105),Math.max(2,reach-1));
-        part(b,split,w,ay,b,py(102),Math.max(2,reach-1));
-        // Keep an overlap inside the bark so rotating limbs cannot expose
-        // a hairline of sky at the hinge, including on fractional zooms.
-        part(px(89),split-1,px(107),ay,0,0,0);
-        part(px(84),split-2,px(129),split+2,0,0,0);
-      }else part(0,0,w,ay,ax,ay,reach);
+      part(0,0,w,ay,ax,ay,reach);
       part(0,ay-2,w,h,0,0,0);
     }
     rigs.set(im,parts);return parts;
@@ -342,7 +332,7 @@ window.AutumnIsles=(()=>{
     stand(c,key,x,y,Math.round(h*im.width/im.height),h);
     const r=h*(.45+.04*Math.sin(x+t*3.7));
     c.save();c.globalCompositeOperation='screen';c.globalAlpha*=.51+.10*Math.sin(x+t*3);
-    c.drawImage(glow,x-r,y-h*(pillar?.54:.49)-r,r*2,r*2);c.restore();
+    c.drawImage(glow,x-r,y-h*(pillar?.704:.644)-r,r*2,r*2);c.restore();
   }
   function water(c,x,y,w,h,t){
     // Bent ribbons, broad azure shadow bands and broken whitewater.
@@ -478,21 +468,14 @@ window.AutumnIsles=(()=>{
   function prepareGarden(){
     const ramp=s=>s.split(' ').map(v=>parseInt(v,16));
     const brush=(colors,v)=>colors[Math.min(colors.length-1,Math.max(0,v|0))];
-    const bark=ramp('784442 81483b 864335 aa5b39 cc7c3e eca650 ffce76');
-    const pine=ramp('305960 256152 24654e 36844b 5aa246 91bf44 c3d44c ece87b');
-    const red=ramp('542941 83283d b93731 d54a2b ec672c f28d37 ffa944 ffc76b');
-    const sun=ramp('6a3333 a44425 cb671e e58b19 f4a81b fbc531 ffda55 ffec87');
     const cane=ramp('48613d 496940 527b35 7b9c32 a9bb36 cfd344 dde462 f2ec87');
-    const gold=ramp('93523b 98533c a26342 bc8046 d8a25e eab979 efcf94 f6dfb1');
-    const roof=ramp('435b88 466693 496fa3 519acf 79c5ea a3dfef ecf3d6');
-    const stone=ramp('6c607a 7d687e 7c6b7e 998697 bfa7a6 d1bcae e6d2bc f6e6d0');
-    for(const name of ['straight','tier','red','twin','fruit','sun','canes','bamboo','lamp','pillar','vase','wheat','rock','urn','flower']){
+    for(const name of ['straight','tier','pineWest','pineEast','red','twin','fruit','sun','canes','bamboo','lamp','pillar','vase','wheat','rock','urn','flower']){
       const [left,top,w,height]=source[name];
       const h=name==='canes'?Math.round(217*w/265):name==='bamboo'?Math.round(191*w/265):height;
       const cv=document.createElement('canvas');cv.width=w;cv.height=h;
       const p=cv.getContext('2d');p.drawImage(atlas,left,top,w,h,0,0,w,h);
+      if(forks[name]||name==='lamp'||name==='pillar'){pixels.set(name,cv);continue}
       const map=p.getImageData(0,0,w,h),d=map.data;
-      const light=name==='lamp'||name==='pillar';
       for(let y=0;y<h;y++)for(let x=0;x<w;x++){
         const i=4*(y*w+x);
         if(!d[i+3])continue;
@@ -502,21 +485,7 @@ window.AutumnIsles=(()=>{
           // Small props sit one material step below the warm building highlights.
           d[i]=r*.90+19;d[i+1]=g*.94+12;d[i+2]=b*.83+25;continue;
         }
-        if(light){
-          if(b>r+8&&b>g+4)col=brush(roof,(v+1)/33);
-          else if(b>=g-36&&r-b<114&&y>h*.56)col=brush(stone,(v-7)/30);
-          else if(g>213&&b>90)col=b>185?0xffefc8:0xffdb96;
-          else if(r-g>109&&b>13)col=brush(red,(v-18)/22);
-          else col=brush(gold,(v+1)/31);
-        }else if(name==='canes'||name==='bamboo'){
-          col=brush(cane,(v-4)/37);
-        }else if(name==='straight'||name==='tier'){
-          col=g>=r*.85?brush(pine,(v+5)/30):brush(bark,(v-12)/26);
-        }else if(name==='red'||name==='twin'){
-          col=g<r*.32||b<g*.62||r>224&&y<h*.69?brush(red,(v+2)/29):brush(bark,(v-14)/26);
-        }else{
-          col=b>25&&r<225?brush(bark,(v-12)/26):name==='fruit'&&r-g>154?brush(red,(v-24)/22):brush(sun,(v-25)/29);
-        }
+        col=brush(cane,(v-4)/37);
         d[i]=col>>16;d[i+1]=(col>>8)&255;d[i+2]=col&255;
       }
       p.putImageData(lightPixels(map),0,0);pixels.set(name,cv);
@@ -539,7 +508,7 @@ window.AutumnIsles=(()=>{
     // Sink the old knotted roots below the walking plane. A small group of
     // blades sits in front of the cut stems, without covering their joints.
     const bamboo=key==='bamboo'||key==='canes';
-    const k=Math.min(h/im.height,w*(bamboo?1.12:1.08)/im.width);
+    const k=Math.min(h/im.height,w*(bamboo?1.12:1.23)/im.width);
     const dw=Math.round(im.width*k),dh=Math.round(im.height*k);
     stand(c,key,x,y,dw,dh,flip,wind);
     if(bamboo){
@@ -779,14 +748,14 @@ window.AutumnIsles=(()=>{
     const trees=[
       ['tier',211,141,78,105],['fruit',348,141,114,132],
       ['canes',1842,B,108,131],
-      ['straight',142,337,156,169],['red',1763,361,153,132,true],
+      ['pineWest',142,337,156,169],['red',1763,361,153,132,true],
       ['bamboo',86,550,129,115],['sun',1845,537,92,98],
-      ['twin',92,771,107,143],['tier',1832,766,104,128,true],
+      ['twin',92,771,107,143],['pineEast',1832,766,104,128,true],
       ['sun',419,A,122,108],['straight',564,A,183,222],
-      ['tier',848,A,144,193],['bamboo',1283,A,110,141],['straight',1454,A,108,119,true],
+      ['pineEast',848,A,144,193],['bamboo',1283,A,110,141],['tier',1454,A,124,119,true],
       ['fruit',546,L,113,128],['bamboo',778,L,120,149],
       ['red',959,L,182,150],['canes',1304,L,94,114],['tier',1542,L,117,148],
-      ['straight',279,F,148,164,true],['bamboo',512,F,128,120,true],
+      ['pineWest',279,F,148,164,true],['bamboo',512,F,128,120,true],
       ['twin',1012,F,114,147],['sun',1316,F,159,153],['fruit',1674,F,112,128,true],
       ['straight',94,G,183,199],['canes',689,G,101,157],
       ['red',1270,G,217,185],['bamboo',1771,G,235,222,true]
@@ -866,7 +835,7 @@ window.AutumnIsles=(()=>{
         if(stream)water(c,stream-11,y,22,Math.min(drop,h*1.09),t);
       }
       c.imageSmoothingEnabled=false;
-      for(const [key,x,y,w,h,flip] of trees)if(within(v,x-w*.57-5,x+w*.57+5,y-h-5,y+2))tree(c,key,x,y,w,h,flip,wind);
+      for(const [key,x,y,w,h,flip] of trees)if(within(v,x-w*.62-5,x+w*.62+5,y-h-5,y+2))tree(c,key,x,y,w,h,flip,wind);
       if(paintSites)paintSites(c,state);
       c.imageSmoothingEnabled=false;
       for(const [key,x,y,w] of props)if(within(v,x-w,x+w,y-w*1.5,y+3))stand(c,key,x,y,w,undefined,false,wind);

@@ -82,7 +82,7 @@ window.DongfuValley=(()=>{
       if(!loading)loading=Promise.all([sky,ledges,decor,depth,guardian,court?'../'+cragSheet:dir==='moon'||dir==='tianlan'?'../reliefs':null,...distant,...(court?['../court-span']:[])].map(async key=>{
         if(!key)return null;
         const image=new Image();
-        image.src='pixel/regions/'+dir+'/'+key+'.webp?v=relief105';
+        image.src='pixel/regions/'+dir+'/'+key+'.webp?v=bell105';
         await image.decode();
         return image;
       }).concat(dir==='courtyard'?[prepareSide()]:[])).then(images=>{
@@ -128,7 +128,7 @@ window.DongfuValley=(()=>{
         if(!seen(cx-extent,cx+extent,base-height,base+10))return;
         if(name==='trialGate'){
           const w=height*door.width/door.height;
-          const sill={grove:2,moon:4,night:10,snow:6,lava:5}[dir];
+          const sill=1;
           c.drawImage(door,cx-w/2,base-height+sill,w,height);
           return;
         }

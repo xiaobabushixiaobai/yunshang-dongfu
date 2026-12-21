@@ -72,15 +72,15 @@ window.DongfuSectRidge=previous=>{
     ['pine',86,582,137],['plum',565,582,110],['pine',2462,582,120,true],
     ['pine',423,774,135,true],['plum',957,774,113],['pine',1350,774,95],['plum',2410,774,101],
     ['plum',414,388,115],['pine',1290,388,130,true],['plum',2334,388,141],
-    ['plum',549,966,106],['pine',1548,966,116,true],['plum',2310,966,117],
-    ['pine',238,188,113,true],['plum',1003,205,124],['plum',1530,205,113,true],
+    ['plum',549,966,106],['pine',1532,966,99,true],['plum',2310,966,117],
+    ['plum',1003,205,124],['plum',1530,205,113,true],
     ['pine',1920,205,120,true]
   ];
   // The market sits outside the entrance and on the two wings of the square.
   // Keep the centre of each door and every cloud step free.
   const streets=[
-    ['rail',1125,966,35],['rail',1435,966,35],['festoon',994,966,69],['festoon',1635,966,83],
-    ['tea',1741,966,76],['books',375,966,82],['lanternTree',250,966,58],['lanternTree',2201,966,64],
+    ['rail',1125,966,35],['rail',1435,966,35],['festoon',994,966,69],['festoon',1644,966,59],
+    ['tea',1758,966,67],['books',375,966,82],['lanternTree',250,966,58],['lanternTree',2201,966,64],
     ['tea',602,774,72],['lanternTree',788,774,52],['rail',326,774,42],['books',1818,774,77],
     ['festoon',1460,774,76],['rail',2355,774,38],['lanternTree',2527,774,47],
     ['books',672,582,70],['rail',1528,582,43],['festoon',1608,582,77],['tea',2151,582,84],
