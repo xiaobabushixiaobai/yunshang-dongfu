@@ -108,11 +108,30 @@ window.DongfuSwordplay=(()=>{
     [88,547,242,224,122,114],[439,407,366,394,183,197],[943,404,267,379,133,195],
     [76,905,222,192,108,112],[367,817,481,364,239,201],[899,885,302,253,147,125]
   ];
+  const strikeFrames=new Map();
+  function sparkFrame(sheet,sx,sy,w,h,steps){
+    if(!sheet.naturalWidth)return sheet;
+    const key=[steps,sx,sy,w,h].join('/');
+    if(strikeFrames.has(key))return strikeFrames.get(key);
+    const sprite=document.createElement('canvas');
+    sprite.width=Math.max(1,Math.round(w*steps/Math.max(w,h)));
+    sprite.height=Math.max(1,Math.round(h*steps/Math.max(w,h)));
+    const pen=sprite.getContext('2d',{willReadFrequently:true});
+    pen.drawImage(sheet,sx,sy,w,h,0,0,sprite.width,sprite.height);
+    const mask=pen.getImageData(0,0,sprite.width,sprite.height),data=mask.data;
+    for(let i=0;i<data.length;i+=4){
+      const a=data[i+3];
+      const rgb=a<90?[53,164,181]:a<160?[81,224,209]:a<213?[179,255,231]:[255,251,204];
+      data.set(rgb,i);data[i+3]=a<41?0:a<90?170:255;
+    }
+    pen.putImageData(mask,0,0);strikeFrames.set(key,sprite);return sprite;
+  }
+
   function stroke(c,index,x,y,size,angle,alpha){
     const [sx,sy,w,h,ox,oy]=strokes[index],s=size/Math.max(w,h);
     c.save();c.translate(x,y);c.rotate(angle);c.globalAlpha*=alpha;
-    c.imageSmoothingEnabled=true;
-    c.drawImage(brush,sx,sy,w,h,-ox*s,-oy*s,w*s,h*s);
+    c.imageSmoothingEnabled=false;
+    c.drawImage(sparkFrame(brush,sx,sy,w,h,38),-ox*s,-oy*s,w*s,h*s);
     c.restore();
   }
   // Coordinates in the same scale as the hero. Trailing cels move away
@@ -165,10 +184,8 @@ window.DongfuSwordplay=(()=>{
     c.save();c.translate(x,y);c.globalAlpha=.8*Math.sin(Math.PI*t);
     for(let i=0;i<3;i++){
       const v=-8-i*10,d=(evade.x-px)*(1-i*.18);
-      c.fillStyle=i===1?'#fff3c9':'#80c7bf';c.beginPath();
-      c.moveTo(d,v+evade.y-py);
-      c.quadraticCurveTo(d*.45,v-6,0,v-3);
-      c.quadraticCurveTo(d*.45,v-1,d,v+evade.y-py);c.fill();
+      c.fillStyle=i===1?'#fff3c9':'#80c7bf';
+      for(let j=0;j<20;j++){let q=j/20;c.fillRect(Math.round(d*q),Math.round(v-3+q*(3+evade.y-py)-Math.sin(q*Math.PI)*2),Math.ceil(Math.abs(d)/20)+1,j<8?2:1);}
     }
     c.restore();
   }
@@ -189,7 +206,7 @@ window.DongfuSwordplay=(()=>{
     const point=(w.impactX-w.x)*Math.max(0,1-age/95);
     c.save();c.translate(w.x+point,w.y);c.imageSmoothingEnabled=true;
     c.globalAlpha*=Math.min(1,(waveLife-age)/100)*(reduced.matches?.6:1);
-    c.drawImage(landing,(frame%2)*768,row*256,768,256,-width/2,-floor*s,width,256*s);
+    c.imageSmoothingEnabled=false;c.drawImage(sparkFrame(landing,(frame%2)*768,row*256,768,256,80),-width/2,-floor*s,width,256*s);
     c.restore();
   }
   function sweep(action,from,to,h,origin){

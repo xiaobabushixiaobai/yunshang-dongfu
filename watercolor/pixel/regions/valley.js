@@ -58,6 +58,19 @@ window.DongfuValley=(()=>{
   function scenery({dir,sky,ledges,decor,depth,bounds,props,slabs,stone,trim,backdrop,drawPlatform,distant=[]}){
     if(!themes.has(dir))themes.set(dir,{sky,ledges,decor,stone,trim});
     let loading,art,retryAt=0;
+    // Keep scenery tiles separate. Large transparent sheets can force a fresh
+    // software decode for each sheared tree when several overlap in the camera.
+    const stills=new Map();
+    function cutSect(images){
+      for(const [name,[x,y,w,h,feet,which]] of Object.entries(trim)){
+        const image=images[which===2?6:which?3:2],scale=image.naturalWidth/1536;
+        const frame=document.createElement('canvas');
+        frame.width=Math.round(w*scale);frame.height=Math.round(h*scale);
+        const pen=frame.getContext('2d');
+        pen.drawImage(image,x*scale,y*scale,w*scale,h*scale,0,0,frame.width,frame.height);
+        stills.set(name,{frame,scale,region:[0,0,frame.width,frame.height,(feet-y)*scale]});
+      }
+    }
     // A shared stone sill overlaps the adjoining terraces. The walk line stays unchanged.
     const court=dir==='courtyard'||dir==='tianlan';
     if(dir==='courtyard')slabs=CourtScenery.connections(slabs,CourtCliffs);
@@ -86,6 +99,7 @@ window.DongfuValley=(()=>{
         return image;
       }).concat(dir==='courtyard'?[prepareSide()]:[])).then(images=>{
         if(dir==='courtyard')images.pop();
+        if(dir==='tianlan')cutSect(images);
         art=images; window.dispatchEvent(new Event('dongfu-scenery-ready'));return true;
       },()=>{loading=null;retryAt=performance.now()+3000;return false;});
       return loading;
@@ -115,6 +129,7 @@ window.DongfuValley=(()=>{
       const pan=Math.max(0,Math.min(bw-w,(dx?x/dx:.5)*(bw-w)+bias*w));
       const bx=x-pan,by=y-(dy?y/dy:.5)*(bh-h);
       c.imageSmoothingEnabled=true;
+      if(dir==='tianlan')c.imageSmoothingQuality='low';
       c.drawImage(landscape,bx,by,bw,bh);
       if(dir==='tianlan'&&time!=null){
         c.save();c.translate(bx,by);
@@ -146,7 +161,12 @@ window.DongfuValley=(()=>{
         // The courtyard also borrows trees and details from the sect atlases.
         const hd=dir==='tianlan'||image===festival||(dir==='courtyard'&&image===atlas)?image.naturalWidth/1536:1;
         c.save();c.translate(cx,base+1);if(flip)c.scale(-1,1);
-        if(time!=null&&(name==='pine'||name==='tall'||name==='plum'||name==='rock'))
+        const tile=stills.get(name);
+        if(tile&&time!=null&&['pine','tall','plum','rock'].includes(name))
+          garden.crown(c,tile.frame,tile.region,w,height,top,cx,base,name,time,flip);
+        else if(tile&&time!=null)DongfuSectLife.draw(c,tile.frame,name,trim[name],k,cx,base,time,tile.scale);
+        else if(tile)c.drawImage(tile.frame,-w/2,top,w,height);
+        else if(time!=null&&(name==='pine'||name==='tall'||name==='plum'||name==='rock'))
           garden.crown(c,image,hd===1?trim[name]:[sx*hd,sy*hd,sw*hd,sh*hd,feet*hd],w,height,top,cx,base,name,time,flip);
         else if(time!=null&&dir==='tianlan')DongfuSectLife.draw(c,image,name,trim[name],k,cx,base,time);
         else c.drawImage(image,sx*hd,sy*hd,sw*hd,sh*hd,-w/2,top,w,height);

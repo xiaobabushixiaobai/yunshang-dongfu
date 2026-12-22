@@ -1,3 +1,28 @@
+// Voice lines by quest phase. Counts and rewards come from the live ledger.
+window.DongfuTaskVoice=(()=>{
+ const lines={
+  'main-study':['葛青禾','先拆开入门礼。三本薄册，正好教你认得这山里的草木和石头。','读罢一本就试一试。看，柳枝随风摆动，顺着它的力道使御木诀。','三术都学会了？来，看看这座旧阵，正好让你试试手。'],
+  'main-timber':['葛青禾','阵眼松了，得拿溪纹铁矿垫稳。再用烟柳嫩枝接上断纹，枫露叶调墨。','枝条别折得太短，续纹时两头得搭上。照着清单备齐了，就回来找我。','你瞧，阵墨沿着枝条走到头了。这枚补阵灵枢，交给你亲手安上。'],
+  'main-meditate':['葛青禾','走，随我御剑去阵前。先安好灵枢，再到阵心坐下。','肩膀松一松。听见风声渐轻时，就随呼吸引灵气入丹田。','这一息比先前长多了。随我去园里，看看这点灵气还能做什么。'],
+  'main-garden':['葛青禾','给你一把金穗灵稻的种子。先学沃土诀和注灵诀，我在园门口等你。','先松土，再播种。看见种子落进盆里，才好使注灵诀。','瞧，第一点绿意已经冒头了。去杂物厅问问温迟，他正收稻谷。'],
+  'main-rice-order':['温迟','头一回种稻？我先给你留一张收购单，等穗子沉了再来交。','在杂物厅接下金穗稻谷的单子就好，今日不用带稻谷来。','单子收好。掌门在天岚大殿等你，别误了时辰。'],
+  'main-realm':['秋闻鹤','你能引气入体了。下一步，回修炼阵静坐，把这口灵气留住。','修为圆满，备好引气丹，再试着突破。到了炼气二层，回来让我瞧瞧。','气息绵长，根基已稳。去东边的水车旁找葛青禾，他替你看过工坊了。'],
+  'main-harvest':['葛青禾','你种下的金穗灵稻，该去瞧瞧了。','每年记得注灵。等稻穗熟透了，施采灵诀，谷粒就能颗颗归仓。','好沉的一把稻穗！把交单的份留出来，多的还可拿去换灵石。'],
+  'main-trade':['温迟','神农院收灵植，我这里有宗门委托。两处都去走一趟吧。','售卖找叶青梧，交单找我。接了单别忘了带齐货物回来。','账目都对上了。这趟攒下的灵石，正好够你去挑挑新种子。'],
+  'main-seed':['叶青梧','稻子种得好，也试试别的吧。青铃花一开，风一吹就响。','挑一粒金穗灵稻以外的种子。你若拿不定主意，我就推荐青铃花。','把种子收好。日后有了收成，记得给自己留一份炼丹用。'],
+  'main-pill':['陶炉生','想炼草露丸？先收好鹤羽和稻谷，听竹林里还有三样材料，照着丹方找就好。','枫露叶、山兔角片、朱纹菌盖都齐了？来仙丹炉借炉，先制青篁药引，再炼草露丸。','闻见草叶的清香了么？火候刚好。记住这一炉的香气，下次就知道何时收丹了。'],
+  'workshop-first-repair':['葛青禾','水车还能转，旧屋也有救。你想先修炼丹房，还是炼器房？','来天工坊找我，选一间工坊修缮。有了自己的炉子，往后就方便多了。','屋梁已经架稳，炉火也生起来了。回洞府瞧瞧你的新工坊吧。'],
+  'sect-first-leaves':['叶青梧','这味药总差一点清苦。能帮我去采些枫露叶吗？','带露的叶子最好。用采灵诀取下，别让叶尖的汁液沾了土。','正是这股清香！我这就去试药，劳你跑这一趟。'],
+  'sect-beast-ration':['白栖云','新来的小家伙挑食，唯独肯吃金穗稻谷。能不能匀些给我？','我要的是收好的谷粒。等稻穗熟了，记得用采灵诀收下。','听，它认得谷粒落在碗里的声音。今夜总算肯吃饱了。'],
+  'sect-array-stones':['苏照雪','昨夜阵盘轻轻一晃，西边的阵脚松了。得用溪纹铁矿补一补。','用裂岩术取些溪纹铁矿，选纹路连贯的，才压得住阵脚。','严丝合缝。你看，阵盘上的光又连成一圈了。'],
+  'sect-first-rice':['温迟','伙房想尝尝今年的新米。你先把这张收购单带上，稻谷熟了再交。','谷仓给你留了位置。等金穗稻谷收齐了，拿到杂物厅来。','粒粒饱满，隔着袋子都闻得见稻香。这是说好的报酬。']
+ };
+ return (id,state,quote=false)=>{
+   const line=lines[id],i={available:1,active:2,ready:3}[state];
+   return line&&i?(quote?line[0]+'「'+line[i]+'」':line[i]):'';
+ };
+})();
+
 window.createDongfuQuestBook=function(dialog,pane,api){
   const TYPES={errand:'同门委托',initiation:'入门修习',visit:'探索地点',material:'持有材料',item:'持有道具',crop:'持有灵植',realm:'达到境界',building:'升级设施',skill:'研习法术'};
   const main=[
@@ -235,21 +260,28 @@ window.createDongfuQuestBook=function(dialog,pane,api){
     const cards=[],filter=dialog.querySelector('[data-quest-filter]').value;
     let nextFocus;
     const visibleMain=currentMain()?.id;
-    for(const def of definitions.values()){
+    const ordered=filter==='guide'?main.map(d=>definitions.get(d.id)).filter(Boolean):[...definitions.values()].sort((a,b)=>Number(b.id===visibleMain)-Number(a.id===visibleMain));
+    for(const def of ordered){
       const current=state(def);
       if(def.id===repairGuide.id&&current==='locked')continue;
-      if((mainIds.has(def.id)&&def.id!==visibleMain)||(!def.enabled&&current!=='claimed')||
+      const chapter=main.findIndex(d=>d.id===def.id);
+      if(filter==='guide'&&chapter<0)continue;
+      if((chapter>=0&&def.id!==visibleMain&&filter!=='claimed'&&filter!=='guide')||(!def.enabled&&current!=='claimed')||
         filter==='claimed'&&current!=='claimed'||filter==='active'&&!['active','ready'].includes(current)||
         filter==='available'&&!['available','locked'].includes(current))continue;
       const card=element('article','','quest-card');
       const header=element('header');
-      header.append(element('h3',(mainIds.has(def.id)?'主线 · ':'')+def.title),element('span',statusNames[current],'quest-state quest-state-'+current));
+      header.append(element('h3',(chapter>=0?'入门 '+(chapter+1)+'/'+main.length+' · ':'')+def.title),element('span',statusNames[current],'quest-state quest-state-'+current));
       card.append(header);
+      const copy=def.description||(chapter>=0?main[chapter].description:'');
+      if(copy)card.append(element('p',copy,'quest-description'));
+      const line=DongfuTaskVoice(def.id,current,true);
+      if(line)card.append(element('p',line,'quest-voice'));
       if(def.type==='errand')for(const line of api.errandDetail(jobFor(def),def.amount))card.append(element('p',line));
       const objectiveText=goal(def);
       const objective=element('p',objectiveText,'quest-objective');
       card.append(objective);
-      if(def.type==='initiation')for(const line of api.detail(def.target,def.amount))card.append(element('p',line));
+      if(def.type==='initiation'&&current!=='locked'&&current!=='claimed')for(const line of api.detail(def.target,def.amount,current))card.append(element('p',line));
       if(current==='active'||current==='ready'){
         const done=Math.min(def.amount,amount(def));
         const bar=document.createElement('progress');
@@ -355,7 +387,7 @@ window.createDongfuQuestBook=function(dialog,pane,api){
       const mainQuest=currentMain();
       const defs=[mainQuest,...[...progress.keys()].filter(id=>!mainIds.has(id)).map(id=>definitions.get(id))
         .filter(d=>d?.enabled&&!progress.get(d.id).claimed)].filter(Boolean);
-      return defs.map(d=>({id:d.id,title:d.title,state:state(d),done:Math.min(d.amount,amount(d)),total:d.amount,goal:goal(d),lines:d.type==='initiation'?api.detail(d.target,d.amount):d.type==='errand'?api.errandDetail(jobFor(d),d.amount):[]}));
+      return defs.map(d=>({id:d.id,title:d.title,state:state(d),done:Math.min(d.amount,amount(d)),total:d.amount,goal:goal(d),lines:d.type==='initiation'?api.detail(d.target,d.amount,state(d)):d.type==='errand'?api.errandDetail(jobFor(d),d.amount):[]}));
     },
     npcAction(id){const d=currentMain();return d?.id===id&&['available','ready'].includes(state(d))&&activate(id,true);},
     plantingActive(){const record=progress.get('main-garden');return !!record&&!record.claimed&&definitions.get('main-garden')?.target==='plant';},

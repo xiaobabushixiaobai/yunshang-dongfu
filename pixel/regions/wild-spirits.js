@@ -153,7 +153,7 @@ window.DongfuWildSpirits=(()=>{
     if(!art.naturalWidth)return;
     const cell=art.naturalWidth/3;
     c.save();c.globalAlpha*=Math.max(0,Math.min(1,alpha));
-    c.drawImage(art,id%3*cell,Math.floor(id/3)*cell,cell,cell,x-w/2,y-h/2,w,h);c.restore();
+    {c.save();c.imageSmoothingEnabled=false;c.drawImage(art,id%3*cell,Math.floor(id/3)*cell,cell,cell,x-w/2,y-h/2,w,h);c.restore();}c.restore();
   }
   function spark(c,x,y,now,near){
     const k=reduced.matches?0:Math.sin(now*.003+x),size=(near?27:18)+k*1.8;
@@ -198,7 +198,7 @@ window.DongfuWildSpirits=(()=>{
   }
   function drawBolt(c,row,col,x,y,angle,w){
     c.save();c.translate(x,y);c.rotate(angle);
-    if(boltArt.naturalWidth)c.drawImage(boltArt,160*col,72*row,160,72,-w*.78,-w*.225,w,w*.45);
+    if(boltArt.naturalWidth){c.save();c.imageSmoothingEnabled=false;c.drawImage(boltArt,160*col,72*row,160,72,-w*.78,-w*.225,w,w*.45);c.restore();}
     else stamp(c,row===4?8:2,0,0,w*.6,w*.6);
     c.restore();
   }

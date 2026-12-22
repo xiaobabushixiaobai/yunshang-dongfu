@@ -28,12 +28,20 @@ window.DongfuSeasonGarden=(()=>{
     const t=time*.001,p=t*1.98-x*.013+y*.003;
     return (.73*Math.sin(p)+.27*Math.sin(t*3.5+.023*x+y))*(.74+.26*Math.sin(t*.9-x*.009));
   }
+  const cuttings=new Map();
   function sprig(c,image,[sx,sy,sw,sh],x,y,h,angle,flip=false){
     if(!ready(image))return;
     const w=h*sw/sh;
     c.save();c.translate(x,y+.6);if(angle)c.rotate(angle);
     if(flip)c.scale(-1,1);
-    c.drawImage(image,sx,sy,sw,sh,-w/2,-h,w,h);
+    const key=[image===plants,sx,sy,sw,sh].join('/');
+    let tile=cuttings.get(key);
+    if(!tile){
+      tile=document.createElement('canvas');tile.width=sw;tile.height=sh;
+      tile.getContext('2d').drawImage(image,sx,sy,sw,sh,0,0,sw,sh);
+      cuttings.set(key,tile);
+    }
+    c.drawImage(tile,-w/2,-h,w,h);
     c.restore();
   }
   function plant(c,x,y,h,season,time,kind=0){

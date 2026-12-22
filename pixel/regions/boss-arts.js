@@ -235,7 +235,7 @@ window.DongfuBossArts=(()=>{
     const side=sheet.naturalWidth/4;
     c.save();c.translate(x,y);c.scale(dir,1);c.rotate(angle);
     c.globalAlpha*=alpha;
-    c.drawImage(sheet,col*side,row*side,side,side,-w/2,-h/2,w,h);
+    {c.save();c.imageSmoothingEnabled=false;c.drawImage(sheet,col*side,row*side,side,side,-w/2,-h/2,w,h);c.restore();}
     c.restore();
   }
   function draw(c,n,kind,now){

@@ -56,13 +56,13 @@ html[data-skin="pixel"] body #playNav button {
   position:relative;justify-items:center;gap:4px;min-height:46px;
   background:none;color:var(--ink-paper);border:1px solid transparent;border-radius:6px;box-shadow:none;
 }
-#playNav [data-action="bag"] {--seal:url("data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 32 32%22%3E%3Cpath fill=%22none%22 stroke=%22black%22 stroke-width=%221.6%22 stroke-linecap=%22round%22 stroke-linejoin=%22round%22 d=%22M11 11L8 4Q12 7 16 3Q20 7 24 4L21 11M10 10H22M12 12Q-2 28 14 29H18Q34 28 20 12M10 13H22L27 16M12 21L16 17L20 21L16 25Z%22/%3E%3C/svg%3E")}
-#playNav [data-action="hero"] {--seal:url("data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 32 32%22%3E%3Cpath fill=%22none%22 stroke=%22black%22 stroke-width=%221.6%22 stroke-linecap=%22round%22 stroke-linejoin=%22round%22 d=%22M4 14L13 6Q16 4 19 6L28 14Q16 18 4 14ZM14 5L16 2L18 5M10 16Q12 26 16 23Q21 23 22 16M11 22Q4 24 4 29H28Q28 24 21 22L14 29M11 22L16 27M25 16V22%22/%3E%3C/svg%3E")}
-#playNav [data-action="bigmap"] {--seal:url("data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 32 32%22%3E%3Cpath fill=%22none%22 stroke=%22black%22 stroke-width=%221.6%22 stroke-linecap=%22round%22 stroke-linejoin=%22round%22 d=%22M3 7L12 4L20 7L29 4V25L20 28L12 25L3 28ZM12 4V13M20 7V15M12 21V25M20 23V28M6 20L13 12L18 19L21 15L26 21%22/%3E%3C/svg%3E")}
-#playNav [data-action="skill"] {--seal:url("data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 32 32%22%3E%3Cpath fill=%22none%22 stroke=%22black%22 stroke-width=%221.6%22 stroke-linecap=%22round%22 stroke-linejoin=%22round%22 d=%22M16 3Q5 15 16 23Q27 15 16 3ZM10 14L4 10Q4 21 14 24M22 14L28 10Q28 21 18 24M6 21L2 20Q7 29 16 26Q25 29 30 20L26 21M16 14V20M13 29H19%22/%3E%3C/svg%3E")}
-#playNav [data-action="calendar"] {--seal:url("data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 32 32%22%3E%3Cpath fill=%22none%22 stroke=%22black%22 stroke-width=%221.6%22 stroke-linecap=%22round%22 stroke-linejoin=%22round%22 d=%22M4 7H28V27H4ZM4 13H28M10 4V10M22 4V10M16 15L17 18L21 20L17 21L16 25L14 21L11 20L14 18Z%22/%3E%3C/svg%3E")}
-#playNav [data-action="quests"] {--seal:url("data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 32 32%22%3E%3Cpath fill=%22none%22 stroke=%22black%22 stroke-width=%221.6%22 stroke-linecap=%22round%22 stroke-linejoin=%22round%22 d=%22M6 5H27Q24 5 24 9V25Q24 28 21 28H5Q2 28 2 23H18Q18 28 21 28M6 23V8Q6 4 10 5M11 11H19M11 16H17M27 5Q30 5 30 10H25%22/%3E%3C/svg%3E")}
-#playNav [data-action="scenery"] {--seal:url("data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 32 32%22%3E%3Cpath fill=%22none%22 stroke=%22black%22 stroke-width=%221.6%22 stroke-linecap=%22round%22 stroke-linejoin=%22round%22 d=%22M2 11Q10 12 16 4Q22 12 30 11Q28 16 16 14Q4 16 2 11ZM16 1V4M7 15V26M25 15V26M4 26H28M2 29H30M13 25V18H19V25M11 11H21%22/%3E%3C/svg%3E")}
+#playNav [data-action="bag"] {--seal:url("data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCAxMiAxMiIgc2hhcGUtcmVuZGVyaW5nPSJjcmlzcEVkZ2VzIj48cGF0aCBkPSJNMiAwaDF2MWgtMXpNMyAwaDF2MWgtMXpNOCAwaDF2MWgtMXpNOSAwaDF2MWgtMXpNMiAxaDF2MWgtMXpNMyAxaDF2MWgtMXpNNCAxaDF2MWgtMXpNNSAxaDF2MWgtMXpNNiAxaDF2MWgtMXpNNyAxaDF2MWgtMXpNOCAxaDF2MWgtMXpNOSAxaDF2MWgtMXpNMyAyaDF2MWgtMXpNNCAyaDF2MWgtMXpNNyAyaDF2MWgtMXpNOCAyaDF2MWgtMXpNMiAzaDF2MWgtMXpNMyAzaDF2MWgtMXpNNCAzaDF2MWgtMXpNNSAzaDF2MWgtMXpNNiAzaDF2MWgtMXpNNyAzaDF2MWgtMXpNOCAzaDF2MWgtMXpNOSAzaDF2MWgtMXpNMyA0aDF2MWgtMXpNNCA0aDF2MWgtMXpNNyA0aDF2MWgtMXpNOCA0aDF2MWgtMXpNMiA1aDF2MWgtMXpNMyA1aDF2MWgtMXpNOCA1aDF2MWgtMXpNOSA1aDF2MWgtMXpNMSA2aDF2MWgtMXpNMiA2aDF2MWgtMXpNNSA2aDF2MWgtMXpNNiA2aDF2MWgtMXpNOSA2aDF2MWgtMXpNMTAgNmgxdjFoLTF6TTEgN2gxdjFoLTF6TTQgN2gxdjFoLTF6TTcgN2gxdjFoLTF6TTEwIDdoMXYxaC0xek0xIDhoMXYxaC0xek01IDhoMXYxaC0xek02IDhoMXYxaC0xek0xMCA4aDF2MWgtMXpNMSA5aDF2MWgtMXpNMiA5aDF2MWgtMXpNOSA5aDF2MWgtMXpNMTAgOWgxdjFoLTF6TTIgMTBoMXYxaC0xek0zIDEwaDF2MWgtMXpNNCAxMGgxdjFoLTF6TTUgMTBoMXYxaC0xek02IDEwaDF2MWgtMXpNNyAxMGgxdjFoLTF6TTggMTBoMXYxaC0xek05IDEwaDF2MWgtMXoiLz48L3N2Zz4=")}
+#playNav [data-action="hero"] {--seal:url("data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCAxMiAxMiIgc2hhcGUtcmVuZGVyaW5nPSJjcmlzcEVkZ2VzIj48cGF0aCBkPSJNNCAwaDF2MWgtMXpNNSAwaDF2MWgtMXpNNiAwaDF2MWgtMXpNNyAwaDF2MWgtMXpNMyAxaDF2MWgtMXpNNCAxaDF2MWgtMXpNNSAxaDF2MWgtMXpNNiAxaDF2MWgtMXpNNyAxaDF2MWgtMXpNOCAxaDF2MWgtMXpNMiAyaDF2MWgtMXpNMyAyaDF2MWgtMXpNNSAyaDF2MWgtMXpNNiAyaDF2MWgtMXpNOCAyaDF2MWgtMXpNOSAyaDF2MWgtMXpNMiAzaDF2MWgtMXpNOSAzaDF2MWgtMXpNMiA0aDF2MWgtMXpNNCA0aDF2MWgtMXpNNyA0aDF2MWgtMXpNOSA0aDF2MWgtMXpNMiA1aDF2MWgtMXpNOSA1aDF2MWgtMXpNMyA2aDF2MWgtMXpNNCA2aDF2MWgtMXpNNyA2aDF2MWgtMXpNOCA2aDF2MWgtMXpNMSA3aDF2MWgtMXpNMiA3aDF2MWgtMXpNNSA3aDF2MWgtMXpNNiA3aDF2MWgtMXpNOSA3aDF2MWgtMXpNMTAgN2gxdjFoLTF6TTAgOGgxdjFoLTF6TTMgOGgxdjFoLTF6TTQgOGgxdjFoLTF6TTcgOGgxdjFoLTF6TTggOGgxdjFoLTF6TTExIDhoMXYxaC0xek0wIDloMXYxaC0xek01IDloMXYxaC0xek02IDloMXYxaC0xek0xMSA5aDF2MWgtMXpNMCAxMGgxdjFoLTF6TTUgMTBoMXYxaC0xek02IDEwaDF2MWgtMXpNMTEgMTBoMXYxaC0xek0wIDExaDF2MWgtMXpNMSAxMWgxdjFoLTF6TTIgMTFoMXYxaC0xek0zIDExaDF2MWgtMXpNNCAxMWgxdjFoLTF6TTUgMTFoMXYxaC0xek02IDExaDF2MWgtMXpNNyAxMWgxdjFoLTF6TTggMTFoMXYxaC0xek05IDExaDF2MWgtMXpNMTAgMTFoMXYxaC0xek0xMSAxMWgxdjFoLTF6Ii8+PC9zdmc+")}
+#playNav [data-action="bigmap"] {--seal:url("data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCAxMiAxMiIgc2hhcGUtcmVuZGVyaW5nPSJjcmlzcEVkZ2VzIj48cGF0aCBkPSJNMyAwaDF2MWgtMXpNNCAwaDF2MWgtMXpNOSAwaDF2MWgtMXpNMTAgMGgxdjFoLTF6TTEgMWgxdjFoLTF6TTIgMWgxdjFoLTF6TTUgMWgxdjFoLTF6TTYgMWgxdjFoLTF6TTggMWgxdjFoLTF6TTExIDFoMXYxaC0xek0wIDJoMXYxaC0xek01IDJoMXYxaC0xek02IDJoMXYxaC0xek03IDJoMXYxaC0xek0xMSAyaDF2MWgtMXpNMCAzaDF2MWgtMXpNMyAzaDF2MWgtMXpNNiAzaDF2MWgtMXpNOSAzaDF2MWgtMXpNMTEgM2gxdjFoLTF6TTAgNGgxdjFoLTF6TTMgNGgxdjFoLTF6TTYgNGgxdjFoLTF6TTkgNGgxdjFoLTF6TTExIDRoMXYxaC0xek0wIDVoMXYxaC0xek0zIDVoMXYxaC0xek02IDVoMXYxaC0xek05IDVoMXYxaC0xek0xMSA1aDF2MWgtMXpNMCA2aDF2MWgtMXpNMyA2aDF2MWgtMXpNNiA2aDF2MWgtMXpNOSA2aDF2MWgtMXpNMTEgNmgxdjFoLTF6TTAgN2gxdjFoLTF6TTMgN2gxdjFoLTF6TTYgN2gxdjFoLTF6TTkgN2gxdjFoLTF6TTExIDdoMXYxaC0xek0wIDhoMXYxaC0xek00IDhoMXYxaC0xek01IDhoMXYxaC0xek02IDhoMXYxaC0xek0xMSA4aDF2MWgtMXpNMCA5aDF2MWgtMXpNMyA5aDF2MWgtMXpNNiA5aDF2MWgtMXpNNyA5aDF2MWgtMXpNMTAgOWgxdjFoLTF6TTEgMTBoMXYxaC0xek0yIDEwaDF2MWgtMXpNNyAxMGgxdjFoLTF6TTggMTBoMXYxaC0xek05IDEwaDF2MWgtMXoiLz48L3N2Zz4=")}
+#playNav [data-action="skill"] {--seal:url("data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCAxMiAxMiIgc2hhcGUtcmVuZGVyaW5nPSJjcmlzcEVkZ2VzIj48cGF0aCBkPSJNNiAwaDF2MWgtMXpNNSAxaDF2MWgtMXpNNiAxaDF2MWgtMXpNNCAyaDF2MWgtMXpNNSAyaDF2MWgtMXpNNiAyaDF2MWgtMXpNNyAyaDF2MWgtMXpNMTAgMmgxdjFoLTF6TTIgM2gxdjFoLTF6TTQgM2gxdjFoLTF6TTUgM2gxdjFoLTF6TTYgM2gxdjFoLTF6TTcgM2gxdjFoLTF6TTEwIDNoMXYxaC0xek0yIDRoMXYxaC0xek0zIDRoMXYxaC0xek00IDRoMXYxaC0xek01IDRoMXYxaC0xek03IDRoMXYxaC0xek04IDRoMXYxaC0xek05IDRoMXYxaC0xek0xMCA0aDF2MWgtMXpNMSA1aDF2MWgtMXpNMiA1aDF2MWgtMXpNMyA1aDF2MWgtMXpNNyA1aDF2MWgtMXpNOCA1aDF2MWgtMXpNOSA1aDF2MWgtMXpNMTAgNWgxdjFoLTF6TTEgNmgxdjFoLTF6TTIgNmgxdjFoLTF6TTcgNmgxdjFoLTF6TTggNmgxdjFoLTF6TTkgNmgxdjFoLTF6TTEwIDZoMXYxaC0xek0wIDdoMXYxaC0xek0xIDdoMXYxaC0xek0yIDdoMXYxaC0xek01IDdoMXYxaC0xek05IDdoMXYxaC0xek0xMCA3aDF2MWgtMXpNMTEgN2gxdjFoLTF6TTAgOGgxdjFoLTF6TTEgOGgxdjFoLTF6TTIgOGgxdjFoLTF6TTQgOGgxdjFoLTF6TTUgOGgxdjFoLTF6TTYgOGgxdjFoLTF6TTkgOGgxdjFoLTF6TTEwIDhoMXYxaC0xek0xMSA4aDF2MWgtMXpNMSA5aDF2MWgtMXpNMiA5aDF2MWgtMXpNNCA5aDF2MWgtMXpNNSA5aDF2MWgtMXpNNiA5aDF2MWgtMXpNOCA5aDF2MWgtMXpNOSA5aDF2MWgtMXpNMTAgOWgxdjFoLTF6TTIgMTBoMXYxaC0xek0zIDEwaDF2MWgtMXpNNSAxMGgxdjFoLTF6TTcgMTBoMXYxaC0xek04IDEwaDF2MWgtMXpNOSAxMGgxdjFoLTF6TTQgMTFoMXYxaC0xek01IDExaDF2MWgtMXpNNiAxMWgxdjFoLTF6TTcgMTFoMXYxaC0xeiIvPjwvc3ZnPg==")}
+#playNav [data-action="calendar"] {--seal:url("data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCAxMiAxMiIgc2hhcGUtcmVuZGVyaW5nPSJjcmlzcEVkZ2VzIj48cGF0aCBkPSJNMiAwaDF2MWgtMXpNMyAwaDF2MWgtMXpNOCAwaDF2MWgtMXpNOSAwaDF2MWgtMXpNMiAxaDF2MWgtMXpNMyAxaDF2MWgtMXpNOCAxaDF2MWgtMXpNOSAxaDF2MWgtMXpNMCAyaDF2MWgtMXpNMSAyaDF2MWgtMXpNMiAyaDF2MWgtMXpNMyAyaDF2MWgtMXpNNCAyaDF2MWgtMXpNNSAyaDF2MWgtMXpNNiAyaDF2MWgtMXpNNyAyaDF2MWgtMXpNOCAyaDF2MWgtMXpNOSAyaDF2MWgtMXpNMTAgMmgxdjFoLTF6TTExIDJoMXYxaC0xek0wIDNoMXYxaC0xek0xMSAzaDF2MWgtMXpNMCA0aDF2MWgtMXpNMSA0aDF2MWgtMXpNMiA0aDF2MWgtMXpNMyA0aDF2MWgtMXpNNCA0aDF2MWgtMXpNNSA0aDF2MWgtMXpNNiA0aDF2MWgtMXpNNyA0aDF2MWgtMXpNOCA0aDF2MWgtMXpNOSA0aDF2MWgtMXpNMTAgNGgxdjFoLTF6TTExIDRoMXYxaC0xek0wIDVoMXYxaC0xek0xMSA1aDF2MWgtMXpNMCA2aDF2MWgtMXpNMiA2aDF2MWgtMXpNMyA2aDF2MWgtMXpNNSA2aDF2MWgtMXpNNiA2aDF2MWgtMXpNOCA2aDF2MWgtMXpNOSA2aDF2MWgtMXpNMTEgNmgxdjFoLTF6TTAgN2gxdjFoLTF6TTExIDdoMXYxaC0xek0wIDhoMXYxaC0xek0yIDhoMXYxaC0xek0zIDhoMXYxaC0xek01IDhoMXYxaC0xek02IDhoMXYxaC0xek0xMSA4aDF2MWgtMXpNMCA5aDF2MWgtMXpNMTEgOWgxdjFoLTF6TTAgMTBoMXYxaC0xek0xIDEwaDF2MWgtMXpNMiAxMGgxdjFoLTF6TTMgMTBoMXYxaC0xek00IDEwaDF2MWgtMXpNNSAxMGgxdjFoLTF6TTYgMTBoMXYxaC0xek03IDEwaDF2MWgtMXpNOCAxMGgxdjFoLTF6TTkgMTBoMXYxaC0xek0xMCAxMGgxdjFoLTF6TTExIDEwaDF2MWgtMXoiLz48L3N2Zz4=")}
+#playNav [data-action="quests"] {--seal:url("data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCAxMiAxMiIgc2hhcGUtcmVuZGVyaW5nPSJjcmlzcEVkZ2VzIj48cGF0aCBkPSJNMiAwaDF2MWgtMXpNMyAwaDF2MWgtMXpNNCAwaDF2MWgtMXpNNSAwaDF2MWgtMXpNNiAwaDF2MWgtMXpNNyAwaDF2MWgtMXpNOCAwaDF2MWgtMXpNOSAwaDF2MWgtMXpNMSAxaDF2MWgtMXpNMiAxaDF2MWgtMXpNOSAxaDF2MWgtMXpNMTAgMWgxdjFoLTF6TTEgMmgxdjFoLTF6TTIgMmgxdjFoLTF6TTQgMmgxdjFoLTF6TTUgMmgxdjFoLTF6TTYgMmgxdjFoLTF6TTcgMmgxdjFoLTF6TTkgMmgxdjFoLTF6TTEwIDJoMXYxaC0xek0xIDNoMXYxaC0xek0yIDNoMXYxaC0xek05IDNoMXYxaC0xek0xMCAzaDF2MWgtMXpNMSA0aDF2MWgtMXpNMiA0aDF2MWgtMXpNNCA0aDF2MWgtMXpNNSA0aDF2MWgtMXpNNiA0aDF2MWgtMXpNOSA0aDF2MWgtMXpNMTAgNGgxdjFoLTF6TTEgNWgxdjFoLTF6TTIgNWgxdjFoLTF6TTkgNWgxdjFoLTF6TTEwIDVoMXYxaC0xek0xIDZoMXYxaC0xek0yIDZoMXYxaC0xek00IDZoMXYxaC0xek01IDZoMXYxaC0xek02IDZoMXYxaC0xek03IDZoMXYxaC0xek05IDZoMXYxaC0xek0xMCA2aDF2MWgtMXpNMSA3aDF2MWgtMXpNMiA3aDF2MWgtMXpNOSA3aDF2MWgtMXpNMTAgN2gxdjFoLTF6TTAgOGgxdjFoLTF6TTEgOGgxdjFoLTF6TTIgOGgxdjFoLTF6TTkgOGgxdjFoLTF6TTEwIDhoMXYxaC0xek0wIDloMXYxaC0xek05IDloMXYxaC0xek0xMCA5aDF2MWgtMXpNMCAxMGgxdjFoLTF6TTEgMTBoMXYxaC0xek04IDEwaDF2MWgtMXpNOSAxMGgxdjFoLTF6TTEgMTFoMXYxaC0xek0yIDExaDF2MWgtMXpNMyAxMWgxdjFoLTF6TTQgMTFoMXYxaC0xek01IDExaDF2MWgtMXpNNiAxMWgxdjFoLTF6TTcgMTFoMXYxaC0xek04IDExaDF2MWgtMXoiLz48L3N2Zz4=")}
+#playNav [data-action="scenery"] {--seal:url("data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCAxMiAxMiIgc2hhcGUtcmVuZGVyaW5nPSJjcmlzcEVkZ2VzIj48cGF0aCBkPSJNOCAwaDF2MWgtMXpNNyAxaDF2MWgtMXpNOCAxaDF2MWgtMXpNOSAxaDF2MWgtMXpNOCAyaDF2MWgtMXpNNCAzaDF2MWgtMXpNMyA0aDF2MWgtMXpNNCA0aDF2MWgtMXpNNSA0aDF2MWgtMXpNOSA0aDF2MWgtMXpNMiA1aDF2MWgtMXpNMyA1aDF2MWgtMXpNNSA1aDF2MWgtMXpNNiA1aDF2MWgtMXpNOCA1aDF2MWgtMXpNOSA1aDF2MWgtMXpNMTAgNWgxdjFoLTF6TTIgNmgxdjFoLTF6TTYgNmgxdjFoLTF6TTcgNmgxdjFoLTF6TTggNmgxdjFoLTF6TTEwIDZoMXYxaC0xek0xMSA2aDF2MWgtMXpNMSA3aDF2MWgtMXpNMiA3aDF2MWgtMXpNNiA3aDF2MWgtMXpNNyA3aDF2MWgtMXpNMTEgN2gxdjFoLTF6TTAgOGgxdjFoLTF6TTYgOGgxdjFoLTF6TTExIDhoMXYxaC0xek0wIDloMXYxaC0xek0xIDloMXYxaC0xek0yIDloMXYxaC0xek0zIDloMXYxaC0xek00IDloMXYxaC0xek01IDloMXYxaC0xek02IDloMXYxaC0xek03IDloMXYxaC0xek04IDloMXYxaC0xek05IDloMXYxaC0xek0xMCA5aDF2MWgtMXpNMTEgOWgxdjFoLTF6Ii8+PC9zdmc+")}
 #playNav button::before {
   content:"";width:22px;height:22px;background:linear-gradient(#fff1c3,#eabe70);
   mask:var(--seal) center/contain no-repeat;justify-self:center;margin-right:8px;
@@ -104,7 +104,7 @@ html[data-skin="pixel"] body #questTracker {
 html[data-skin="pixel"] body #questTracker:has(#trackedQuestList[hidden]){padding-bottom:0}
 body.pasture-open #questTracker #toggleTrackedQuest,
 body:has(#sideGarden.near-tracker) #questTracker #toggleTrackedQuest{display:none}
-#questTracker #openTrackedQuest::before {content:"";width:19px;height:19px;background:#327068;mask:url("data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 32 32%22%3E%3Cpath fill=%22none%22 stroke=%22black%22 stroke-width=%221.6%22 stroke-linecap=%22round%22 stroke-linejoin=%22round%22 d=%22M6 5H27Q24 5 24 9V25Q24 28 21 28H5Q2 28 2 23H18Q18 28 21 28M6 23V8Q6 4 10 5M11 11H19M11 16H17M27 5Q30 5 30 10H25%22/%3E%3C/svg%3E") center/contain no-repeat}
+#questTracker #openTrackedQuest::before {content:"";width:19px;height:19px;background:#327068;mask:url("data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCAxMiAxMiIgc2hhcGUtcmVuZGVyaW5nPSJjcmlzcEVkZ2VzIj48cGF0aCBkPSJNMiAwaDF2MWgtMXpNMyAwaDF2MWgtMXpNNCAwaDF2MWgtMXpNNSAwaDF2MWgtMXpNNiAwaDF2MWgtMXpNNyAwaDF2MWgtMXpNOCAwaDF2MWgtMXpNOSAwaDF2MWgtMXpNMSAxaDF2MWgtMXpNMiAxaDF2MWgtMXpNOSAxaDF2MWgtMXpNMTAgMWgxdjFoLTF6TTEgMmgxdjFoLTF6TTIgMmgxdjFoLTF6TTQgMmgxdjFoLTF6TTUgMmgxdjFoLTF6TTYgMmgxdjFoLTF6TTcgMmgxdjFoLTF6TTkgMmgxdjFoLTF6TTEwIDJoMXYxaC0xek0xIDNoMXYxaC0xek0yIDNoMXYxaC0xek05IDNoMXYxaC0xek0xMCAzaDF2MWgtMXpNMSA0aDF2MWgtMXpNMiA0aDF2MWgtMXpNNCA0aDF2MWgtMXpNNSA0aDF2MWgtMXpNNiA0aDF2MWgtMXpNOSA0aDF2MWgtMXpNMTAgNGgxdjFoLTF6TTEgNWgxdjFoLTF6TTIgNWgxdjFoLTF6TTkgNWgxdjFoLTF6TTEwIDVoMXYxaC0xek0xIDZoMXYxaC0xek0yIDZoMXYxaC0xek00IDZoMXYxaC0xek01IDZoMXYxaC0xek02IDZoMXYxaC0xek03IDZoMXYxaC0xek05IDZoMXYxaC0xek0xMCA2aDF2MWgtMXpNMSA3aDF2MWgtMXpNMiA3aDF2MWgtMXpNOSA3aDF2MWgtMXpNMTAgN2gxdjFoLTF6TTAgOGgxdjFoLTF6TTEgOGgxdjFoLTF6TTIgOGgxdjFoLTF6TTkgOGgxdjFoLTF6TTEwIDhoMXYxaC0xek0wIDloMXYxaC0xek05IDloMXYxaC0xek0xMCA5aDF2MWgtMXpNMCAxMGgxdjFoLTF6TTEgMTBoMXYxaC0xek04IDEwaDF2MWgtMXpNOSAxMGgxdjFoLTF6TTEgMTFoMXYxaC0xek0yIDExaDF2MWgtMXpNMyAxMWgxdjFoLTF6TTQgMTFoMXYxaC0xek01IDExaDF2MWgtMXpNNiAxMWgxdjFoLTF6TTcgMTFoMXYxaC0xek04IDExaDF2MWgtMXoiLz48L3N2Zz4=") center/contain no-repeat}
 #questTracker kbd {margin-left:auto;font:500 12px/1.4 sans-serif;padding-inline:5px;border-radius:4px;border:1px solid #c7b68a99}
 #questTracker>div {height:auto;max-height:min(180px,27cqh);scrollbar-width:thin;scrollbar-color:#b4a37b transparent}
 html[data-skin="pixel"] body.pasture-open #questTracker{padding-bottom:0;height:auto;min-height:0}
@@ -225,10 +225,10 @@ html[data-skin] body #heroSlots .gear-slot {
 #heroSlots .gear-slot:enabled:is(:hover,:focus-visible) {outline:2px solid #99662c;outline-offset:1px}
 html[data-skin] body #heroSlots .gear-slot:disabled {opacity:.62;background:#e8e3ce;cursor:default}
 #heroSlots .gear-slot:disabled::before {content:"";background:#917849;mask:var(--seal) center / contain no-repeat;width:48%;height:48%}
-#heroSlots .gear-slot:nth-child(1) {--seal:url("data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 32 32%22%3E%3Cpath fill=%22none%22 stroke=%22black%22 stroke-width=%221.6%22 stroke-linecap=%22round%22 stroke-linejoin=%22round%22 d=%22M9 21L21 6L29 3L26 11L11 23M6 15L17 26M9 22L4 27L5 28L10 23M4 26L6 28M13 19L25 7%22/%3E%3C/svg%3E")}
-#heroSlots .gear-slot:nth-child(2) {--seal:url("data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 32 32%22%3E%3Cpath fill=%22none%22 stroke=%22black%22 stroke-width=%221.6%22 stroke-linecap=%22round%22 stroke-linejoin=%22round%22 d=%22M11 4Q16 8 21 4L29 9L26 16L22 14L24 27Q16 30 8 27L10 14L6 16L3 9ZM11 5L16 12L21 5M11 19L18 9M10 19H22M10 22H22%22/%3E%3C/svg%3E")}
-#heroSlots .gear-slot:nth-child(3) {--seal:url("data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 32 32%22%3E%3Cpath fill=%22none%22 stroke=%22black%22 stroke-width=%221.6%22 stroke-linecap=%22round%22 stroke-linejoin=%22round%22 d=%22M12 3Q16 9 20 3M16 6V9M16 9A7 7 0 1 1 15.9 9M16 13L19 16L16 19L13 16ZM16 23V29M13 26L12 29M19 26L20 29%22/%3E%3C/svg%3E")}
-#heroSlots .gear-slot:nth-child(4) {--seal:url("data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 32 32%22%3E%3Cpath fill=%22none%22 stroke=%22black%22 stroke-width=%221.6%22 stroke-linecap=%22round%22 stroke-linejoin=%22round%22 d=%22M6 19Q4 10 11 6Q8 17 16 17Q24 17 21 6Q28 10 26 19Q24 26 16 26Q8 26 6 19ZM16 3L19 9L16 14L13 9ZM11 29H21%22/%3E%3C/svg%3E")}
+#heroSlots .gear-slot:nth-child(1) {--seal:url("data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCAxMiAxMiIgc2hhcGUtcmVuZGVyaW5nPSJjcmlzcEVkZ2VzIj48cGF0aCBkPSJNOSAwaDF2MWgtMXpNMTAgMGgxdjFoLTF6TTExIDBoMXYxaC0xek04IDFoMXYxaC0xek05IDFoMXYxaC0xek0xMCAxaDF2MWgtMXpNMTEgMWgxdjFoLTF6TTcgMmgxdjFoLTF6TTggMmgxdjFoLTF6TTEwIDJoMXYxaC0xek0xMSAyaDF2MWgtMXpNNiAzaDF2MWgtMXpNNyAzaDF2MWgtMXpNOSAzaDF2MWgtMXpNMTAgM2gxdjFoLTF6TTUgNGgxdjFoLTF6TTYgNGgxdjFoLTF6TTggNGgxdjFoLTF6TTkgNGgxdjFoLTF6TTQgNWgxdjFoLTF6TTUgNWgxdjFoLTF6TTcgNWgxdjFoLTF6TTggNWgxdjFoLTF6TTEgNmgxdjFoLTF6TTMgNmgxdjFoLTF6TTQgNmgxdjFoLTF6TTYgNmgxdjFoLTF6TTcgNmgxdjFoLTF6TTEgN2gxdjFoLTF6TTIgN2gxdjFoLTF6TTMgN2gxdjFoLTF6TTUgN2gxdjFoLTF6TTYgN2gxdjFoLTF6TTMgOGgxdjFoLTF6TTQgOGgxdjFoLTF6TTUgOGgxdjFoLTF6TTIgOWgxdjFoLTF6TTMgOWgxdjFoLTF6TTUgOWgxdjFoLTF6TTYgOWgxdjFoLTF6TTEgMTBoMXYxaC0xek0yIDEwaDF2MWgtMXpNNiAxMGgxdjFoLTF6TTAgMTFoMXYxaC0xek0xIDExaDF2MWgtMXoiLz48L3N2Zz4=")}
+#heroSlots .gear-slot:nth-child(2) {--seal:url("data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCAxMiAxMiIgc2hhcGUtcmVuZGVyaW5nPSJjcmlzcEVkZ2VzIj48cGF0aCBkPSJNMiAwaDF2MWgtMXpNMyAwaDF2MWgtMXpNOCAwaDF2MWgtMXpNOSAwaDF2MWgtMXpNMSAxaDF2MWgtMXpNMiAxaDF2MWgtMXpNMyAxaDF2MWgtMXpNNCAxaDF2MWgtMXpNNyAxaDF2MWgtMXpNOCAxaDF2MWgtMXpNOSAxaDF2MWgtMXpNMTAgMWgxdjFoLTF6TTAgMmgxdjFoLTF6TTEgMmgxdjFoLTF6TTQgMmgxdjFoLTF6TTUgMmgxdjFoLTF6TTYgMmgxdjFoLTF6TTcgMmgxdjFoLTF6TTEwIDJoMXYxaC0xek0xMSAyaDF2MWgtMXpNMCAzaDF2MWgtMXpNMyAzaDF2MWgtMXpNNSAzaDF2MWgtMXpNNiAzaDF2MWgtMXpNOCAzaDF2MWgtMXpNMTEgM2gxdjFoLTF6TTAgNGgxdjFoLTF6TTMgNGgxdjFoLTF6TTggNGgxdjFoLTF6TTExIDRoMXYxaC0xek0wIDVoMXYxaC0xek0xIDVoMXYxaC0xek0yIDVoMXYxaC0xek0zIDVoMXYxaC0xek04IDVoMXYxaC0xek05IDVoMXYxaC0xek0xMCA1aDF2MWgtMXpNMTEgNWgxdjFoLTF6TTMgNmgxdjFoLTF6TTggNmgxdjFoLTF6TTMgN2gxdjFoLTF6TTQgN2gxdjFoLTF6TTUgN2gxdjFoLTF6TTYgN2gxdjFoLTF6TTcgN2gxdjFoLTF6TTggN2gxdjFoLTF6TTIgOGgxdjFoLTF6TTMgOGgxdjFoLTF6TTggOGgxdjFoLTF6TTkgOGgxdjFoLTF6TTIgOWgxdjFoLTF6TTkgOWgxdjFoLTF6TTIgMTBoMXYxaC0xek0zIDEwaDF2MWgtMXpNNCAxMGgxdjFoLTF6TTUgMTBoMXYxaC0xek02IDEwaDF2MWgtMXpNNyAxMGgxdjFoLTF6TTggMTBoMXYxaC0xek05IDEwaDF2MWgtMXoiLz48L3N2Zz4=")}
+#heroSlots .gear-slot:nth-child(3) {--seal:url("data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCAxMiAxMiIgc2hhcGUtcmVuZGVyaW5nPSJjcmlzcEVkZ2VzIj48cGF0aCBkPSJNMiAwaDF2MWgtMXpNOSAwaDF2MWgtMXpNMyAxaDF2MWgtMXpNOCAxaDF2MWgtMXpNNCAyaDF2MWgtMXpNNyAyaDF2MWgtMXpNNCAzaDF2MWgtMXpNNSAzaDF2MWgtMXpNNiAzaDF2MWgtMXpNNyAzaDF2MWgtMXpNMyA0aDF2MWgtMXpNNCA0aDF2MWgtMXpNNyA0aDF2MWgtMXpNOCA0aDF2MWgtMXpNMiA1aDF2MWgtMXpNMyA1aDF2MWgtMXpNNSA1aDF2MWgtMXpNNiA1aDF2MWgtMXpNOCA1aDF2MWgtMXpNOSA1aDF2MWgtMXpNMiA2aDF2MWgtMXpNMyA2aDF2MWgtMXpNNSA2aDF2MWgtMXpNNiA2aDF2MWgtMXpNOCA2aDF2MWgtMXpNOSA2aDF2MWgtMXpNMyA3aDF2MWgtMXpNNCA3aDF2MWgtMXpNNyA3aDF2MWgtMXpNOCA3aDF2MWgtMXpNNCA4aDF2MWgtMXpNNSA4aDF2MWgtMXpNNiA4aDF2MWgtMXpNNyA4aDF2MWgtMXpNNSA5aDF2MWgtMXpNNiA5aDF2MWgtMXpNNCAxMGgxdjFoLTF6TTUgMTBoMXYxaC0xek02IDEwaDF2MWgtMXpNNyAxMGgxdjFoLTF6TTQgMTFoMXYxaC0xek03IDExaDF2MWgtMXoiLz48L3N2Zz4=")}
+#heroSlots .gear-slot:nth-child(4) {--seal:url("data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCAxMiAxMiIgc2hhcGUtcmVuZGVyaW5nPSJjcmlzcEVkZ2VzIj48cGF0aCBkPSJNNCAwaDF2MWgtMXpNNSAwaDF2MWgtMXpNNiAwaDF2MWgtMXpNNyAwaDF2MWgtMXpNMyAxaDF2MWgtMXpNNCAxaDF2MWgtMXpNNyAxaDF2MWgtMXpNOCAxaDF2MWgtMXpNMiAyaDF2MWgtMXpNMyAyaDF2MWgtMXpNOCAyaDF2MWgtMXpNOSAyaDF2MWgtMXpNMSAzaDF2MWgtMXpNMiAzaDF2MWgtMXpNNSAzaDF2MWgtMXpNNiAzaDF2MWgtMXpNOSAzaDF2MWgtMXpNMTAgM2gxdjFoLTF6TTEgNGgxdjFoLTF6TTQgNGgxdjFoLTF6TTcgNGgxdjFoLTF6TTEwIDRoMXYxaC0xek0xIDVoMXYxaC0xek0yIDVoMXYxaC0xek01IDVoMXYxaC0xek02IDVoMXYxaC0xek05IDVoMXYxaC0xek0xMCA1aDF2MWgtMXpNMiA2aDF2MWgtMXpNMyA2aDF2MWgtMXpNOCA2aDF2MWgtMXpNOSA2aDF2MWgtMXpNMyA3aDF2MWgtMXpNNCA3aDF2MWgtMXpNNSA3aDF2MWgtMXpNNiA3aDF2MWgtMXpNNyA3aDF2MWgtMXpNOCA3aDF2MWgtMXpNNCA4aDF2MWgtMXpNNSA4aDF2MWgtMXpNNiA4aDF2MWgtMXpNNyA4aDF2MWgtMXpNMiA5aDF2MWgtMXpNMyA5aDF2MWgtMXpNNCA5aDF2MWgtMXpNNSA5aDF2MWgtMXpNNiA5aDF2MWgtMXpNNyA5aDF2MWgtMXpNOCA5aDF2MWgtMXpNOSA5aDF2MWgtMXpNMiAxMGgxdjFoLTF6TTkgMTBoMXYxaC0xek0yIDExaDF2MWgtMXpNMyAxMWgxdjFoLTF6TTQgMTFoMXYxaC0xek01IDExaDF2MWgtMXpNNiAxMWgxdjFoLTF6TTcgMTFoMXYxaC0xek04IDExaDF2MWgtMXpNOSAxMWgxdjFoLTF6Ii8+PC9zdmc+")}
 html body #wornGear {
   width:390px; padding:24px; text-align:center; color:#30493f; font-size:18px; line-height:1.65;
   background:linear-gradient(125deg,#fffdf4,#f3ead2); border:1px solid #b79964; border-radius:14px 6px;
@@ -246,7 +246,7 @@ html body #wornGear #takeOff {background:#f1e3c7;color:#704427}
 html[data-skin="pixel"] body.bag-open #bagPanel {
   background:linear-gradient(#fff8e500 64%,#fff6db59),linear-gradient(#e3f5ee 10%,#e3f5eeb8),var(--ink-peaks) center bottom / 100% 38% no-repeat,#d9efe8 !important;
 }
-#bagPanel .bag-title::before {content:"";display:inline-block;width:1.18em;height:1.18em;margin-right:.35em;vertical-align:-.22em;background:#956e33;mask:url("data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 32 32%22%3E%3Cpath fill=%22none%22 stroke=%22black%22 stroke-width=%221.6%22 stroke-linecap=%22round%22 stroke-linejoin=%22round%22 d=%22M11 11L8 4Q12 7 16 3Q20 7 24 4L21 11M10 10H22M12 12Q-2 28 14 29H18Q34 28 20 12M10 13H22L27 16M12 21L16 17L20 21L16 25Z%22/%3E%3C/svg%3E") center/contain no-repeat}
+#bagPanel .bag-title::before {content:"";display:inline-block;width:1.18em;height:1.18em;margin-right:.35em;vertical-align:-.22em;background:#956e33;mask:url("data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCAxMiAxMiIgc2hhcGUtcmVuZGVyaW5nPSJjcmlzcEVkZ2VzIj48cGF0aCBkPSJNMiAwaDF2MWgtMXpNMyAwaDF2MWgtMXpNOCAwaDF2MWgtMXpNOSAwaDF2MWgtMXpNMiAxaDF2MWgtMXpNMyAxaDF2MWgtMXpNNCAxaDF2MWgtMXpNNSAxaDF2MWgtMXpNNiAxaDF2MWgtMXpNNyAxaDF2MWgtMXpNOCAxaDF2MWgtMXpNOSAxaDF2MWgtMXpNMyAyaDF2MWgtMXpNNCAyaDF2MWgtMXpNNyAyaDF2MWgtMXpNOCAyaDF2MWgtMXpNMiAzaDF2MWgtMXpNMyAzaDF2MWgtMXpNNCAzaDF2MWgtMXpNNSAzaDF2MWgtMXpNNiAzaDF2MWgtMXpNNyAzaDF2MWgtMXpNOCAzaDF2MWgtMXpNOSAzaDF2MWgtMXpNMyA0aDF2MWgtMXpNNCA0aDF2MWgtMXpNNyA0aDF2MWgtMXpNOCA0aDF2MWgtMXpNMiA1aDF2MWgtMXpNMyA1aDF2MWgtMXpNOCA1aDF2MWgtMXpNOSA1aDF2MWgtMXpNMSA2aDF2MWgtMXpNMiA2aDF2MWgtMXpNNSA2aDF2MWgtMXpNNiA2aDF2MWgtMXpNOSA2aDF2MWgtMXpNMTAgNmgxdjFoLTF6TTEgN2gxdjFoLTF6TTQgN2gxdjFoLTF6TTcgN2gxdjFoLTF6TTEwIDdoMXYxaC0xek0xIDhoMXYxaC0xek01IDhoMXYxaC0xek02IDhoMXYxaC0xek0xMCA4aDF2MWgtMXpNMSA5aDF2MWgtMXpNMiA5aDF2MWgtMXpNOSA5aDF2MWgtMXpNMTAgOWgxdjFoLTF6TTIgMTBoMXYxaC0xek0zIDEwaDF2MWgtMXpNNCAxMGgxdjFoLTF6TTUgMTBoMXYxaC0xek02IDEwaDF2MWgtMXpNNyAxMGgxdjFoLTF6TTggMTBoMXYxaC0xek05IDEwaDF2MWgtMXoiLz48L3N2Zz4=") center/contain no-repeat}
 html[data-skin="pixel"] body #bagPanel #bagGrid {
   background:linear-gradient(125deg,#a7cec5,#cae6da);border:1px solid var(--ink-rim);border-radius:11px 5px;box-shadow:var(--ink-frame);
 }
@@ -404,3 +404,124 @@ html[data-skin] body #bagTip .bag-tip-desc {font-size:clamp(15px,1.12cqw,21px);l
   #forgePanel .forge-tabs button {padding:.3em .45em}
   #forgePanel .recipe-picker {grid-template-columns:repeat(2,minmax(0,1fr))}
 }
+
+/* Autumn UI. Stepped borders are outside controls and never clip drag handles. */
+html[data-skin=pixel] body {
+  --plum:#4a3850;--wood:#a56240;--rim:#e0a555;--sun:#ffe5a0;--rice:#fff3d6;
+  --deep:#293954;--lake:#365671;--pine:#276263;--jade:#4a9483;--teal:#85d3ae;
+  --frame:inset 0 0 0 2px var(--sun),inset 0 0 0 4px var(--wood),
+    0 -2px var(--plum),2px 0 var(--plum),-2px 0 var(--plum),0 2px var(--plum),0 4px #42304188;
+  --panel:inset 0 0 0 3px #ffc86d,inset 0 0 0 5px #99593b,inset 0 0 0 7px #ffdf98,
+    0 -3px var(--plum),3px 0 var(--plum),-3px 0 var(--plum),0 3px var(--plum),0 7px #342d466b;
+  --pixel-cut:polygon(0 6px,3px 6px,3px 3px,6px 3px,6px 0,calc(100% - 6px) 0,calc(100% - 6px) 3px,calc(100% - 3px) 3px,calc(100% - 3px) 6px,100% 6px,100% calc(100% - 6px),calc(100% - 3px) calc(100% - 6px),calc(100% - 3px) calc(100% - 3px),calc(100% - 6px) calc(100% - 3px),calc(100% - 6px) 100%,6px 100%,6px calc(100% - 3px),3px calc(100% - 3px),3px calc(100% - 6px),0 calc(100% - 6px));
+  --ink-sheet:var(--rice);--ink-deep:#413349;--ink-mist:none;--ink-peaks:none;
+}
+html[data-skin=pixel] body :is(#rightTop,#manaPanel,#quickBar,#questTracker,#toast,#farmHint,#sectDialogue,#questJournal,#guildService,#bagPanel,#skillPanel,#calendarPanel,#settingsPanel,#pausePanel,#heroPanel,#farmPanel,#forgePanel,#alchemyPanel,#bigMapPanel,#openingStory:not(.comic),#wornGear,#itemPreview,#bagTip,#beastNursery,#sideGarden,.ui[role=dialog],dialog:not(.comic)):not(#titleScreen){
+ border-radius:0!important;border:2px solid var(--rim)!important;box-shadow:var(--panel)!important;
+ color:var(--plum);background:var(--rice)!important;backdrop-filter:none!important;
+}
+html[data-skin=pixel] body :is(#rightTop,#manaPanel,#quickBar,#toast,#farmHint):is([id]):not(#titleScreen){
+ background:var(--deep)!important;box-shadow:var(--frame)!important;color:var(--rice)!important;border-color:var(--wood)!important;
+}
+html[data-skin=pixel] body #manaPanel .ink-portrait{
+ border:2px solid var(--rim)!important;background:#f7c26a!important;border-radius:0!important;
+ clip-path:var(--pixel-cut);box-shadow:inset 0 0 0 2px #fff0ba!important;
+}
+html[data-skin=pixel] body #manaPanel .ink-portrait img{border-radius:0!important;clip-path:var(--pixel-cut);image-rendering:pixelated!important}
+html[data-skin=pixel] body #manaPanel :is(.health-line,.mana-head,.realm-meter) :is(b,span),
+html[data-skin=pixel] body #rightTop #timeClock :is(b,span,#clockMain),html[data-skin=pixel] body #rightTop #timeClock{color:var(--rice)!important;text-shadow:none!important}
+html[data-skin=pixel] body #manaPanel :is(.health-line,.mana-head,.realm-meter) span{color:var(--sun)!important}
+html[data-skin=pixel] body #manaPanel :is(#healthBar,#cultBar,.mana-big,.paper-meter,#manaBigFill){
+ border-radius:0!important;background:#18263e!important;box-shadow:0 1px #55728b!important;
+}
+html[data-skin=pixel] body #manaPanel progress::-webkit-progress-bar{border-radius:0!important;background:#18263e!important}
+html[data-skin=pixel] body #manaPanel progress::-webkit-progress-value{border-radius:0!important;background:var(--gauge,#ff7550)!important;box-shadow:inset 0 2px #fff4be80!important}
+html[data-skin=pixel] body #manaPanel #cultBar{--gauge:#eaa748}
+html[data-skin=pixel] body #manaPanel .mana-big #manaBigFill{background:#46b9d7!important;box-shadow:inset 0 2px #adf8ff!important}
+html[data-skin=pixel] body #rightTop #minimap {border:2px solid #be8754!important;border-radius:0!important;box-shadow:none!important}
+html[data-skin=pixel] body #questTracker#questTracker:not(#intro){box-shadow:var(--frame)!important}
+html[data-skin=pixel] body #questTracker>header,html[data-skin=pixel] body :is(#heroPanel,#skillPanel,#calendarPanel,#settingsPanel,#farmPanel,#forgePanel,#alchemyPanel,#bigMapPanel) > :is(.alc-head,.ov-head,.farm-head,.bm-head){
+ background:var(--pine)!important;border-radius:0!important;border-color:var(--wood)!important;color:var(--rice)!important;
+ box-shadow:inset 0 3px #8dd0aa,inset 0 -3px #244455!important;
+}
+html[data-skin=pixel] body #questTracker>header{margin:4px 4px 0}
+html[data-skin=pixel] body #questTracker>header :is(button,kbd),html[data-skin=pixel] body :is(.alc-head,.ov-head,.farm-head,.bm-head)>b{color:var(--rice)!important;text-shadow:none!important}
+html[data-skin=pixel] body #questTracker>div{background:transparent!important;color:#563b46}
+html[data-skin=pixel] body #questTracker #openTrackedQuest::before{background:var(--sun)!important}
+html[data-skin=pixel] body #questTracker #toggleTrackedQuest::before{border-color:var(--sun)!important}
+html[data-skin=pixel] body :is(.ui,dialog,#playNav,#questJournal,#sectDialogue,#quickBar,#guildService,#skillPanel,#bagPanel,#openingStory,.overlay,#rightTop) :is(button,kbd,input,select,.btn,.slot,.gear-slot,.qslot,.bag-slot,.spell-column,.spell-rank,.alc-mi,.xianlou-item,.qnum,.qty,#bagGrid,#spellReadout) {
+ border-radius:0!important;text-shadow:none!important;
+}
+html[data-skin=pixel] body :is(#playNav button,#quickBar #quickBarMode,#bagPanel #pixelBagFilters button,button.btn:not(:where(#titleScreen *)),.ui .btn,dialog:not(#titleScreen) button:not(.icon):not(.gear-slot):not([style*="url"]):not(.quest-entry)){
+ background:#ffe5a4!important;color:#503646!important;border-color:#965b42!important;border-style:solid!important;
+ border-radius:0!important;box-shadow:inset 0 2px #fff5cf,inset 0 -3px #d99853,0 2px #684247!important;
+}
+html[data-skin=pixel] body :is(#playNav button,#quickBar #quickBarMode,#bagPanel #pixelBagFilters button,button.btn,.ui .btn,dialog:not(#titleScreen) button):is(:enabled:hover,:focus-visible,[aria-pressed=true],[aria-expanded=true],.active){
+ color:#fff9cf!important;background-color:#35766a!important;box-shadow:inset 0 2px var(--teal),inset 0 -3px #214453,0 2px #553e45!important;
+}
+html[data-skin=pixel] body :is(#playNav,#quickBar,#questTracker) kbd{background:#20344c!important;border-color:#8fbaab!important;color:var(--sun)!important}
+html[data-skin=pixel] body #playNav button::before{image-rendering:pixelated;background:currentColor!important}
+html[data-skin=pixel] body #quickBar #quickBarMode{clip-path:var(--pixel-cut)}
+html[data-skin=pixel] body :is(#bagPanel,#quickBar,#heroPanel,#skillPanel) :is(.bag-slot,.qslot,.gear-slot,.spell-rank):not([aria-pressed=true]){
+ border:2px solid #bb8153!important;border-radius:0!important;background-color:#fff5d7!important;box-shadow:inset 0 3px #efc78e,inset 3px 0 #f7deb2,inset 0 -2px #fffbeb!important;
+}
+html[data-skin=pixel] body #quickBar .qslot:not(.selected){background:#425b70!important;border-color:#829d9a!important;box-shadow:inset 0 3px #25354f,inset 0 -2px #6c8790!important}
+html[data-skin=pixel] body #quickBar .qslot .qnum {color:#ffecb7!important;background:#2a354e!important;box-shadow:none!important}
+html[data-skin=pixel] body :is(#quickBar .qslot.empty,#bagPanel .bag-slot.empty)::after{
+ width:10px!important;height:10px!important;border:0!important;background:#92a9a1!important;border-radius:0!important;box-shadow:none!important;
+ position:absolute!important;top:50%!important;left:50%!important;transform:translate(-50%,-50%)!important;clip-path:polygon(40% 0,60% 0,60% 20%,80% 20%,80% 40%,100% 40%,100% 60%,80% 60%,80% 80%,60% 80%,60% 100%,40% 100%,40% 80%,20% 80%,20% 60%,0 60%,0 40%,20% 40%,20% 20%,40% 20%);
+}
+html[data-skin=pixel] body #bagPanel #bagGrid{background:#86513e!important;border:3px solid #9b6040!important;box-shadow:0 0 0 2px #ffc873!important}
+html[data-skin=pixel] body #bagPanel .bag-slot .qty{background:#345561!important;color:#fff6c8!important}
+html[data-skin=pixel] body #skillPanel #skillRows .spell-column,html[data-skin=pixel] body #skillPanel #spellReadout{
+ background:#ffebbf!important;border:2px solid #be8654!important;box-shadow:inset 0 2px #fff9d9!important
+}
+html[data-skin=pixel] body #skillPanel #skillRows .spell-rank[data-learned=false]{background:#e1d4bb!important;opacity:.69}
+html[data-skin=pixel] body :is(#skillPanel,#bagPanel,#quickBar,#heroPanel) :is(.qslot,.bag-slot,.spell-rank,.gear-slot):is(.armed-item,.selected,.dragover,[aria-pressed=true],[aria-current=true],:focus-visible,:enabled:hover):not(#intro){
+ border-color:#ffe17d!important;background-color:#ffdfa1!important;box-shadow:inset 0 0 0 2px #c46533,0 0 0 2px #f6a641!important;
+}
+html[data-skin=pixel] body :is(#quickBar,#bagPanel,#skillRows,#heroPanel,#rightTop,#itemPreview,#wornGear,#bagTip,#guildService,#questJournal,#playNav,#sectDialogue,#openingStory,.ui,dialog) :is(img,canvas,.qgem,.qgem.icon,.icon,.gear-slot,.xianlou-item,.bag-slot,.spell-rank,.spell-identity,.alc-mi,[style*="url("]),
+html[data-skin=pixel] body :is(.xianlou-item,.alc-mi,.drag-ghost,.qgem,.spell-icon,.item-icon){
+ image-rendering:pixelated!important;
+}
+html[data-skin=pixel] body :is(#toast,#farmHint,#headNotice,#spellReadout) {border-radius:0!important}
+html[data-skin=pixel] body :is(#openingStory.comic .opening-copy,#questJournal>header,#sectDialogue .portrait,#bagTip .qty){
+ border-radius:0!important;box-shadow:inset 0 0 0 3px #e6aa5b!important
+}
+html[data-skin=pixel] body :is(#settingsPanel,#heroPanel,#questJournal,#guildService,#calendarPanel,#pausePanel,#travelPanel,#skillPanel,#forgePanel,#alchemyPanel,#bagPanel,#farmPanel,#bigMapPanel) :is(.gear-slot,.hero-layout>section,.hero-figure,.hero-realm,.quest-card,.quest-heading,.settings-actions,.spell-rank span,.quest-objective,.slot,.pause-group,#bagCoins,#bagOverflow,.recipe-picker,button:not(.qslot),select,progress,kbd){
+ border-radius:0!important;
+}
+html[data-skin=pixel] body :is(#settingsPanel,#heroPanel,#questJournal,#guildService,#calendarPanel,#pausePanel,#travelPanel,#forgePanel,#alchemyPanel,#farmPanel) :is(.hero-layout>section,.hero-realm,.quest-card,.pause-group,.recipe-picker) {
+ background:#ffebbf!important;box-shadow:inset 0 0 0 2px #fff5d6!important;border-color:#b88151!important;
+}
+html[data-skin=pixel] body #heroPanel .hero-layout .hero-figure{
+ background:#78b9af!important;border:3px solid #ac6842!important;box-shadow:inset 0 0 0 3px #ffdf8d,inset 0 0 0 6px #49807d!important;
+}
+html[data-skin=pixel] body #heroPanel .hero-layout .hero-figure::before,html[data-skin=pixel] body #heroPanel .hero-layout .hero-figure::after{display:none!important}
+html[data-skin=pixel] body #heroPanel .hero-layout .hero-figure img{filter:none!important}
+html[data-skin=pixel] body #questJournal .quest-card .quest-voice{
+ color:#264c51;background:#ffe0a3;border-left:4px solid #bd743f;padding:6px 10px;margin:6px 0;font-weight:600;
+}
+html[data-skin=pixel] body #questJournal .quest-heading,html[data-skin=pixel] body #questJournal .quest-card header{
+ background:#ffdfa0!important;color:var(--plum)!important;box-shadow:none!important;
+}
+html[data-skin=pixel] body #heroNotice,html[data-skin=pixel] body #gainedItems div{
+ background:var(--deep)!important;color:var(--rice)!important;border:2px solid #ffce70!important;border-radius:0!important;
+ box-shadow:0 2px var(--plum),0 -2px var(--plum),2px 0 var(--plum),-2px 0 var(--plum)!important;
+}
+html[data-skin=pixel] body #gainedItems img,html[data-skin=pixel] body #gainedItems i,
+html[data-skin=pixel] body #questTracker #openTrackedQuest::before,
+html[data-skin=pixel] body #bagPanel .bag-title::before,html[data-skin=pixel] body #heroSlots .gear-slot::before{
+ image-rendering:pixelated!important
+}
+html[data-skin=pixel] body #skillPanel #skillRows .spell-rank[data-learned=true] span{background:#285557!important;color:#fff4b9!important}
+html[data-skin=pixel] body #quickBar .qslot[data-spell] .qgem.icon{image-rendering:pixelated!important}
+html[data-skin=pixel] body :is(#travelPanel,#sectDialogue,#guildService) :is(header,.selected,button,figure,img,.guild-row,#sectLine){
+ border-radius:0!important;
+}
+html[data-skin=pixel] body #settingsPanel .settings-actions button,html[data-skin=pixel] body #heroRealm button,html[data-skin=pixel] body #pausePanel .btn{
+ background:#f6d185!important;color:var(--plum)!important;border:2px solid #a0603e!important;box-shadow:inset 0 2px #ffecad,inset 0 -2px #dd9b5d!important;
+}
+html[data-skin=pixel] body :is(#heroRealm,#settingsPanel,#pausePanel) button:enabled:is(:focus-visible,:hover){outline:2px solid var(--pine);outline-offset:1px}
+html[data-skin=pixel] body #travelPanel{border-radius:0!important;border:2px solid #b47744!important;background-color:var(--rice)!important;box-shadow:var(--panel)!important}
+html[data-skin=pixel] body #openingStory:not(.comic) :is(article,.opening-face,.opening-copy,section,nav){border-radius:0!important}

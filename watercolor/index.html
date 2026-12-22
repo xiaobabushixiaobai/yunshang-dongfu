@@ -1931,7 +1931,7 @@ html[data-preparing] body>:not(#titleScreen),html[data-preparing] #titleChoices 
   <div class="quest-heading">
     <h2 id="questJournalTitle">任务册</h2>
     <select data-quest-filter aria-label="筛选任务">
-      <option value="all">全部任务</option><option value="available">可接取与未解锁</option>
+      <option value="all">全部任务</option><option value="guide">入门引导</option><option value="available">可接取与未解锁</option>
       <option value="active">当前任务</option><option value="claimed">已完成</option>
     </select>
     <button type="button" data-quest-close autofocus>关闭</button>
@@ -2170,14 +2170,15 @@ window.DongfuReady?.then(() => {
   const mini = document.getElementById('minimap');
   const mctx = mini.getContext('2d');
   const $ = id => document.getElementById(id);
-  let dpr = Math.min(2, window.devicePixelRatio || 1);
+  const canvasDensity=()=>Math.min(3,gameViewport.scale*(window.devicePixelRatio||1));
+  let dpr=canvasDensity();
   let sceneNeedsPaint=true;
   function invalidateScene(){sceneNeedsPaint=true;}
   window.addEventListener('dongfu-scenery-ready',()=>{miniSig='';invalidateScene();});
   canvas.addEventListener('contextrestored',invalidateScene);
   function fitCanvas() {
     invalidateScene();
-    dpr = Math.min(3, gameViewport.scale * (window.devicePixelRatio || 1));
+    dpr=canvasDensity();
     const w = Math.max(1, Math.round(VIEW_W * dpr)), h = Math.max(1, Math.round(VIEW_H * dpr));
     if (canvas.width !== w || canvas.height !== h) {
       canvas.width = w;
@@ -5581,7 +5582,7 @@ function quickArt(key){
     if(!questBook.beginRepairGuide())return false;
     setPanel(null);updateHud();void flushSave('workshop-guide');
     DongfuOpening.say(npc.name,'pixel/sect/tianlan/portrait-'+npc.index+'.webp',
-      '宗门东侧水车旁 · 天工坊找葛青禾，修缮炼丹房或炼器房。',()=>DongfuOpening.close());
+      '东边的水车又转起来了。去天工坊找葛青禾吧，炼丹房和炼器房，挑一间先修起来。',()=>DongfuOpening.close());
     return true;
   }
   function guideToMaster(npc){
@@ -5589,7 +5590,7 @@ function quickArt(key){
     if($('guildService').open)$('guildService').close();
     setPanel(null);lastTrackingRefresh=-Infinity;updateHud();void flushSave('rice-order-accepted');
     DongfuOpening.say(npc.name,'pixel/sect/tianlan/portrait-'+npc.index+'.webp',
-      '前往天岚大殿找掌门。稻谷成熟后回杂物厅交付。',()=>DongfuOpening.close());
+      '我把你的名字记在收购单上了。先去天岚大殿见掌门吧，等稻谷熟了，再回来找我交单。',()=>DongfuOpening.close());
     return true;
   }
   function addResidentTasks(npc){
@@ -5601,7 +5602,7 @@ function quickArt(key){
     const action=state==='available'?'接取':state==='ready'?'交付':'查看';
     guildOption(action+'「'+title+'」',()=>{
       setPanel(null);
-      const request=title+' · '+lines.join('、');
+      const request=(DongfuTaskVoice(id,state)||title)+'\n'+lines.join('、');
       DongfuOpening.say(owner,portrait,request+(state==='ready'?' · 可交付':''),()=>{
         DongfuOpening.close();
         if(state!=='active'&&questBook.takeErrand(id,owner,state)){
@@ -5620,7 +5621,10 @@ function quickArt(key){
     const service=npc.service,book=estate.ledger;
     $('sectName').textContent=npc.name;
     $('sectRole').textContent=(npc.duty?.[1]||'天岚大殿')+' · '+npc.role;
-    $('sectLine').textContent='';
+    const inquiry=questBook.forOwner(npc.name);
+    const chapter=npc.name===storyMaster.name&&questBook.currentId()==='main-realm'?questBook.inspect('main-realm'):
+      service==='repair'?questBook.inspect('workshop-first-repair'):null;
+    $('sectLine').textContent=DongfuTaskVoice(chapter?.id,chapter?.state)||DongfuTaskVoice(inquiry?.id,inquiry?.state);
     $('sectDuty').hidden=true;
     $('guildBalance').hidden=false;$('guildBalance').textContent='灵石 '+book.coins;
     $('guildBalance').prepend(inlineItem(itemArt('spiritCoin')));
@@ -5630,8 +5634,7 @@ function quickArt(key){
       const phase=masterChapter.state;
       guildOption(({available:'领取突破任务',active:'询问突破之法',ready:'回禀炼气二层'})[phase],()=>{
         setPanel(null);
-        const words=phase==='ready'?'已达炼气二层 · 稻谷成熟后到杂物厅交付。':
-          '备好引气丹，突破至炼气二层后回报。';
+        const words=DongfuTaskVoice('main-realm',phase);
         DongfuOpening.say(npc.name,storyPortraits.master,words,()=>{
           if(phase!=='active'&&questBook.inspect('main-realm')?.state===phase){
             questBook.npcAction('main-realm');
@@ -11566,6 +11569,7 @@ function drawEstateArt(c,role,level,anchor,flip=false,alpha=1,scale=1){
   }
   let last = performance.now(), frameNo = 0, frameErrCount = 0, frameErrLogged = false;
   function frame(now) {
+    if(dpr!==canvasDensity())fitCanvas();
     const dt = Math.min(2.2, (now - last) / 16.6667) || 1;
     last = now;
     // The comic has an opaque black backdrop. Do not decode and paint an unseen courtyard.
@@ -12975,7 +12979,7 @@ $('sceneryToggle').onclick=()=>setSceneryMode(!sceneryOpen);
   function savedAltar(){
     try{
       const p=JSON.parse(localStorage.getItem(altarStorage));
-      const stock=[3,4,5,6,7,8].map(v=>DongfuHomeTerrain.previousFor(v).sites.terrace);
+      const stock=[3,4,5,6,7,8,12].map(v=>DongfuHomeTerrain.previousFor(v).sites.terrace);
       if(p&&Number.isFinite(p.x)&&Number.isFinite(p.y)&&p.x>=0&&p.x<=1920&&p.y>=0&&p.y<=1080 && !stock.some(old=>p.x===old.x&&p.y===old.y))return p;
     }catch{}
     const {x,y}=DongfuHomeTerrain.sites.terrace;
@@ -13665,9 +13669,21 @@ $('sceneryToggle').onclick=()=>setSceneryMode(!sceneryOpen);
       if(job.key==='first-rice')estate.ledger.milestones.order=true;
       renderBag();return true;
     },
-    detail(key,total){
-      if(key==='lessons')return beginnerSpells.map(k=>(skills[k].lv?'✓ ':'○ ')+SPELLS[k].name);
-      if(key==='supplies')return ['阵纹断裂 · 备齐三类一级阵材',...deliveryCost(total).map(c=>materialLabel(c.type,c.lv)+'　'+recipeStock(c)+' / '+c.n)];
+    detail(key,total,status){
+      const bag=keyLabel(keyMap.bag),bar=keyLabel(keyMap.skill),action=keyLabel(keyMap.interact);
+      const talk=where=>'到'+where+'找葛青禾，按 '+action+' 交谈';
+      if(key==='lessons'){
+        if(status==='ready')return [talk('住宅右侧')];
+        if(items.initiationGift)return ['按 '+bag+' 打开储物戒，使用外门入门礼'];
+        const missing=beginnerSpells.filter(k=>!skills[k].lv);
+        return ['按 '+bag+' 打开储物戒，研读一级秘籍','待研读 · '+missing.map(k=>SPELLS[k].name).join('、')];
+      }
+      if(key==='supplies'){
+        if(status==='ready')return [talk('住宅右侧')];
+        const unbound=beginnerSpells.some(k=>!spellSlots.includes(k));
+        return [unbound?'按 '+bar+' 将采集三术放入法术栏':'选中对应法术，点击树木、矿石或灵草',
+          ...deliveryCost(total).map(c=>materialLabel(c.type,c.lv)+'　'+recipeStock(c)+' / '+c.n)];
+      }
       if(key==='meditate'){
         if(tutorialCue==='altarEscort')return ['与葛青禾同乘飞剑前往修炼阵'];
         if(!altarLevel)return [altarRepair?'补阵灵枢正在接合阵纹':'阵纹断裂 · 在阵前使用补阵灵枢'];
@@ -13676,7 +13692,17 @@ $('sceneryToggle').onclick=()=>setSceneryMode(!sceneryOpen);
       }
       if(key==='bookRice')return ['杂物厅 · 温迟'];
       if(key==='basicRepair')return [estate.levels.alchemy||estate.levels.forge?'已有工坊修复，可向葛青禾确认':'宗门东侧水车旁 · 择一修缮炼丹房或炼器房'];
-      if(key==='plant')return ['灵植园门旁 · 葛青禾'];
+      if(key==='plant'){
+        if(status==='ready'||status==='available')return [talk('灵植园门旁')];
+        if(gardenManuals.some(k=>!skills[k].lv))return ['按 '+bag+' 研读《沃土诀》和《注灵诀》'];
+        if(gardenManuals.some(k=>!spellSlots.includes(k)))return ['按 '+bar+' 将沃土诀和注灵诀放入法术栏'];
+        const beds=[plots,...gardenRooms.filter(Array.isArray)];
+        if(beds.some(b=>b.some(p=>p.s&&p.pl==='goldTree')))return ['对种有金穗灵稻的灵田施注灵诀'];
+        if(beds.some(b=>b.some(p=>p.placed&&p.t&&!p.s)))return ['选择金穗灵稻种子，点击已松土的灵田播种'];
+        return ['进入灵植园，对空灵田施沃土诀'];
+      }
+      if(key==='seed')return ['到神农院找叶青梧，购买金穗灵稻以外的种子'];
+      if(key==='pill')return ['在仙丹炉找陶炉生，先制青篁药引，再炼草露丸'];
       if(key==='harvest')return [riceCare(), '杂物厅 · 温迟查看委托','神农院 · 叶青梧收购灵植'];
       const flags=estate.ledger.milestones;
       if(key==='trade')return [(flags.sold?'✓ ':'○ ')+'神农院 · 售出一份灵植收成',(flags.order?'✓ ':'○ ')+'杂物厅 · 交付一份宗门委托'];
@@ -13751,7 +13777,7 @@ $('sceneryToggle').onclick=()=>setSceneryMode(!sceneryOpen);
         tutorialCue='';DongfuOpening.close();markDirty();updateHud();void flushSave('altar-instruction');
       });
     }else{
-      say('修炼阵已修复',()=>{
+      say('阵纹已经接上了。修炼阵会自行汇聚灵气，你坐到阵心，就能把这些灵气化为修为。',()=>{
         tutorialCue='altarPractice';markDirty();void flushSave('altar-explained');explainRestoredAltar();
       });
     }
@@ -13773,7 +13799,7 @@ $('sceneryToggle').onclick=()=>setSceneryMode(!sceneryOpen);
     if(!task){
       const tracked=questBook.tracking()[0];
       if(chapter==='main-meditate'&&tracked?.state==='ready'){
-        say('前往灵植园',()=>escortTo('gardenLesson'));return;
+        say('你已能引气入体。跟我去灵植园，试着把灵气引入土中，养活第一株灵稻。',()=>escortTo('gardenLesson'));return;
       }
       if(chapter==='main-garden'&&tracked?.state==='ready'){
         if(!questBook.npcAction(chapter))return;
@@ -13783,7 +13809,7 @@ $('sceneryToggle').onclick=()=>setSceneryMode(!sceneryOpen);
         });return;
       }
       if(chapter==='main-garden'&&tracked?.state==='available'){
-        say('领取《沃土诀》和《注灵诀》',()=>{
+        say('收下《沃土诀》和《注灵诀》。先在储物戒里研读这两本秘籍，再把法术放入法术栏。',()=>{
           questBook.npcAction(chapter);DongfuOpening.close();void flushSave('garden-manuals');
         });return;
       }
@@ -13797,7 +13823,7 @@ $('sceneryToggle').onclick=()=>setSceneryMode(!sceneryOpen);
       const garden=chapter==='main-garden';
       if(chapter==='main-meditate'){explainRestoredAltar();return;}
       if(!garden)return;
-      say('沃土诀松土 → 播种金穗灵稻 → 注灵诀',()=>{
+      say('用沃土诀把地松开，播下金穗灵稻，再对种下的那块灵田施注灵诀。走，我带你进园。',()=>{
         DongfuOpening.close();fadeTo(()=>{
           const door=guideAnchor('farm');
           applyPlayerState({area:'world',x:door.x-player.w/2,y:door.y-player.h,onGround:true,face:1});
@@ -13806,12 +13832,12 @@ $('sceneryToggle').onclick=()=>setSceneryMode(!sceneryOpen);
       });return;
     }
     const study=task.target==='lessons';
-    if(!task.ready){say(study?'研读御木诀、采灵诀、裂岩术。':'交付烟柳嫩枝、溪纹铁矿、枫露叶各 '+(task.amount/3)+' 份。');return;}
-    say(study?'三术已掌握 · 领取修阵任务':'交付阵材 · 领取补阵灵枢',()=>{
+    if(!task.ready){say(study?(items.initiationGift?'按 '+keyLabel(keyMap.bag)+' 打开储物戒，先拆开外门入门礼。':'储物戒里还有秘籍没读完。请研读《御木诀》《采灵诀》和《裂岩术》。'):'交付烟柳嫩枝、溪纹铁矿、枫露叶各 '+(task.amount/3)+' 份。');return;}
+    say(study?'三术都学会了。修炼阵有三处断纹，正好用得上它们。帮我备些阵材吧。':'阵材齐了。这枚补阵灵枢交给你，到了阵前，用它把断开的阵纹接起来。',()=>{
       if(!questBook.report(task.id)){DongfuOpening.close();return;}
       tutorialCue=study?'skill':altarLevel?'altarExplain':'altarEscort';
       renderBag();markDirty();void flushSave('elder-quest');
-      if(study)say('采集烟柳嫩枝、溪纹铁矿和枫露叶。');
+      if(study)say('按 '+keyLabel(keyMap.skill)+' 打开法术面板，把采集三术放上法术栏。用御木诀取烟柳嫩枝，裂岩术取溪纹铁矿，采灵诀取枫露叶。备齐后到这里找我。');
       else if(!altarLevel)say('前往修炼阵',()=>escortTo('altarLesson'));
       else explainRestoredAltar();
     });
@@ -13900,7 +13926,7 @@ $('sceneryToggle').onclick=()=>setSceneryMode(!sceneryOpen);
         DongfuOpening.close();ringRank=Math.max(1,ringRank);items.initiationGift=(items.initiationGift||0)+1;
         notifyGain('储物戒',1);notifyGain('外门入门礼',1);tutorialCue='bag';questBook.startMain();renderBag();
       }else resumeOpening();
-      if(['welcome','vista','done'].includes(next)||homeTour.isStop(next))void flushSave('story');
+      if(['welcome','family','handoff','escort','vista','charge','done'].includes(next)||homeTour.isStop(next))void flushSave('story');
     }
     if(next==='welcome'||next==='escort')void DongfuHomeTerrain.prepare();
     if(storyRegion(next)&&storyRegion(previous)!==storyRegion(next)){

@@ -108,8 +108,7 @@ const props=[];
     CourtCliffs.terrace(c,tiers,slab,tier);
     return true;
   }
-  const scene=DongfuValley.scenery({dir:'courtyard',distant:['../tianlan/festival'],sky:'horizon',ledges:'banks',decor:'../tianlan/courts',
-    depth:'tiers',drawPlatform,bounds,stone,trim,slabs,props,backdrop(){}});
+  const scene={slabs,drawPlatform,stone,trim};
   window.DongfuHomeTerrain={
     version,previous,previousFor:v=>v===10?previous:v>=9?original:v>=8?prior:prior.previousFor(v),upgradeRoutes,
     platformTier,bounds,sites,walks,stairs,cloudStairs:stairs,decks,isletResources:prior.isletResources,isletOffset,
@@ -117,7 +116,9 @@ const props=[];
   };
 })();
 
+// V105 web. A single horizontal surface per island row, vertical cloud paths only.
 (()=>{
+  'use strict';
   const original=DongfuHomeTerrain;
   const levels=new Map([[128,201],[321,361],[267,260],[506,490],[738,729],[966,974]]);
   const ground=(_,y)=>levels.get(y)??y;
@@ -138,18 +139,43 @@ const props=[];
     const [x,y]=lots[key],r=s.rect;
     sites[key]={x,y,rect:{...r,x:r.x+x-s.x,y:r.y+y-s.y}};
   }
-
-  const pixel={version:13,walks,stairs,decks,sites,nurseryDoor:{x:lots.nursery[0],y:lots.nursery[1]}};
-  const {previousFor,upgradeRoutes}=original;
-  original.previousFor=v=>v===13?pixel:previousFor(v);
-  original.upgradeRoutes=(paths,old)=>{
-    if(old!==pixel||!paths)return upgradeRoutes(paths,old);
-    const out={...paths};
-    for(const k of ['walks','stairs']){
-      if(!Array.isArray(paths[k]))continue;
-      const lines=new Map(pixel[k].map((line,i)=>[JSON.stringify(line),original[k][i]]));
-      out[k]=paths[k].map(line=>lines.get(JSON.stringify(line))||line);
+  function move(r,to,from){
+    const [x,y]=lots[to];return {...r,x:r.x+x-from.x,y:r.y+y-from.y};
+  }
+  const field=move(original.field,'farm',original.sites.farm);
+  const nurseryDoor={x:lots.nursery[0],y:lots.nursery[1]};
+  const nurserySections=original.nurserySections.map(r=>move(r,'nursery',original.nurseryDoor));
+  const debris=rows=>rows.map(([x,y,t])=>[x,ground(x,y),t]);
+  function upgradeRoutes(paths,old=original){
+    if(!paths||!Array.isArray(paths.walks)||!Array.isArray(paths.stairs))return paths;
+    if(old!==original)paths=original.upgradeRoutes(paths,old);
+    const result={...paths};
+    for(const [kind,lines] of Object.entries({walks,stairs})){
+      const remap=new Map(original[kind].map((p,i)=>[JSON.stringify(p),lines[i]]));
+      result[kind]=paths[kind].map(line=>remap.get(JSON.stringify(line))||line);
     }
-    return out;
-  };
+    return result;
+  }
+  const slabs=[];
+  for(const line of original.walks){
+    const [[left,y],[right]]=line;
+    const pieces={
+      267:[[501,'rock'],[557,'short'],[902,'bank','home'],[958,'short'],[1275,'jade','terrace'],[1334,'short'],[right,'rock']],
+      506:[[626,'rock','alchemy'],[708,'short'],[939,'bank'],[1006,'short'],[1370,'rock','forge'],[1445,'short'],[right,'bank']],
+      738:[[422,'bank'],[489,'short'],[901,'rock','farm'],[977,'short'],[1189,'bank'],[1260,'short'],[right,'rock','bagua']],
+      966:[[354,'bank'],[586,'bridge'],[750,'rock'],[1170,'jade','gate'],[1352,'bank'],[1562,'bridge'],[right,'rock']],
+      128:[[1899,'bank','nursery']]
+    }[y]||[[right,original.slabs.find(s=>s.y===y)?.kind||'rock']];
+    let x=left;
+    for(const [r,kind,site] of pieces){slabs.push({left:x,right:r,y:ground(x,y),kind,site});x=r;}
+  }
+  window.DongfuCourtSurface=ground;
+
+  const scene=DongfuValley.scenery({dir:'courtyard',distant:['../tianlan/festival'],sky:'horizon',ledges:'banks',decor:'../tianlan/courts',
+    depth:'tiers',drawPlatform:original.drawPlatform,bounds:original.bounds,stone:original.stone,trim:original.trim,slabs,props:[],backdrop(){}});
+  window.DongfuHomeTerrain={...original,version:13,previous:original,
+    previousFor:v=>v>=12?original:original.previousFor(v),upgradeRoutes,
+    walks,stairs,cloudStairs:stairs,decks,sites,field,fieldBeds:[field],nurseryDoor,nurserySections,ground,
+    debris:debris(original.debris),legacy:debris(original.legacy),
+    isletOffset,...scene};
 })();

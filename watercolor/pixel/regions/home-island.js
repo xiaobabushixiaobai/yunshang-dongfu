@@ -174,14 +174,11 @@
       if(!shift)return obj;
       const {old,next}=shift;
       const supported=platforms.some(p=>p.y===next.y&&p.x<=x&&x<=p.x+p.w);
-      return {...obj,x:supported?obj.x:next.x+(x-old.x)*next.w/old.w-dx,y:obj.y+next.y-old.y};
+      return {...obj,x:supported?obj.x:next.x+(x-old.x)*next.w/old.w-dx,y:obj.y+(previous.version===12?terrain.ground(x,old.y):next.y)-old.y};
     };
     let {estate,player}=data;
     if(Array.isArray(estate?.scenery))estate={...estate,scenery:estate.scenery.map(item=>anchor(item))};
     if(player&&(!player.area||player.area==='world')&&!player.indoor&&!player.sword)player=anchor(player,14,44);
-    if(previous.version!==13){
-    return {...data,platforms,estate,player,homeLayoutVersion:terrain.version};
-    }
     // Follow the same doorway or the same cloud stair when switching artwork.
     const hero=data.player;
     if(hero&&(!hero.area||hero.area==='world')&&!hero.indoor&&!hero.sword&&
@@ -241,7 +238,6 @@
 
   }
   function moveToIllustration(data) {
-    if(data?.homeLayoutVersion===13)return realign(data,terrain.previousFor(13));
     if(!data || data.homeLayoutVersion>=terrain.version)return data;
     if(data.homeLayoutVersion>=9)return realign(data,terrain.previousFor(data.homeLayoutVersion));
     const previous=terrain.previousFor(data.homeLayoutVersion||0);

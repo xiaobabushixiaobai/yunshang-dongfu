@@ -92,7 +92,7 @@ function paint(c,care,now,x,y,height,calm,behind){
   function draw(i,dx,dy,w,h,opacity=1,r=0,split=false){
     const offset=split&&!behind ? .5:0,part=split ? .5:1;
     c.save();c.translate(dx,dy);c.rotate(r);c.globalAlpha*=opacity;
-    c.drawImage(sheet,i%4*224,((i>>2)+offset)*224,224,224*part,-w/2,(offset-.5)*h,w,part*h);
+    {c.save();c.imageSmoothingEnabled=false;c.drawImage(sheet,i%4*224,((i>>2)+offset)*224,224,224*part,-w/2,(offset-.5)*h,w,part*h);c.restore();}
     c.restore();
   }
   if(has('slow'))draw(motifs.slow,0,-4,104+wave*4,51,.94,0,true);

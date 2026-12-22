@@ -45,6 +45,7 @@ const crops={
   edge:[[40,129,1459,91],[37,380,1462,121],[36,630,1464,77]]
 };
   const lists=Array.from({length:8},()=>[]),sheets=new Map(),spans=[];
+  const surface=y=>window.DongfuCourtSurface?.(0,y)??y;
   const along=(x,y)=>window.CourtCliffs?.along(x,y)??x;
   const ground=n=>lot+'court/ground'+n+'.webp';
   const prop=n=>lot+'decoration-'+n+'.webp';
@@ -62,17 +63,17 @@ const crops={
   }
   function stand(i,key,n,x,y,w,flip=false,opacity=1,scale=1){
     const box=crops[key][n],h=w*box[3]/box[2]*scale;
-    add(i,src[key],box,along(x,y)-w/2,y-h+1,w,h,flip,opacity);
+    add(i,src[key],box,along(x,y)-w/2,surface(y)-h+1,w,h,flip,opacity);
   }
   function object(i,file,x,y,w,h,flip=false,opacity=1){
-    add(i,file,null,along(x,y)-w/2,y-h*.98,w,h,flip,opacity);
+    add(i,file,null,along(x,y)-w/2,surface(y)-h*.98,w,h,flip,opacity);
   }
   const tree=(i,n,x,y,w,flip=false,alpha=1)=>stand(i,'plants',n,x,y,w,flip,alpha);
   const plant=(n,x,y,w,flip=false)=>stand(4,'more',n,x,y,w,flip);
   const flower=(n,x,y,w,flip=false)=>stand(2,'plants',n,x,y,w,flip);
   const lamp=(i,x,y,h,flip=false)=>object(i,prop('lantern'),x,y,h*.65,h,flip);
   function tuft(i,x,y,w,h,flip=false){
-    add(1,src.paint,crops.paint[i],along(x,y)-w/2,y-h*.41,w,h,flip);
+    add(1,src.paint,crops.paint[i],along(x,y)-w/2,surface(y)-h*.41,w,h,flip);
   }
   function rail(i,x,y,w){
     stand(1,'plants',i+3,x,y,w,false,1,.89);
@@ -126,7 +127,7 @@ const crops={
     object(4,ground(12),1545,738,59,57);
     // 鹤灯底座中心在原图的 (56,240)，对齐门柱内侧的石板，避开两侧的盆栽和石灯。
     for(const [x,flip] of [[920,false],[1000,true]]){
-      add(4,ground(13),null,x-14,968-43,28,43,flip,1,[56/157,240/242,.43]);
+      add(4,ground(13),null,x-14,surface(966)+2-43,28,43,flip,1,[56/157,240/242,.43]);
     }
     object(4,ground(8),1735,966,61,69,true);
     for(const [x,y,h] of [[1605,321,40],[771,267,40],[818,506,40],[1102,506,40],
@@ -158,8 +159,8 @@ const crops={
     for(const [x,y] of [[555,267],[1377,267],[407,506],[1522,506],[333,738],[1571,738],[189,966],[1634,966]])lamp(2,x,y,26);
     for(const [x,y,w] of [[589,267,67],[1200,267,60],[437,738,200],[1252,738,96],
       [239,966,103],[595,966,81],[1243,966,89],[1594,966,242]]){
-      const end=spans.find(([l,r,h])=>h===y&&x<l&&x+w>l);
-      add(2,src.edge,crops.edge[0],x,y-6,end?end[0]-x:w,11);
+      const end=spans.find(([l,r,h])=>h===surface(y)&&x<l&&x+w>l);
+      add(2,src.edge,crops.edge[0],x,surface(y)-6,end?end[0]-x:w,11);
     }
 
     // 1 桥柱与外沿装饰压住灯座、花丛和角色脚部。
@@ -171,7 +172,7 @@ const crops={
     tree(1,0,85,966,298);tree(1,2,1875,966,252,true);
     for(const [x,y,w] of [[640,267,24],[1400,267,23],[365,506,22],[1558,506,24],
       [621,738,20],[1594,738,21],[294,966,26],[1665,966,23]]){
-      add(1,lot+'court/hang2.webp',null,along(x,y)-w/2,y-2,w,w*1.35,x>960);
+      add(1,lot+'court/hang2.webp',null,along(x,y)-w/2,surface(y)-2,w,w*1.35,x>960);
     }
     for(const [x,y,w,i] of [[349,506,68,3],[451,506,42,7],[480,506,37,5],
       [605,506,47,3],[640,506,47,5],[855,506,38,3],[1002,506,32,5],[1302,506,59,5],
@@ -234,17 +235,7 @@ const crops={
       result.push(s);
       if(s.kind==='short'||s.kind==='bridge')spans.push([s.left,s.right,s.y]);
     }
-    for(const s of slabs){
-      if((s.y===267 && s.kind==='rock' && s.left<960) || (s.y===966 && s.right===750)){
-        const join=s.right-cuts[s.y][0];
-        append({...s,right:join});
-        append({left:join,right:s.right,y:s.y,kind:'short'});
-      }else if((s.y===267 && s.kind==='rock' && s.left>960) || (s.y===966 && s.left===1170)){
-        const join=s.left+cuts[s.y][1];
-        append({left:s.left,right:join,y:s.y,kind:'short'});
-        append({...s,left:join});
-      }else append(s);
-    }
+    for(const s of slabs)append(s);
     compose();
     return result;
   }
@@ -415,7 +406,7 @@ window.CourtCliffs=(()=>{
       const w=right-left;
       if(left-w*.15>view.x+view.w||right+w*.15<view.x||y>view.y+view.h||y+150<view.y)continue;
       const middle=site==='terrace'||site==='bagua';
-      const wing=!site&&y!==337&&y!==321;
+      const wing=!site&&y!==337&&y!==361;
       const rock=wing ? (left<960 ? art.left : art.right) : (middle ? art.twin : art.peak);
       const flip=site==='gate'||site==='forge'||site==='farm'||site==='terrace'||y===337||y===771||y===766;
       const tier=site&&buildings?DongfuHomeTerrain.platformTier(site,buildings.levels,buildings.altarLevel):0;

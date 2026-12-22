@@ -99,11 +99,31 @@ window.DongfuSectLife=(()=>{
     lanternTree:[[1083,778,1150,906,6],[1153,747,1230,867,6],[1254,713,1344,860,7],[1373,764,1441,860,6]],
     seeds:[[956,805,1003,911,5]],beasts:[[1045,774,1085,878,5],[1449,774,1490,878,5]]
   };
-  function draw(c,im,name,[sx,sy,sw,sh,feet],scale,x,y,time){
+  // Restore the narrow hanging ornaments with clipped texture strips.
+  // Screen-space motion costs no per-frame canvas readback or pixel upload.
+  function swing(c,im,sx,sy,sw,sh,unit,t,parts){
+    c.save();c.beginPath();c.rect(sx,sy,sw,sh);
+    for(const [a,b,r,d] of parts)c.rect(a,b,r-a,d-b);
+    c.clip('evenodd');c.drawImage(im,sx,sy,sw,sh);c.restore();
+    for(const [a,b,r,d,travel] of parts){
+      const left=Math.max(a,sx),right=Math.min(r,sx+sw),top=Math.max(b,sy),base=Math.min(d,sy+sh);
+      if(right<=left||base<=top)continue;
+      const p=a*.091+b*.044;
+      const dx=-Math.min((right-left)*.19,travel)*(.8*Math.sin(t*2.06+p)+.2*Math.sin(t*3.43+p*.55));
+      c.save();c.beginPath();c.rect(left-.35,top-.35,right-left+.7,base-top+.7);c.clip();
+      c.translate(0,top);c.transform(1,0,dx/(base-top),1,0,0);
+      c.drawImage(im,(left-sx-1)*unit,(top-sy-1)*unit,(right-left+2)*unit,(base-top+2)*unit,left-1,-1,right-left+2,base-top+2);
+      c.restore();
+    }
+  }
+  function draw(c,im,name,[sx,sy,sw,sh,feet],scale,x,y,time,cropScale){
     const t=time*.001+x*.006+y*.013;
-    const hd=im.naturalWidth/1536,pulse=.52+.17*Math.cos(t*3)+.08*Math.sin(t*5.2);
+    const hd=cropScale||im.naturalWidth/1536,pulse=.52+.17*Math.cos(t*3)+.08*Math.sin(t*5.2);
     c.save();c.scale(scale,scale);c.translate(-sx-sw/2,-feet);
-    if(hangers[name]){
+    if(cropScale){
+      if(hangers[name])swing(c,im,sx,sy,sw,sh,hd,t,hangers[name]);
+      else c.drawImage(im,sx,sy,sw,sh);
+    }else if(hangers[name]){
       const art=DongfuEstateLife.articulate(im,name,hd,t,[sx,sy,sw,sh],hangers[name]);
       c.drawImage(art,sx,sy,sw,sh);
     }else c.drawImage(im,sx*hd,sy*hd,sw*hd,sh*hd,sx,sy,sw,sh);
