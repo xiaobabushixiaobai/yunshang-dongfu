@@ -1,0 +1,406 @@
+/* 青玉与绢纸。只改变绘制与面板排版，快捷键、编辑器和场景坐标仍由游戏管理。 */
+html[data-skin="pixel"] {
+  --ink-deep:#163831;
+  --ink-paper:#fff8e5;
+  --ink-rim:#bc9754;
+  --ink-script:var(--game-font);
+  --ink-lacquer:linear-gradient(113deg,#f0fbf7fa,#dcf3eefa 66%,#c9eae4fa);
+  --ink-frame:inset 0 0 0 2px #f3fcf7,inset 0 0 0 3px #8cbeb1aa,0 3px 11px #294d4738;
+  --ink-sheet:linear-gradient(130deg,#f4fcf6,#e4f4ef 73%,#cfe7e1);
+  --ink-line:#bea87b99;
+}
+.ink-portrait {display:none}
+html[data-skin="pixel"] body :is(#manaPanel,#rightTop,#quickBar) {
+  border:1px solid #86b5a8 !important;
+  border-radius:13px 5px !important;
+  background:var(--ink-lacquer) !important;
+  box-shadow:var(--ink-frame) !important;
+}
+html[data-skin="pixel"] body #manaPanel {
+  width:min(330px,44cqw);padding:10px 13px 9px;
+  --face-room:84px;
+}
+html[data-skin="pixel"] #manaPanel .ink-portrait {
+  display:block;position:absolute;left:14px;top:14px;width:66px;height:66px;border-radius:50%;
+  border:2px solid #edcb84;box-shadow:0 0 0 2px #deefe7,0 0 0 3px #ba9758,inset 0 -6px 11px #75602e66;
+  background:radial-gradient(ellipse at 55% 25%,#fff9d9,#ecce91 60%,#91b7a2);overflow:hidden;
+}
+.ink-portrait img {display:block;width:100%;height:100%;object-fit:cover;object-position:center 1%;transform:scale(1.16);transform-origin:50% 24%}
+html[data-skin="pixel"] body #manaPanel :is(.health-line,.mana-head,.realm-meter) {
+  display:flex !important;align-items:center;justify-content:space-between;
+  margin:0 0 2px var(--face-room);padding:0;gap:4px;
+}
+html[data-skin="pixel"] body #manaPanel :is(.health-line,.mana-head,.realm-meter) :is(span,b) {
+  font-size:13px;line-height:16px;font-weight:600;color:#1f423f;text-shadow:none;white-space:nowrap;
+}
+html[data-skin="pixel"] body #manaPanel :is(.health-line,.mana-head,.realm-meter) span {
+  color:#27584f;letter-spacing:.09em;
+}
+html[data-skin="pixel"] body #manaPanel :is(#healthBar,.mana-big,#cultBar) {
+  width:calc(100% - var(--face-room));height:6px;margin:0 0 4px var(--face-room);
+  border:0;border-radius:5px;box-shadow:0 1px 0 #89aca452;overflow:hidden;
+}
+html[data-skin="pixel"] body #manaPanel .paper-meter,
+html[data-skin="pixel"] #manaPanel progress {border:none !important;outline:none;box-shadow:none;background:#bdd7d0 !important}
+html[data-skin="pixel"] body #manaPanel .paper-meter {height:100%;inset:0;width:100%}
+#manaPanel progress::-webkit-progress-bar {background:#bdd7d0}
+#manaPanel #healthBar {--fill:linear-gradient(90deg,#d76849,#fb906b);accent-color:#f89975}
+#manaPanel #cultBar {--fill:linear-gradient(90deg,#9473c3,#ba98df);accent-color:#d6b8f0}
+#manaPanel progress::-webkit-progress-value {background:var(--fill);border-radius:4px}
+#manaPanel progress::-moz-progress-bar {background:var(--fill);border-radius:4px}
+html[data-skin="pixel"] body #manaPanel #manaBigFill {
+  inset:0 auto auto 0;height:100%;max-width:100%;border-radius:4px;background:linear-gradient(90deg,#27927f,#65c7a7) !important;
+}
+#playNav {margin-top:8px;padding-top:7px;gap:1px;border-top:1px solid #e6bf765c}
+html[data-skin="pixel"] body #playNav button {
+  position:relative;justify-items:center;gap:4px;min-height:46px;
+  background:none;color:var(--ink-paper);border:1px solid transparent;border-radius:6px;box-shadow:none;
+}
+#playNav [data-action="bag"] {--seal:url("data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 32 32%22%3E%3Cpath fill=%22none%22 stroke=%22black%22 stroke-width=%221.6%22 stroke-linecap=%22round%22 stroke-linejoin=%22round%22 d=%22M11 11L8 4Q12 7 16 3Q20 7 24 4L21 11M10 10H22M12 12Q-2 28 14 29H18Q34 28 20 12M10 13H22L27 16M12 21L16 17L20 21L16 25Z%22/%3E%3C/svg%3E")}
+#playNav [data-action="hero"] {--seal:url("data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 32 32%22%3E%3Cpath fill=%22none%22 stroke=%22black%22 stroke-width=%221.6%22 stroke-linecap=%22round%22 stroke-linejoin=%22round%22 d=%22M4 14L13 6Q16 4 19 6L28 14Q16 18 4 14ZM14 5L16 2L18 5M10 16Q12 26 16 23Q21 23 22 16M11 22Q4 24 4 29H28Q28 24 21 22L14 29M11 22L16 27M25 16V22%22/%3E%3C/svg%3E")}
+#playNav [data-action="bigmap"] {--seal:url("data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 32 32%22%3E%3Cpath fill=%22none%22 stroke=%22black%22 stroke-width=%221.6%22 stroke-linecap=%22round%22 stroke-linejoin=%22round%22 d=%22M3 7L12 4L20 7L29 4V25L20 28L12 25L3 28ZM12 4V13M20 7V15M12 21V25M20 23V28M6 20L13 12L18 19L21 15L26 21%22/%3E%3C/svg%3E")}
+#playNav [data-action="skill"] {--seal:url("data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 32 32%22%3E%3Cpath fill=%22none%22 stroke=%22black%22 stroke-width=%221.6%22 stroke-linecap=%22round%22 stroke-linejoin=%22round%22 d=%22M16 3Q5 15 16 23Q27 15 16 3ZM10 14L4 10Q4 21 14 24M22 14L28 10Q28 21 18 24M6 21L2 20Q7 29 16 26Q25 29 30 20L26 21M16 14V20M13 29H19%22/%3E%3C/svg%3E")}
+#playNav [data-action="calendar"] {--seal:url("data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 32 32%22%3E%3Cpath fill=%22none%22 stroke=%22black%22 stroke-width=%221.6%22 stroke-linecap=%22round%22 stroke-linejoin=%22round%22 d=%22M4 7H28V27H4ZM4 13H28M10 4V10M22 4V10M16 15L17 18L21 20L17 21L16 25L14 21L11 20L14 18Z%22/%3E%3C/svg%3E")}
+#playNav [data-action="quests"] {--seal:url("data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 32 32%22%3E%3Cpath fill=%22none%22 stroke=%22black%22 stroke-width=%221.6%22 stroke-linecap=%22round%22 stroke-linejoin=%22round%22 d=%22M6 5H27Q24 5 24 9V25Q24 28 21 28H5Q2 28 2 23H18Q18 28 21 28M6 23V8Q6 4 10 5M11 11H19M11 16H17M27 5Q30 5 30 10H25%22/%3E%3C/svg%3E")}
+#playNav [data-action="scenery"] {--seal:url("data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 32 32%22%3E%3Cpath fill=%22none%22 stroke=%22black%22 stroke-width=%221.6%22 stroke-linecap=%22round%22 stroke-linejoin=%22round%22 d=%22M2 11Q10 12 16 4Q22 12 30 11Q28 16 16 14Q4 16 2 11ZM16 1V4M7 15V26M25 15V26M4 26H28M2 29H30M13 25V18H19V25M11 11H21%22/%3E%3C/svg%3E")}
+#playNav button::before {
+  content:"";width:22px;height:22px;background:linear-gradient(#fff1c3,#eabe70);
+  mask:var(--seal) center/contain no-repeat;justify-self:center;margin-right:8px;
+}
+#playNav button kbd {position:absolute;right:1px;top:3px;font-size:10px;font-weight:500;color:#c2d8ca}
+#playNav #sceneryToggle {position:relative}
+.ink-portrait img {image-rendering:auto}
+html[data-skin="pixel"] body #playNav button:is(:hover,:focus-visible,[aria-expanded="true"]) {
+  color:#ffe7a4;background:#51756a;border-color:#dab678;
+}
+html[data-skin="pixel"] body #rightTop {padding:7px 9px 10px;justify-items:center}
+html[data-skin="pixel"] body #rightTop #timeClock {justify-content:center;gap:10px;padding-bottom:3px}
+html[data-skin="pixel"] body #rightTop #clockMain {color:#1c4941;text-shadow:none;letter-spacing:.08em}
+html[data-skin="pixel"] body #minimap {border:1px solid #dec289;border-radius:6px;image-rendering:auto}
+html[data-skin="pixel"] body #questTracker {
+  --tracker-pad:12px;top:calc(100% + 10px);padding-block:0 10px;color:var(--ink-deep);
+  background:linear-gradient(110deg,#f5fcf7f5,#dff3efee);
+  border:1px solid var(--ink-rim);border-radius:9px 4px;
+  box-shadow:0 3px 10px #1e322b32,inset 0 0 0 2px #f5fcf8,inset 0 0 0 3px #9ac7b780;
+}
+#questTracker>header {
+  display:flex;align-items:stretch;margin-inline:calc(-1 * var(--tracker-pad));background:var(--ink-lacquer);
+  border-bottom:1px solid var(--ink-rim);border-radius:8px 4px 0 0;
+}
+#questTracker #openTrackedQuest {
+  flex:1;width:auto;padding:6px 4px 6px var(--tracker-pad);box-sizing:border-box;
+  justify-content:start;gap:7px;font:700 18px/1.35 var(--ink-script) !important;color:#20524b;letter-spacing:.07em;
+}
+#questTracker #toggleTrackedQuest {
+  width:39px;justify-content:center;color:#286458;touch-action:manipulation;border-radius:5px
+}
+#toggleTrackedQuest::before {
+  content:"";width:9px;height:9px;border-top:2px solid;border-left:2px solid;
+  transform:translateY(3px) rotate(45deg)
+}
+#toggleTrackedQuest[aria-expanded="false"]::before{transform:translateY(-3px) rotate(225deg)}
+#questTracker #toggleTrackedQuest:is(:hover,:focus-visible){background:#33796726}
+#questTracker>header button:focus-visible{outline:2px solid #986e35;outline-offset:-3px}
+html[data-skin="pixel"] body #questTracker:has(#trackedQuestList[hidden]){padding-bottom:0}
+body.pasture-open #questTracker #toggleTrackedQuest,
+body:has(#sideGarden.near-tracker) #questTracker #toggleTrackedQuest{display:none}
+#questTracker #openTrackedQuest::before {content:"";width:19px;height:19px;background:#327068;mask:url("data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 32 32%22%3E%3Cpath fill=%22none%22 stroke=%22black%22 stroke-width=%221.6%22 stroke-linecap=%22round%22 stroke-linejoin=%22round%22 d=%22M6 5H27Q24 5 24 9V25Q24 28 21 28H5Q2 28 2 23H18Q18 28 21 28M6 23V8Q6 4 10 5M11 11H19M11 16H17M27 5Q30 5 30 10H25%22/%3E%3C/svg%3E") center/contain no-repeat}
+#questTracker kbd {margin-left:auto;font:500 12px/1.4 sans-serif;padding-inline:5px;border-radius:4px;border:1px solid #c7b68a99}
+#questTracker>div {height:auto;max-height:min(180px,27cqh);scrollbar-width:thin;scrollbar-color:#b4a37b transparent}
+html[data-skin="pixel"] body.pasture-open #questTracker{padding-bottom:0;height:auto;min-height:0}
+body.pasture-open #questTracker>div{display:none}
+html[data-skin] body.pasture-open #beastNursery>header{padding:4px 9px;row-gap:2px}
+html[data-skin] body :is(#forgePanel,#alchemyPanel) .alc-recipes.recipe-book{background:#e5ddc4;border-color:#9d996f;gap:7px}
+:is(#forgePanel,#alchemyPanel) .recipe-picker{background:#f6f0dd;border:1px solid #b7b298;border-radius:7px;padding:5px;gap:5px}
+:is(#forgePanel,#alchemyPanel) .recipe-picker .recipe-tier{color:#294e43;border-color:#cabb94}
+:is(#forgePanel,#alchemyPanel) .recipe-picker .recipe-tier.locked{color:#75644e}
+html[data-skin] body :is(#forgePanel,#alchemyPanel) .recipe-batch-row :is(input,select){background:#fffaf0;color:#26493a;border:1px solid #889879;border-radius:5px;font:inherit}
+:is(#forgePanel,#alchemyPanel) .recipe-materials :is(td,th):not(:first-child){text-align:right;font-variant-numeric:tabular-nums;padding-inline-end:6px}
+:is(#forgePanel,#alchemyPanel) .recipe-materials td small{font-size:.86em;line-height:1.12}
+:is(#forgePanel,#alchemyPanel) .recipe-materials td:last-child small{color:#9b3b28;font-weight:600;text-align:right}
+html[data-skin] body :is(#forgePanel,#alchemyPanel) .recipe-detail .recipe-information>.recipe-description{font-size:clamp(16px,1.25cqw,22px);line-height:1.32}
+
+#questTracker p:first-child {border-top:0;padding-top:2px}
+#questTracker p>b,#questTracker p>strong {margin-bottom:3px}
+@container game (max-width:810px) {
+  html[data-skin="pixel"] body #manaPanel {--face-room:0px}
+  html[data-skin="pixel"] #manaPanel .ink-portrait,#playNav button::before {display:none}
+  html[data-skin="pixel"] body #playNav button {min-height:29px}
+  #playNav button kbd {position:static}
+}
+/* 快捷栏和储物戒共用一套格底。选中、拖入和键盘焦点均有独立轮廓。 */
+html[data-skin="pixel"] body #quickBar {border-radius:11px !important}
+html[data-skin="pixel"] body #quickBar #quickBarMode {
+  border:1px solid #c8a964;border-radius:7px;
+  background:linear-gradient(#c6e7e0,#a5d5cb) !important;color:#1d473f !important;
+  box-shadow:inset 0 0 0 2px #ffffff75;
+}
+html[data-skin="pixel"] body #quickBar[data-mode="spells"] #quickBarMode {
+  background:linear-gradient(155deg,#fbefcc,#efd394) !important;
+}
+html[data-skin="pixel"] #quickBar #quickBarMode kbd {font-size:14px;line-height:1}
+html[data-skin="pixel"] body :is(#quickBar .qslot,#bagPanel .bag-slot) {
+  border:1px solid #b8a87a !important;border-radius:7px;
+  background:radial-gradient(ellipse at 50% 35%,#fffcf1,#fff4da 70%,#ead4ae) !important;
+  box-shadow:inset 0 0 0 2px #fff8e580,0 1px 2px #45331526 !important;
+}
+html[data-skin="pixel"] body #quickBar .qslot.empty {
+  opacity:1;background:linear-gradient(#e8f7f0,#cce6de) !important;box-shadow:inset 0 2px 6px #407a6929 !important;border-color:#93b6a4 !important;
+}
+html[data-skin="pixel"] body #quickBar .qslot .qnum {
+  top:0;left:0;font-size:13px;line-height:17px;min-width:16px;text-align:center;z-index:1;
+  text-shadow:none;border-radius:0 0 7px 0;color:#215248;background:#f2faf0eb;padding:0 1px;
+}
+html[data-skin="pixel"] body #quickBar .empty .qnum {color:#4e7468;background:none}
+html[data-skin="pixel"] body #quickBar .qslot.empty:after,
+html[data-skin="pixel"] body #bagPanel .bag-slot.empty:after {
+  content:"";width:20%;aspect-ratio:1;position:absolute;left:40%;top:40%;transform:rotate(45deg);
+  border:1px solid #b4c7a852;box-shadow:0 0 0 3px #a4b69818;border-radius:50% 1px;
+}
+html[data-skin="pixel"] body #quickBar .qslot .qgem.icon {image-rendering:auto}
+html[data-skin="pixel"] body #quickBar .qslot[data-spell] .qgem.icon {max-width:none;max-height:none}
+html[data-skin="pixel"] body :is(#quickBar .qslot.armed-item,#quickBar .qslot.dragover,#bagPanel .bag-slot.selected) {
+  border-color:#ffe19a !important;outline:2px solid #e5ac42;outline-offset:0;
+  box-shadow:inset 0 0 0 2px #dc9c30,0 0 9px #fbc557ad !important;
+}
+html[data-skin="pixel"] body #quickBar .qslot.armed-item .qnum {background:#9b491d;color:white}
+html[data-skin="pixel"] body #quickBar .qslot.armed-item::after {
+  content:"";position:absolute;bottom:2px;left:50%;transform:translateX(-50%) rotate(45deg);
+  width:7px;height:7px;border:1px solid #955410;background:#ffd675;pointer-events:none;
+}
+html[data-skin="pixel"] body :is(#quickBar .qslot,#bagPanel .bag-slot):hover {border-color:#e9b955 !important;filter:brightness(1.06)}
+/* 山水纹以同一组矢量轮廓铺在绢纸和立绘下，随面板宽度缩放。 */
+html[data-skin="pixel"] {
+  --ink-peaks:url("data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 640 180%22 preserveAspectRatio=%22none%22%3E%3Cdefs%3E%3ClinearGradient id=%22a%22 x2=%220%22 y2=%221%22%3E%3Cstop stop-color=%22%234a8177%22/%3E%3Cstop offset=%221%22 stop-color=%22%23e9eacd%22/%3E%3C/linearGradient%3E%3C/defs%3E%3Cpath fill=%22url%28%23a%29%22 opacity=%22.54%22 d=%22M0 40Q12 22 21 44T52 65Q78 96 88 91C105 86 115 39 130 40S148 20 164 16S186 61 198 57S214 91 232 81C250 76 254 120 283 115Q361 147 380 80Q386 63 398 76C419 78 410 35 443 49Q456 51 464 29C477 5 482 64 514 77Q539 122 550 90T582 56C603 23 587 89 618 43Q632 16 640 29V180H0Z%22/%3E%3Cpath fill=%22url%28%23a%29%22 d=%22M0 67Q22 33 36 53T61 79Q86 83 92 101Q96 106 103 100Q126 115 150 77C165 45 162 80 179 58Q191 37 203 76Q217 104 235 100Q256 98 278 129Q311 157 368 128C393 122 386 99 410 105S433 73 443 72S459 117 494 87Q500 80 509 85C520 84 518 29 539 34S556 2 569 7S580 53 597 44Q607 39 618 65T640 69V180H0Z%22/%3E%3Cpath fill=%22%23254d48%22 opacity=%22.25%22 d=%22M0 68Q15 43 29 47C21 60 13 64 9 88L4 114 0 128ZM189 53Q178 82 173 87T157 111L119 128Q145 112 159 89T189 53M567 7Q558 40 547 56C526 74 548 99 502 118L459 137Q510 104 519 67Q528 28 539 34T567 7M596 44Q585 73 570 83L559 103 594 91Z%22/%3E%3Cpath fill=%22%23fff3d9%22 opacity=%22.74%22 d=%22M0 112Q79 113 126 124T296 129Q255 143 165 137T0 152ZM640 90Q589 107 530 104Q471 104 462 113Q512 110 573 113T640 109Z%22/%3E%3Cpath fill=%22%2337665c%22 opacity=%22.5%22 d=%22M0 92Q28 99 37 115T84 132Q123 152 147 137Q156 132 168 139Q179 137 221 157T355 158Q398 128 438 143T494 130C522 106 508 155 574 107Q611 86 624 73L640 61V180H0Z%22/%3E%3Cpath fill=%22none%22 stroke=%22%2331594f%22 stroke-width=%221.8%22 opacity=%22.43%22 d=%22M552 45Q532 84 541 78M537 45Q520 70 530 81M173 67Q161 81 154 100M19 68L9 101M205 107Q191 90 192 72%22/%3E%3Cpath fill=%22%23fff2cd%22 opacity=%22.85%22 d=%22M60 98Q103 95 131 99Q108 101 103 108Q95 100 60 98M418 90Q469 78 482 88Q510 84 521 87Q489 92 480 96Q465 87 418 90%22/%3E%3Cpath fill=%22none%22 stroke=%22%23ecc984%22 stroke-width=%221.6%22 d=%22M0 96Q122 148 198 153T343 160Q426 143 495 146T640 99M0 99Q123 159 190 157M506 152Q588 150 640 112%22/%3E%3Cpath fill=%22%2331564f%22 d=%22M373 54Q381 52 385 56Q387 52 396 51L385 59ZM395 40Q400 38 405 42Q408 37 417 37L405 45ZM365 38L373 40L382 35L373 43Z%22/%3E%3C/svg%3E");
+  --ink-mist:url("data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 220 46%22%3E%3Cpath fill=%22none%22 stroke=%22%23d5b068%22 stroke-width=%221.2%22 d=%22M0 29H58Q84 29 82 17Q81 8 66 14Q75 1 89 10C112 -9 133 5 128 15Q152 7 161 21Q147 16 142 22Q126 32 108 24Q97 19 107 14Q118 11 115 19M48 34H87Q121 40 130 34Q138 30 158 30H220M110 39Q138 43 149 35H182%22/%3E%3C/svg%3E");
+}
+html[data-skin="pixel"] body :is(#bagPanel,#skillPanel,#heroPanel,#pausePanel,#calendarPanel,#settingsPanel,#farmPanel,#forgePanel,#alchemyPanel,#sectDialogue,#guildService,#questJournal,#openingStory:not(.comic)) {
+  color:var(--ink-deep);background:var(--ink-sheet) !important;
+  border:1px solid #ab874c !important;border-radius:15px 5px !important;
+  box-shadow:inset 0 0 0 3px #fff6db,inset 0 0 0 4px #b69a638c,0 12px 36px #122f2b66 !important;
+  scrollbar-color:#b59d68 #f3ecd7;
+}
+html[data-skin="pixel"] body :is(#heroPanel,#skillPanel,#calendarPanel,#settingsPanel,#farmPanel,#forgePanel,#alchemyPanel,#bigMapPanel)
+  > :is(.alc-head,.ov-head,.farm-head,.bm-head) {
+  background:var(--ink-mist) right 13% top 24% / 17% auto no-repeat,linear-gradient(102deg,#c6e6def5 10%,#d4f0e8ed 56%,#bee1d8e0),var(--ink-peaks) right bottom / 55% 100% no-repeat,#d2ece4;
+  border:1px solid #b59759;border-radius:10px 3px;box-shadow:inset 0 0 0 3px #eefaf4,inset 0 0 0 4px #ecd18c66;
+  padding-inline:18px 13px;
+}
+html[data-skin="pixel"] body :is(.alc-head,.ov-head,.farm-head,.bm-head)>b,
+html[data-skin="pixel"] body :is(#bagPanel .bag-title,#heroPanel h3,#pausePanel .p-title,#pausePanel h3,#sectDialogue #sectName,#openingStory:not(.comic) h2) {
+  font-family:var(--ink-script) !important;letter-spacing:.08em;text-shadow:none;
+}
+html[data-skin="pixel"] body :is(.alc-head,.ov-head,.farm-head,.bm-head)>b {color:#1c4a42;font-size:25px}
+html[data-skin="pixel"] body :is(.alc-head,.ov-head,.farm-head,.bm-head)>.btn {
+  border-radius:5px 9px;color:#285448;border:1px solid #cead70;background:#f3fcf6;box-shadow:none;
+}
+html[data-skin="pixel"] body :is(.alc-head,.ov-head,.farm-head,.bm-head)>.btn:hover {background:#b6e3d5}
+html[data-skin="pixel"] body #heroPanel .hero-figure {
+  position:relative;isolation:isolate;border-radius:48% 48% 8px 8px;
+  background:radial-gradient(ellipse 32% 4% at 50% 85%,#21423d55,transparent),
+    linear-gradient(transparent 62%,#e8efdfad 85%),
+    var(--ink-mist) 16% 22% / 35% auto no-repeat,var(--ink-mist) 85% 45% / 34% auto no-repeat,
+    radial-gradient(circle at 50% 47%,#fff8d8 34%,#f5e4af 35%,#dfc185 35.4%,#fbf4dc 36%,transparent 41%),
+    linear-gradient(#b8d7ca,#fdf1d6 70%);
+  box-shadow:inset 0 0 0 2px #fff1c8,inset 0 0 0 3px #c79e56;
+}
+#heroPanel .hero-figure img {position:relative;filter:drop-shadow(2px 4px 2px #24434026)}
+html[data-skin="pixel"] body #heroPanel .hero-layout section,
+html[data-skin="pixel"] body #heroPanel #heroRealm {
+  border:1px solid var(--ink-line) !important;border-radius:10px 4px;box-shadow:none !important;
+  background:linear-gradient(120deg,#fffaf0d9,#efe8d4ba) !important;
+}
+#heroPanel .equip-side {display:flex;flex-direction:column;container-type:size}
+html[data-skin] body #heroPanel #heroSlots {
+  display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;
+  width:min(94%,calc(100cqh - 56px),268px);margin:auto;align-self:center;
+}
+html[data-skin] body #heroSlots .gear-slot {
+  display:grid;place-items:center;padding:6%;height:auto;aspect-ratio:1;min-width:0;width:100%;
+  border-radius:12px 5px;border:1px solid #b69b63;color:#30483d;
+  background:radial-gradient(ellipse at center,#fffef5,#efe4c6);
+  box-shadow:inset 0 0 0 3px #fff8e7,inset 0 0 0 4px #c4ac7955;cursor:pointer;
+}
+#heroSlots .gear-slot span {display:block;width:100%;height:100%;pointer-events:none}
+#heroSlots .gear-slot:enabled:is(:hover,:focus-visible) {outline:2px solid #99662c;outline-offset:1px}
+html[data-skin] body #heroSlots .gear-slot:disabled {opacity:.62;background:#e8e3ce;cursor:default}
+#heroSlots .gear-slot:disabled::before {content:"";background:#917849;mask:var(--seal) center / contain no-repeat;width:48%;height:48%}
+#heroSlots .gear-slot:nth-child(1) {--seal:url("data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 32 32%22%3E%3Cpath fill=%22none%22 stroke=%22black%22 stroke-width=%221.6%22 stroke-linecap=%22round%22 stroke-linejoin=%22round%22 d=%22M9 21L21 6L29 3L26 11L11 23M6 15L17 26M9 22L4 27L5 28L10 23M4 26L6 28M13 19L25 7%22/%3E%3C/svg%3E")}
+#heroSlots .gear-slot:nth-child(2) {--seal:url("data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 32 32%22%3E%3Cpath fill=%22none%22 stroke=%22black%22 stroke-width=%221.6%22 stroke-linecap=%22round%22 stroke-linejoin=%22round%22 d=%22M11 4Q16 8 21 4L29 9L26 16L22 14L24 27Q16 30 8 27L10 14L6 16L3 9ZM11 5L16 12L21 5M11 19L18 9M10 19H22M10 22H22%22/%3E%3C/svg%3E")}
+#heroSlots .gear-slot:nth-child(3) {--seal:url("data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 32 32%22%3E%3Cpath fill=%22none%22 stroke=%22black%22 stroke-width=%221.6%22 stroke-linecap=%22round%22 stroke-linejoin=%22round%22 d=%22M12 3Q16 9 20 3M16 6V9M16 9A7 7 0 1 1 15.9 9M16 13L19 16L16 19L13 16ZM16 23V29M13 26L12 29M19 26L20 29%22/%3E%3C/svg%3E")}
+#heroSlots .gear-slot:nth-child(4) {--seal:url("data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 32 32%22%3E%3Cpath fill=%22none%22 stroke=%22black%22 stroke-width=%221.6%22 stroke-linecap=%22round%22 stroke-linejoin=%22round%22 d=%22M6 19Q4 10 11 6Q8 17 16 17Q24 17 21 6Q28 10 26 19Q24 26 16 26Q8 26 6 19ZM16 3L19 9L16 14L13 9ZM11 29H21%22/%3E%3C/svg%3E")}
+html body #wornGear {
+  width:390px; padding:24px; text-align:center; color:#30493f; font-size:18px; line-height:1.65;
+  background:linear-gradient(125deg,#fffdf4,#f3ead2); border:1px solid #b79964; border-radius:14px 6px;
+  box-shadow:inset 0 0 0 4px #fffaf0,inset 0 0 0 5px #ceb786,0 10px 35px #13292455;
+}
+#wornGear::backdrop {background:#152f2a77}
+#wornGear .worn-icon {width:120px;height:120px;margin:auto}
+#wornGear h3 {margin:6px 0;font-size:23px}
+#wornGear .worn-stats div:first-child {color:#805d2b;margin-bottom:6px}
+#wornGear .worn-actions {margin-top:18px;display:flex;gap:12px}
+html body #wornGear .btn {flex:1;font-size:18px;background:#badfd4;color:#1e5149;padding:8px;border:1px solid #a28e62}
+html body #wornGear #takeOff {background:#f1e3c7;color:#704427}
+#heroPanel #heroStats>div {border-bottom-color:#b8a47a63}
+#heroPanel #heroStats>div strong {color:#28574c}
+html[data-skin="pixel"] body.bag-open #bagPanel {
+  background:linear-gradient(#fff8e500 64%,#fff6db59),linear-gradient(#e3f5ee 10%,#e3f5eeb8),var(--ink-peaks) center bottom / 100% 38% no-repeat,#d9efe8 !important;
+}
+#bagPanel .bag-title::before {content:"";display:inline-block;width:1.18em;height:1.18em;margin-right:.35em;vertical-align:-.22em;background:#956e33;mask:url("data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 32 32%22%3E%3Cpath fill=%22none%22 stroke=%22black%22 stroke-width=%221.6%22 stroke-linecap=%22round%22 stroke-linejoin=%22round%22 d=%22M11 11L8 4Q12 7 16 3Q20 7 24 4L21 11M10 10H22M12 12Q-2 28 14 29H18Q34 28 20 12M10 13H22L27 16M12 21L16 17L20 21L16 25Z%22/%3E%3C/svg%3E") center/contain no-repeat}
+html[data-skin="pixel"] body #bagPanel #bagGrid {
+  background:linear-gradient(125deg,#a7cec5,#cae6da);border:1px solid var(--ink-rim);border-radius:11px 5px;box-shadow:var(--ink-frame);
+}
+html[data-skin="pixel"] body #bagPanel .bag-slot.empty {border-color:#7b9980 !important;background:#f0f9f5aa !important;opacity:1;box-shadow:inset 0 2px 6px #285b501a !important}
+html[data-skin="pixel"] body #bagPanel .bag-slot .qty {background:#d9f3e7;color:#24584d;border-radius:6px 2px;padding:2px 5px;text-shadow:none}
+html[data-skin="pixel"] body #bagPanel #bagTip {
+  background:linear-gradient(#f6fcf7fa,#e9f7efbb),var(--ink-peaks) center bottom/auto 44% no-repeat,#f8efd7 !important;
+  border:1px solid var(--ink-line) !important;border-radius:9px;
+  box-shadow:inset 0 0 0 3px #fffbee,inset 0 0 0 4px var(--ink-line) !important;
+}
+html[data-skin="pixel"] body #bagPanel #btnBagTipClose {
+  color:#435c4d;background:#f7ecd5;border:1px solid #b8a26d;border-radius:50%;height:26px;width:26px;padding:0;
+}
+html[data-skin="pixel"] body #bagPanel #btnBagTipClose:hover {background:#e8d9b8}
+html[data-skin="pixel"] body #bagPanel .bag-slot.selected {
+  background:radial-gradient(#fffff3,#ffe1a4) !important;
+}
+html[data-skin="pixel"] body #bagPanel #bagTip:not(.on)::after {
+  display:block;text-align:center;padding:76px 8px 12px;color:#635735;
+  background:var(--ink-mist) center 36px / 57% auto no-repeat;
+}
+html[data-skin="pixel"] body #bagPanel #pixelBagFilters button {padding-inline:16px;border-radius:7px 3px;border:1px solid var(--ink-line);background:#fff7e6}
+html[data-skin="pixel"] body #bagPanel #pixelBagFilters button[aria-pressed=true] {background:var(--ink-lacquer);color:#215249;border-color:#a88246}
+html[data-skin="pixel"] #skillRows .spell-column,#skillPanel #spellReadout {
+  background:linear-gradient(135deg,#fffdf3,#f4ebd3);border:1px solid var(--ink-line);border-radius:9px 4px;
+}
+#skillRows .spell-identity {border-right:1px solid var(--ink-line);padding-right:7px}
+#skillRows .spell-rank {border-radius:7px;border-color:#a7a690}
+#skillRows .spell-rank[data-learned=false] {background:#e9eadf;filter:grayscale(.92) sepia(.18)}
+#skillRows .spell-rank[data-learned=false] img {opacity:.59}
+#skillRows .spell-rank[aria-current=true],#skillRows .spell-rank[aria-pressed=true] {border-color:#b97828;box-shadow:0 0 0 2px #dea44859}
+#skillRows .spell-rank[data-learned=true] span {background:#c0e6db;color:#1f4a40;border-radius:5px 0 0 0;padding:1px 5px}
+#skillRows .spell-rank:hover {outline:2px solid #b7873c;outline-offset:1px}
+/* 对话时让出快捷栏所在区域，保留可交互的剧情与教学元素。 */
+html[data-skin="pixel"] body:has(#openingStory[open]:not(.travelling)) :is(#rightTop,#manaPanel,#quickBar,#farmHint) {visibility:hidden}
+html[data-skin="pixel"] body #openingStory:not(.comic) {
+  background:linear-gradient(#ecfaf4f7,#e1f5efdc),var(--ink-peaks) center bottom / 100% 67% no-repeat,#fcf4db !important;
+  border-radius:17px 6px !important;
+}
+#openingStory:not(.comic) .opening-speaker {
+  background:radial-gradient(circle at 50% 48%,#f4e2af88 53%,#c09854aa 54%,transparent 55%);
+}
+html[data-skin="pixel"] body #openingStory:not(.comic) h2 {
+  margin:4px auto 0;padding:2px 14px;border-radius:10px 3px;
+  line-height:1.25;font-size:21px;color:#1c4c44;background:var(--ink-lacquer);border:1px solid #c39c57;
+}
+#openingStory:not(.comic) .opening-copy {padding-left:12px}
+#openingStory:not(.comic) .opening-copy p {color:#193a34}
+#openingStory:not(.comic) .opening-topic:not(:empty) {color:#835e2e;letter-spacing:.1em}
+html[data-skin="pixel"] body #pausePanel .p-title {
+  color:#184c44;background:var(--ink-mist) 5% 20% / 31% no-repeat,linear-gradient(90deg,#c9ece4f0,#daf5f0e0,#caebe4de),var(--ink-peaks) center bottom / 100% 100% no-repeat,#295145;
+  font-size:28px;box-shadow:var(--ink-frame);border:1px solid var(--ink-rim);border-radius:9px 4px;
+}
+#pausePanel #pauseInfo {border-color:var(--ink-line);background:#eee7d3}
+html[data-skin="pixel"] body #pausePanel {height:min(552px,var(--play-available-height))}
+html[data-skin="pixel"] body #pausePanel .p-btns button {
+  border:1px solid #bda26c;box-shadow:inset 0 0 0 2px #fffbeb99;background:#fbf6e8;border-radius:8px 4px;
+}
+html[data-skin="pixel"] body #pausePanel .p-btns #btnPauseResume {
+  background:var(--ink-lacquer);color:#1c4c44;box-shadow:inset 0 0 0 2px #ffffff,inset 0 0 0 3px #c1a567;
+}
+html[data-skin="pixel"] body #pausePanel .p-btns button:not(:disabled):hover {border-color:#805c29;filter:brightness(.96)}
+@container game (max-width:820px) {
+  html[data-skin="pixel"] body #bagPanel #bagTip:not(.on)::after {padding:10px;background:none}
+  html[data-skin="pixel"] body #bagPanel #pixelBagFilters button {padding-inline:8px}
+}
+
+html[data-skin="pixel"] body #manaPanel :is(#healthBar,.mana-big,#cultBar){background:#bdd7d0!important}
+html[data-skin="pixel"] body :is(.alc-head,.ov-head,.farm-head,.bm-head) :is(.sub,.alc-stat,.farm-stat){color:#345e54;text-shadow:none}
+
+html[data-skin="pixel"] body :is(#toast:not(.level-warning),#farmHint.door-hint,#pixelBagEmpty):not(:empty){
+  background:var(--ink-lacquer)!important;color:#1f4c43!important;text-shadow:none;
+  border:1px solid #8eb7aa!important;box-shadow:var(--ink-frame)!important;
+}
+html[data-skin="pixel"] body :is(#heroPanel,#forgePanel,#alchemyPanel,#guildService,#sectDialogue,#questJournal,#bagTip,#settingsPanel,#farmPanel,#gardenRoomChooser)
+  :is(.alc-btn,.btn,.quest-primary,.keycap,.farm-tool,.set-tab,#btnBreakthrough){
+  background:#d6efe7!important;color:#204d44!important;border-color:#8fb5a7!important;
+  box-shadow:inset 0 0 0 1px #f8fff999;text-shadow:none;
+}
+html[data-skin="pixel"] body :is(#heroPanel,#forgePanel,#alchemyPanel,#guildService,#sectDialogue,#questJournal,#bagTip,#settingsPanel,#farmPanel,#gardenRoomChooser)
+  :is(.alc-btn,.btn,.quest-primary,.keycap,.farm-tool,.set-tab,#btnBreakthrough):is(:hover:enabled,.on,:focus-visible){
+  background:#b2dfd4!important;border-color:#679e8a!important
+}
+html[data-skin="pixel"] body :is(#heroPanel,#forgePanel,#alchemyPanel,#guildService,#sectDialogue,#questJournal,#bagTip,#settingsPanel,#farmPanel,#gardenRoomChooser)
+  :is(.alc-btn,.btn,.quest-primary,.keycap,.farm-tool,.set-tab,#btnBreakthrough):is(:disabled,[aria-disabled="true"]){
+  background:#e0ebe4!important;color:#566960!important;border-color:#b3c6bc!important
+}
+
+/* Workshop controls share the same inner margin as the jade frame. */
+html[data-skin="pixel"] body.forge-open #forgePanel {
+  box-sizing:border-box;padding:clamp(11px,1.3cqw,24px)!important;gap:clamp(5px,1cqh,12px);
+}
+#forgePanel .forge-tabs {position:relative;z-index:1;flex:none;align-items:center;gap:clamp(3px,.75cqw,14px);margin:0}
+#forgePanel .forge-tabs button {padding:.5cqh clamp(4px,1.18cqw,26px);line-height:1.45;min-height:32px}
+#forgePanel .forge-tabs button[aria-pressed=true] {color:#1e5044;background:#bee4d8;border-color:#648d7b;box-shadow:inset 0 0 0 2px #e6f3e9}
+#forgePanel .forge-tabs #btnForgeExit {margin-left:auto}
+html[data-skin] body :is(#forgePanel,#alchemyPanel) .recipe-information {grid-template-rows:var(--recipe-heading,48px) minmax(28px,46px) minmax(0,1fr)}
+html[data-skin] body :is(#forgePanel,#alchemyPanel) .inspect-item {
+  display:inline-flex;align-items:center;justify-content:center;vertical-align:middle;margin:0 .3em 0 0;
+  width:var(--inspect-size,36px);height:var(--inspect-size,36px);min-width:0;min-height:0;flex:none;
+  border:none;box-shadow:none;background:transparent;padding:0;cursor:pointer;border-radius:6px;
+}
+html[data-skin] body :is(#forgePanel,#alchemyPanel) .inspect-item:hover {background:#d5e7d9}
+html[data-skin] body :is(#forgePanel,#alchemyPanel) .inspect-item:focus-visible {outline:2px solid #4d8279;outline-offset:-2px}
+html[data-skin] body :is(#forgePanel,#alchemyPanel) .inspect-item .alc-mi {margin:0;width:100%;height:100%;float:none}
+.recipe-detail h3 .inspect-item {--inspect-size:var(--recipe-heading,46px)}
+.work-stations {position:relative;z-index:1;display:flex;align-items:center;gap:.8em;flex:none;padding:6px 8px;box-sizing:border-box;
+  background:#f8f2e2;border:1px solid #c8b88f;border-radius:8px;color:#295349;font-size:clamp(14px,1.18cqw,21px)}
+.work-stations strong {white-space:nowrap}
+.work-list {display:flex;flex:1;min-width:0;gap:6px;overflow-x:auto;overscroll-behavior:contain;scroll-snap-type:x proximity}
+.work-station {--slot:clamp(42px,6.3cqh,72px);display:grid;flex:0 0 auto;grid-template-columns:var(--slot) auto;align-items:center;
+  column-gap:.55em;box-sizing:border-box;color:#55736b;padding:.2em .45em;scroll-snap-align:start}
+.work-station.working {flex:1 0 11.2em;max-width:18em;grid-template-rows:auto auto 8px;color:#214d42}
+html[data-skin] body :is(#forgePanel,#alchemyPanel) .work-station .inspect-item,.empty-work-slot {
+  box-sizing:border-box;width:var(--slot);height:var(--slot);position:relative;grid-row:1/-1;border:1px solid #b7bca3;border-radius:7px;
+  color:#86a194;background:#e6eddd;display:grid;place-items:center;box-shadow:inset 0 0 0 2px #f8f7ec;
+}
+html[data-skin] body :is(#forgePanel,#alchemyPanel) .work-station .inspect-item {
+  display:block;margin:0;background:#fff6d9;border-color:#c09550;box-shadow:inset 0 0 0 2px #fffdf3;
+}
+.work-station .inspect-item small {position:absolute;bottom:0;right:0;line-height:1.15;font-size:.78em;background:#f5fff6eb;color:#285947;
+  border-radius:5px 0 6px 0;padding:0 .24em}
+.work-station b {font-weight:600;line-height:1.12;font-size:.97em}
+.work-station time {font-size:.84em;line-height:1.32;white-space:nowrap;font-variant-numeric:tabular-nums}
+.work-station progress {display:block;appearance:none;min-width:0;width:100%;height:7px;overflow:hidden;background:#d8dfcc;border:none;
+  border-radius:5px;accent-color:#479682}
+.work-station progress::-webkit-progress-bar {background:#d8dfcc}
+.work-station progress::-webkit-progress-value {background:linear-gradient(to right,#408774,#75bfa7);border-radius:5px}
+.work-station progress::-moz-progress-bar {background:#479682}
+html[data-skin="pixel"] body #alchemyPanel .alc-head b {color:#224f47}
+html[data-skin] body #bagTip .bag-tip-desc {font-size:clamp(15px,1.12cqw,21px);line-height:1.42}
+#itemPreview {box-sizing:border-box;width:min(370px,91vw);max-height:90dvh;overflow:auto;padding:0;border:1px solid #ac955e;
+  border-radius:11px;background:linear-gradient(#fcfbef,#eff8f1 68%,#d9eee5);color:#254f46;box-shadow:0 8px 32px #213a3055}
+#itemPreview::backdrop {background:#19382e54}
+#itemPreview article {box-sizing:border-box;padding:16px 24px 22px;text-align:center;font-size:17px;line-height:1.5}
+#itemPreview button {position:absolute;top:10px;right:10px;background:#f7edd5;color:#355d50;cursor:pointer;width:34px;height:34px;
+  border-radius:50%;border:1px solid #be9e62;font-size:24px;line-height:1}
+#itemPreview .bag-tip-gem {width:72px;height:72px}
+#itemPreview .bag-tip-name {margin:0 0 .3em;font-size:25px;color:#214139}
+#itemPreview :is(.bag-tip-type,.bag-tip-qty) {color:#31584f;font-size:16px}
+#itemPreview .bag-tip-desc {margin:14px 0 0;text-align:left;font-size:17px;line-height:1.55;color:#223f38}
+:is(#itemPreview,#bagTip) .item-source {margin-top:.6em;padding-top:.55em;border-top:1px solid #b9c4a6;color:#316859}
+#bagTip .item-source:empty {display:none}
+@container game (max-height:550px) {
+  .work-stations {padding:2px 4px;font-size:13px;gap:.4em}
+  .work-station {--slot:36px;padding:1px 5px}
+  .work-station.working {grid-template-rows:auto auto 5px}
+  .work-station progress {height:5px}
+  .recipe-detail .inspect-item {--inspect-size:26px}
+  html[data-skin] body :is(#forgePanel,#alchemyPanel) .recipe-information {grid-template-rows:40px 28px minmax(0,1fr);gap:1px}
+  #forgePanel .forge-owned {max-height:48px}
+}
+@container game (max-width:650px) {
+  #forgePanel .forge-tabs {flex-wrap:wrap;font-size:14px}
+  #forgePanel .forge-tabs button {padding:.3em .45em}
+  #forgePanel .recipe-picker {grid-template-columns:repeat(2,minmax(0,1fr))}
+}

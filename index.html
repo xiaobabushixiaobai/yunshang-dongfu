@@ -1637,6 +1637,11 @@ html[data-preparing] body>:not(#titleScreen),html[data-preparing] #titleChoices 
     <button class="set-tab" type="button" id="setTabKeys" aria-controls="paneSettingsKeys" aria-pressed="false">按键</button>
   </div>
   <div class="set-pane on" id="paneSettingsFunc">
+    <div class="chk" style="width:100%;display:flex;flex-wrap:wrap;align-items:center;gap:8px">
+      <span>当前画风 · 像素</span>
+      <button type="button" class="btn sm" id="switchArt">切换到水彩风格</button>
+      <span style="font-size:13px" role="status" id="artNotice">游戏中切换会先存档再载入</span>
+    </div>
     <label class="chk" style="width:100%">背景音乐 · 溪亭听竹 <input type="range" id="musicVolume" min="0" max="100" value="35"> <output id="musicValue" for="musicVolume">35%</output></label>
     <label class="chk" style="width:100%">场景额外压暗 <input type="range" id="playBgDim" min="0" max="70" value="0"> <output id="playDimValue" for="playBgDim">0%</output></label>
     <label class="chk" style="width:100%">
@@ -3376,7 +3381,7 @@ GameRules.define("realm.arrayTime","宗门聚灵阵时长（毫秒）","修炼",
         const dw = dh * sprite.w / sprite.h;
         const art=sprite;
         ctx.save();
-        if(pixelNode){ctx.imageSmoothingEnabled=true;ctx.imageSmoothingQuality='high';}
+        if(pixelNode)ctx.imageSmoothingEnabled=false;
         ctx.translate(r.x + r.w / 2, r.y + r.h);
         if (beast && n._dir < 0) ctx.scale(-1, 1);
         if (groundedPaper) {
@@ -7915,39 +7920,19 @@ for(const id of ['decorGroups','furnitureShelf'])$(id).addEventListener('wheel',
       const kind=wildSpirit(n);
       if(!kind||!(kind.boss||n.alert))continue;
       const max=beastStats(n).hp,life=n.hp??max;
-      const a=n.bossArt,phase=n.fury||life*2<=max?'二阶':'一阶';
-      const aerial=a?.flying&&n.bossLift>1;
-      const guarding=DongfuWildSpirits.guarding(kind,n,gameTime);
-      const wind=n.strikeAt>gameTime;
-      const skill=wind&&!a?.basic?DongfuCare.effect(kind,a):null;
-      const attack=a||gameTime-(beastStrikes.get(n)?.at??-Infinity)<260;
-      const status=guarding?'守势':wind?'蓄力':attack?'出招':
-        !kind.boss&&gameTime-n.hitFxAt<260?'受击':n.nextStrike>gameTime?'调息':'追击';
-      const title=(kind.boss?phase+' · '+(aerial?'腾空':''):'')+status+
-        (skill?' · '+DongfuCare.states[skill].name:'');
-      entries.push({n,kind,title,wind,fraction:clamp(life/max,0,1)});
+      entries.push({kind,fraction:clamp(life/max,0,1)});
     }
     return entries;
   }
-  function paintEnemy(entry,x,y,w){
-    const {n,kind,title,wind,fraction}=entry;
-    const left=x+45,length=w-58;
-    const accent=wind?'#ffcd88':'#d9ebd7';
+  function paintEnemy({kind:{name,boss},fraction},x,y,w){
+    const left=x+11,length=w-22;
     ctx.fillStyle='rgba(28,58,52,.92)';ctx.strokeStyle='#c1a46e';ctx.lineWidth=1;
-    ctx.beginPath();ctx.roundRect(x,y,w,40,[20,7,7,20]);ctx.fill();ctx.stroke();
-    ctx.fillStyle='#fcf2d9';ctx.beginPath();ctx.arc(x+20,y+20,17.5,0,2*Math.PI);ctx.fill();ctx.stroke();
-    const art=getImg(kind.url,kind.url);
-    if(usable(art)){
-      const cell=art.naturalWidth/(kind.boss?9:24);
-      ctx.save();ctx.clip();ctx.imageSmoothingEnabled=true;
-      ctx.drawImage(art,0,kind.row*cell,cell,cell,x-1,y-1,42,42);ctx.restore();
-    }
-    ctx.fillStyle=accent;ctx.font='14px GameUI,sans-serif';ctx.textAlign='left';ctx.textBaseline='middle';
-    ctx.fillText(title,left,y+13,length);
+    ctx.beginPath();ctx.roundRect(x,y,w,40,7);ctx.fill();ctx.stroke();
+    ctx.fillStyle='#ffefc9';ctx.font='14px GameUI,sans-serif';ctx.textAlign='center';ctx.textBaseline='middle';
+    ctx.fillText(name,x+w/2,y+13,length);
     ctx.fillStyle='#102b29';ctx.fillRect(left-1,y+24,length+2,8);
-    ctx.fillStyle=kind.boss?'#ee916b':'#df8265';ctx.fillRect(left,y+25,length*fraction,6);
+    ctx.fillStyle=boss?'#ee916b':'#df8265';ctx.fillRect(left,y+25,length*fraction,6);
     ctx.fillStyle='#ffdfac';ctx.fillRect(left,y+25,length*fraction,1);
-    if(kind.boss)ctx.fillRect(left+length/2-1,y+24,2,8);
   }
   function drawCombat(){
     if(editMode||!hp||recovering)return;
@@ -9395,6 +9380,12 @@ for(const id of ['decorGroups','furnitureShelf'])$(id).addEventListener('wheel',
       $('titleSaveInfo').textContent=hasTitleSave?'第 '+worldYear()+' 年 · '+SEASONS[worldSeason()]:'暂无存档';
     $('titleNew').disabled=$('titleSettings').disabled=false;
     (hasTitleSave?$('titleContinue'):$('titleNew')).focus({preventScroll:true});
+    const artUrl=new URL(location.href);
+    if(artUrl.searchParams.get('resumeArt')==='1'){
+      artUrl.searchParams.delete('resumeArt');
+      history.replaceState(history.state,'',artUrl);
+      if(hasTitleSave)await enterFromTitle(false);
+    }
   }
 
   // ---------- 统一撤销 / 重做（平台 + 建筑 + 背景，快照不含图片数据） ----------
@@ -13958,6 +13949,25 @@ $('sceneryToggle').onclick=()=>setSceneryMode(!sceneryOpen);
   $('titleReplace').onclick=()=>enterFromTitle(true);
   $('titleContinue').onclick=()=>enterFromTitle(false);
   $('titleSettings').onclick=()=>setSettings(true);
+  $('switchArt').onclick=async()=>{
+    if(bootPending)return;
+    const btn=$('switchArt'),hint=$('artNotice');
+    btn.disabled=true;
+    try{
+      if(!atTitle){
+        hint.textContent='正在保存进度…';
+        if(editMode)flushConfig('edit');
+        if(!await flushSave('manual')||dirtySinceLoad)throw Error('进度未保存，暂未切换画风');
+      }
+      hint.textContent='正在载入水彩画面…';
+      const url=new URL('./watercolor/',document.baseURI);
+      if(!atTitle)url.searchParams.set('resumeArt','1');
+      location.assign(url.href);
+    }catch(e){
+      hint.textContent='存档失败，已保留当前画面，请先备份进度';
+      btn.disabled=false;
+    }
+  };
   // ---------- 初始化 ----------
   $('rightTop').appendChild($('minimapWrap'));     // 圆形缩略图并入右上角时间卡片
   for (const id of ['btnSword','btnRespawn','btnCalendar','btnSave','btnBackup','btnRestore','fullSaveFile'])

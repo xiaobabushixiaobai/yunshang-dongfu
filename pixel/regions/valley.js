@@ -52,10 +52,10 @@ window.DongfuValley=(()=>{
     run(560,923,[820,'bank'],[1130,'jade'],[1450,'rock']);
     const props=[[dir==='moon'?'portal':'gate',gate.x,gate.y,125],
       ['lamp',656,923,55],['lamp',1368,923,55],
-      [dir==='grove'?'tall':'pine',590,923,190],[dir==='moon'?'pillars':'rock',1410,923,137,true]];
+      [dir==='grove'?'tall':'pine',574,923,166,dir==='moon'],[dir==='moon'?'pillars':'rock',1410,923,137,true]];
     return {bounds,gate,walks,stairs:[],...scenery({dir,sky,ledges,decor,stone,trim,slabs,bounds,props,backdrop(){}})};
   }
-  function scenery({dir,sky,ledges,decor,depth,bounds,props,slabs,stone,trim,backdrop,drawPlatform,distant=[]}){
+  function scenery({stairs=[],dir,sky,ledges,decor,depth,bounds,props,slabs,stone,trim,backdrop,drawPlatform,distant=[]}){
     if(!themes.has(dir))themes.set(dir,{sky,ledges,decor,stone,trim});
     let loading,art,retryAt=0;
     const reliefs=[[2,2,528,340],[534,2,514,390],[1066,2,528,379],[1598,2,528,344],[2130,2,446,390]];
@@ -85,7 +85,8 @@ window.DongfuValley=(()=>{
         image.src='pixel/regions/'+dir+'/'+key+'.webp?v=bell105';
         await image.decode();
         return image;
-      }).concat(dir==='courtyard'?[prepareSide()]:[])).then(images=>{
+      }).concat(dir==='courtyard'?[prepareSide()]:[])).then(async images=>{
+        if(!court)await DongfuSeasonGarden.crowns.decode();
         if(dir==='courtyard')images.pop();
         art=images; window.dispatchEvent(new Event('dongfu-scenery-ready'));return true;
       },()=>{loading=null;retryAt=performance.now()+3000;return false;});
@@ -139,6 +140,10 @@ window.DongfuValley=(()=>{
           return;
         }
         if(name==='plum'&&season!==0){garden.plant(c,cx,base,height,season,time,2);return;}
+        if(name==='tall'&&dir==='grove'||name==='pine'&&dir!=='tianlan'&&!court){
+          const id=dir==='grove'?8+(Math.floor(cx/71)%2):({moon:4,night:5,snow:6,lava:7})[dir];
+          if(id!=null)return garden.tree(c,cx,base,height,id,time,flip);
+        }
         const pine=dir==='tianlan'&&name==='pine';
         if(pine||dir==='moon'&&name==='portal'){
           const id=pine?(Math.floor(cx/87)+Math.floor(base/104))%4:4;
@@ -193,7 +198,7 @@ window.DongfuValley=(()=>{
           garden.border(c,slab,season,time,dir);
       }else{
         const items=typeof props==='function'?props(buildings):props;
-        CourtRegions.land(c,{dir,slabs,items,stone,platforms,prop,seen,view,season,time,
+        CourtRegions.land(c,{stairs,dir,slabs,items,stone,platforms,prop,seen,view,season,time,
           bridge:art.at(-1),under:s=>paintCrags(c,crags,s,rockFrames[dir])});
       }
       if(time==null)return;

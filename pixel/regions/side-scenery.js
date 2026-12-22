@@ -557,7 +557,7 @@ window.CourtRegions=(()=>{
     const draw=fronts.get(c);
     if(draw){fronts.delete(c);draw()}
   }
-  function land(c,{dir,slabs,items,stone,platforms,prop,seen,view,season,time,bridge,under}){
+  function land(c,{stairs=[],dir,slabs,items,stone,platforms,prop,seen,view,season,time,bridge,under}){
     const sect=dir==='tianlan',snow=dir==='snow',lava=dir==='lava',moon=dir==='moon';
     const garden=DongfuSeasonGarden;
     const terrain=[],bridges=[],trees=[],buildings=[],decor=[],rails=[];
@@ -569,34 +569,44 @@ window.CourtRegions=(()=>{
       if(!seen(s.left-155,s.right+155,s.y-185,s.y+110))continue;
       (s.kind==='bridge'||s.kind==='short'?bridges:terrain).push(s);
     }
-    const treeName=dir==='grove'?'tall':'pine';
+
     // 原插图中的根盘宽于树干。只在真正悬空的端点将根盘收进岸内，保留跨段长出的树冠。
     function rooted([name,x,y,h,flip]){
       const s=terrain.find(t=>t.y===y&&x>=t.left&&x<=t.right);
       if(!s)return prop([name,x,y,h,flip]);
-      const foot=Math.min((s.right-s.left)/2,h*(name==='tall'?.32:sect?.67:.51));
+      const foot=Math.min((s.right-s.left)/2,h*(name==='tall'?.35:sect?.67:name==='pine'?.17:.51));
       if(x<s.left+foot&&!slabs.some(t=>t.y===y&&t.right===s.left))x=s.left+foot;
       if(x>s.right-foot&&!slabs.some(t=>t.y===y&&t.left===s.right))x=s.right-foot;
       prop([name,x,y,h,flip]);
     }
-    // 同一平台的远树退至浅色，轻微视差的偏移限制在岛肩以内。
-    {
-      c.save();c.globalAlpha*=sect?.32:.28;
-      for(const {left,right,y} of terrain){
-        const seed=Math.round(left+y),w=right-left;
-        if(w<215||seed%3===1||[...trees,...buildings].some(([,cx,cy])=>cy===y&&cx>left-16&&cx<right+16))continue;
-        const x=left+w*(seed%2?.26:.73);
-        const drift=Math.max(-11,Math.min(11,(view.x+view.w/2-x)*.04));
-        rooted([treeName,x+drift,y,Math.min(y-3,117+seed%43),seed%3===0]);
-        if(w>290)rooted([treeName,x+drift+(seed%2?68:-69),y,72+seed%26,seed%3!==0]);
-      }
-      c.restore();
+
+    const clearStep=(x,y,pad)=>!stairs.some(pair=>{
+      const [u,a,b]=Array.isArray(pair[0])?[pair[0][0],pair[0][1],pair[1][1]]:pair;
+      return Math.abs(u-x)<pad && (Math.abs(y-a)<4||Math.abs(y-b)<4);
+    });
+    // A layer-six silhouette is only an extension of a layered group.
+    // Require both a layer-five tree/rock and a layer-four structure or prop.
+    c.save();c.globalAlpha*=.22;
+    for(const {left,right,y} of terrain){
+      if(right-left<215)continue;
+      const here=([,x,base])=>base===y&&x>=left&&x<=right;
+      const rearItem=trees.find(it=>here(it)&&[...buildings,...decor].some(mid=>
+        here(mid)&&Math.abs(it[1]-mid[1])<158));
+      if(!rearItem||rearItem[3]>=178)continue;
+      const anchor=rearItem[1],sign=anchor<(left+right)/2?1:-1;
+      const x=anchor+sign*37;
+      if(!clearStep(x,y,68))continue;
+      const drift=Math.max(-5,Math.min(5,(view.x+view.w/2-x)*.025));
+      // Distant crowns carry no spare lamps, moons or tassels.
+      const distant=dir==='grove'?8:snow?3:lava?2:1;
+      garden.tree(c,x+drift,y,Math.min(y-3,150,rearItem[3]+23),distant,time,sign<0);
     }
+    c.restore();
     {
       for(const it of trees)rooted(it);
       if(!lava&&!snow)for(const [name,x,y] of buildings){
         if(!seen(x-235,x+235,y-135,y+5))continue;
-        if(name==='portal')garden.plant(c,x-144,y,99,season,time,2);
+        if(name==='portal'&&!trees.some(([,u,v])=>v===y&&Math.abs(u-(x-144))<94))garden.plant(c,x-144,y,99,season,time,2);
         if(name==='gate'&&dir==='grove')garden.plant(c,x+164,y,91,season,time,2);
         if(name==='gate'&&sect)garden.plant(c,x-186,y,106,season,time,2);
       }
@@ -624,18 +634,29 @@ window.CourtRegions=(()=>{
     }
     // 人物及可采集物由原来的游戏循环绘制，靠外两层等角色绘制完再落笔。
     fronts.set(c,()=>{
-      for(const {left,right,y} of terrain){
-        const seed=Math.round(left*3+y),x=seed%2?left+28:right-28;
-        if(!seen(left-15,right+15,y-32,y+5))continue;
-        if(lava||snow){
-          prop(['rock',x,y,22+seed%8,seed%3===0]);
-          if(seed%3===1)prop(['lamp',x+24,y,23]);
-        }else{
-          garden.tuft(c,x,y,15+seed%7,season,time,seed);
-          garden.plant(c,x+(seed%2?19:-19),y,11+seed%6,season,time,seed%2);
-          if(sect&&seed%3===0)prop(['lamp',x,y,24]);
+      // Two passes keep the short grass in front of low plants and rocks.
+      c.save();c.imageSmoothingEnabled=false;
+      for(let layer=2;layer>=1;layer--)for(const {left,right,y} of terrain){
+        const w=right-left,seed=Math.round(left*3+y);
+        if(w<55||!seen(left-15,right+15,y-34,y+5))continue;
+        const count=w<150?1:w>=390?3:2;
+        for(let i=0;i<count;i++){
+          let x=count===1?Math.round((left+right)/2):i===0?left+27:i===1?right-27:Math.round(left+w*(.4+seed%19/100));
+          const dirIn=x<(left+right)/2?1:-1,k=seed+i*17;
+          if(!clearStep(x,y,39))x+=dirIn*37;
+          if(x<left+15||x>right-15||!clearStep(x,y,35)||buildings.some(([,cx,cy])=>cy===y&&Math.abs(cx-x)<64))continue;
+          if(layer===2){
+            if(lava||snow)prop(['rock',x,y,16+k%10,k%3===0]);
+            else garden.tuft(c,x,y,14+k%10,season,time,k);
+          }else{
+            const foot=x+dirIn*(10+k%8);
+            if(!clearStep(foot,y,25))continue;
+            if(lava)prop(['rock',foot,y,9+k%6,k%2===0]);
+            else garden.plant(c,foot,y,10+k%6,season,time,k%2);
+          }
         }
       }
+      c.restore();
 
       for(const [,x,y] of rails){
         if(!bridges.some(s=>s.y===y&&s.left<x+27&&x-27<s.right))balustrade(c,x-26,x+26,y,dir);

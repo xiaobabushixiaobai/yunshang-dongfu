@@ -1,0 +1,37 @@
+#openingStory,#manualStudy{color:#263e3a;border:1px solid #ac976e;background:#faf3df;border-radius:9px;font-family:GameUI,"Microsoft YaHei",sans-serif}
+#openingStory{box-sizing:border-box;position:fixed;inset:auto 0 calc(50% - 45cqh);width:min(820px,94cqw);max-height:90cqh;padding:0;box-shadow:0 5px 24px #273d3e66}
+#openingStory::backdrop{background:linear-gradient(transparent 55%,#192e3229)}
+#openingStory.travelling{opacity:0;pointer-events:none}
+#openingStory.travelling::backdrop{background:transparent}
+body.guided-tour #manaPanel,body.guided-tour #hud,body.guided-tour #battleHud,body.guided-tour #farmHint,body.guided-tour #playNav,body.guided-tour #rightTop,body.guided-tour #quickBar{visibility:hidden}
+#openingStory.comic{inset:0;margin:auto;width:min(960px,94cqw,106cqh);background:#000;color:#eee5cf;border:0;border-radius:0;box-shadow:none;cursor:pointer}
+#openingStory.comic::backdrop{background:#000}
+#openingStory.comic h2{color:#f5e8c7}
+#openingStory.comic blockquote{color:#d5c4a6}
+#openingStory article{overflow:auto;max-height:88cqh}
+#openingStory .opening-art{display:block;width:100%;aspect-ratio:3/2;object-fit:cover}
+#openingStory section{display:flex;align-items:center;gap:18px;padding:18px 22px;flex-wrap:wrap}
+#openingStory .opening-copy{flex:1 1 220px}
+#openingStory .opening-face{width:clamp(48px,8cqw,85px);height:86px;object-fit:contain}
+#openingStory h2,#openingStory p,#openingStory blockquote{margin:0}
+#openingStory h2{font:700 1.12rem/1.4 serif;color:#375f54;margin-bottom:5px}
+#openingStory p,#openingStory blockquote{font-size:clamp(14px,1.7cqw,17px);line-height:1.65}
+#openingStory blockquote{color:#795631}
+#openingStory nav{display:flex;gap:8px;align-items:center;margin-left:auto}
+#openingStory:not(.comic){width:min(1100px,95cqw);cursor:pointer}
+#openingStory:not(.comic) section{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:clamp(12px,3cqw,42px);padding:clamp(14px,2.2cqw,30px)}
+#openingStory:not(.comic) p{font-size:clamp(16px,2cqw,22px);line-height:1.75}
+#openingStory .opening-speaker{text-align:center}
+#openingStory:not(.comic) .opening-face{display:block;width:clamp(64px,14cqw,150px);height:clamp(80px,18cqh,168px);object-fit:contain}
+#openingStory .opening-topic:not(:empty){display:block;margin-bottom:.55em;color:#586b59}
+#openingStory.comic .opening-speaker{order:-1;flex-basis:100%;text-align:left}
+#openingStory.comic section{row-gap:2px}
+#openingStory article:focus{outline:none}
+#openingStory button,#manualStudy button{padding:7px 13px;border-radius:4px;cursor:pointer;border:1px solid #aa976c;background:#f9f1d7;color:#344d44}
+#openingStory [data-next]{background:#31574e;color:#fff3cf}
+#openingStory [hidden]{display:none}
+#manualStudy{position:fixed;inset:auto 0 calc(50% - 32cqh);padding:10px 18px;box-shadow:0 3px 12px #304e4e55}
+#manualStudy[open]{display:flex;gap:12px;align-items:center}
+#manualStudy::backdrop{background:transparent}
+#manualStudy progress{width:clamp(76px,18cqw,176px);accent-color:#4b826f}
+@container game (max-height:560px){#openingStory.comic .opening-art{max-height:48cqh;object-fit:contain}#openingStory section{padding:8px 14px;gap:8px}}

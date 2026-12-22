@@ -115,7 +115,7 @@
       c.fillStyle=mist;c.fillRect(x,archY,w,bounds.h-archY);
     }
   }
-  const {prepare,paint}=DongfuValley.scenery({dir:'moon',sky:'moon',ledges:'ledges',decor:'ruins',
+  const {prepare,paint}=DongfuValley.scenery({stairs,dir:'moon',sky:'moon',ledges:'ledges',decor:'ruins',
     depth:'depth',bounds,stone,trim,slabs,props,backdrop});
   window.DongfuRegionTerrain.wildMoon={
     name:'月铃涧',bounds,walks,stairs,gate,exit,baseId:207000,grade:2,

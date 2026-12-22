@@ -13,6 +13,20 @@ window.DongfuSeasonGarden=(()=>{
   const plants=load('foliage'),seasons=load('seasons'),edges=load('edges');
   const ready=im=>im.complete&&im.naturalWidth;
   const trims=[[122,105,204],[374,128,443],[623,92,686],[850,100,882]];
+  const crowns=load('trees');
+  const treeFrames=[[2,2,526,360],[532,2,526,354],[1062,2,526,354],[1592,2,526,352],[2122,2,526,370],[2,394,526,385],[532,394,474,388],[1062,394,526,350],[1592,394,455,388],[2122,394,406,388]];
+  function tree(c,x,y,h,id,time,flip){
+    if(!ready(crowns))return;
+    const [u,v,w0,h0]=treeFrames[id],w=h*w0/h0;
+    c.save();c.imageSmoothingEnabled=false;
+    c.translate(Math.round(x),y+.5);
+    if(flip)c.scale(-1,1);
+    // The foot stays on the ledge as the crown moves.
+    const amount=id>=8?.033:.013;
+    c.transform(1,0,-breeze(x,y,time)*amount,1,0,0);
+    c.drawImage(crowns,u,v,w0,h0,-w/2,-h,w,h);
+    c.restore();
+  }
   const shrubs=[
     [[12,120,384,198],[397,40,422,279],[820,7,431,309]],
     [[2,396,386,216],[395,328,414,283],[810,328,442,285]],
@@ -31,14 +45,14 @@ window.DongfuSeasonGarden=(()=>{
   function sprig(c,image,[sx,sy,sw,sh],x,y,h,angle,flip=false){
     if(!ready(image))return;
     const w=h*sw/sh;
-    c.save();c.translate(x,y+.6);if(angle)c.rotate(angle);
+    c.save();c.imageSmoothingEnabled=false;c.translate(x,y+.6);if(angle)c.rotate(angle);
     if(flip)c.scale(-1,1);
     c.drawImage(image,sx,sy,sw,sh,-w/2,-h,w,h);
     c.restore();
   }
   function plant(c,x,y,h,season,time,kind=0){
     const wind=breeze(x,y,time);
-    if(kind===2)h*=.89;
+    if(kind===2)return tree(c,x,y,h*.89,season,time,x%5>2);
     sprig(c,seasons,shrubs[season][kind],x,y,h,kind===1?0:wind*(kind===2?.031:.036),x%5>2);
   }
   function tuft(c,x,y,h,season,time,variant){
@@ -138,5 +152,5 @@ window.DongfuSeasonGarden=(()=>{
     }
     c.restore();
   }
-  return {breeze,plant,tuft,crown,border,snowcap,court};
+  return {tree,crowns,breeze,plant,tuft,crown,border,snowcap,court};
 })();

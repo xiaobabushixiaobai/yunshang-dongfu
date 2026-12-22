@@ -76,13 +76,7 @@
     rock:[0,622,704,620,1207],lamp:[710,620,544,607,1208]};
   function backdrop(c,{x,y,w,h},dx,dy,layer,prop){
     c.save();
-    // Leave the middle of the play area open. A pair of bamboo shoots frames each bank.
-    c.globalAlpha=.17;
-    const span=bounds.w-.28*dx;
-    for(const [u,height] of [[.04,634],[.13,468],[.81,475],[.94,615]]){
-      prop(['tall',x*.28+u*span,1110+.12*(y-dy),height,u>.5]);
-    }
-    c.globalAlpha=1;
+    // Distant bamboo belongs to the same support as near scenery.
     const fog=c.createLinearGradient(0,480,0,bounds.h);
     fog.addColorStop(0,'rgba(212,244,209,0)');
     fog.addColorStop(.7,'rgba(79,150,129,.23)');
@@ -90,7 +84,7 @@
     c.fillStyle=fog;c.fillRect(x,y,w,h);
     c.restore();
   }
-  const scene=DongfuValley.scenery({dir:'grove',sky:'forest',ledges:'terraces',decor:'props',
+  const scene=DongfuValley.scenery({stairs,dir:'grove',sky:'forest',ledges:'terraces',decor:'props',
     bounds,stone,trim,slabs,props,backdrop});
   const previous=DongfuRegionTerrain.wild2;
   // Replace stock paths while retaining any editor additions. A wholly

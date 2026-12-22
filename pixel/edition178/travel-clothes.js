@@ -84,7 +84,7 @@ window.DongfuAttire=(()=>{
       if(p[k+3]<50||r<108||g<97||r-b>88||g-b>52)continue;
       if(hand&&(left+i-hand[0])**2+(top+j-hand[1])**2<81)continue;
     // Skew around the embroidered hem as the coat lifts, without shifting the cel.
-    const tx=i-(left+i)%3+1,ty=j-(top+j)%3+1;
+    const tx=Math.floor((left+i)/2.5)*2.5+1-left,ty=Math.floor((top+j)/2.5)*2.5+1-top;
     const u=(tx+(ty-.7*ch)*tilt)/cw,v=(ty-(tx-.42*cw)*tilt)/ch;
     if(u<0||u>=1||v<0||v>=1)continue;
     const idx=4*(Math.floor(25+v*164)*224+Math.floor(55+u*114));

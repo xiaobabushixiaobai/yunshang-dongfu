@@ -246,7 +246,7 @@ window.DongfuWildSpirits=(()=>{
     else if(!kind.boss&&frame>=14&&frame<=17)face=-n.lastHitFace||face;
     else if(strike&&frame>=10&&frame<=13)face=strike.face;
     if(n.spawnAt!==undefined&&n.state==='ready')alpha*=Math.min(1,Math.max(0,now-n.spawnAt)/250);
-    c.save();c.globalAlpha*=alpha;c.imageSmoothingEnabled=true;
+    c.save();c.globalAlpha*=alpha;c.imageSmoothingEnabled=false;
     c.translate(x,feet);c.scale(face,1);
     if(!kind.boss&&!kind.altitude){
       const contact=moving?.5+.5*Math.cos(col*4*Math.PI/motionFrames):1;

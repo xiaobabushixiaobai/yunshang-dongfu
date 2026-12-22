@@ -19,6 +19,7 @@ window.DongfuReady = (async () => {
   const localFile = base.protocol === 'file:';
   const cacheName = 'dongfu-2d-assets-v1:' + base.pathname;
   const temporaryMedia = new Map();
+  const siblingBase=new URL("watercolor/",base);
   let persistent = false;
   function display(done,total,bytes,size) {
     progress.max = Math.max(1,size);
@@ -117,6 +118,11 @@ window.DongfuReady = (async () => {
         persistent = false;
       }
     }
+    let peer;
+    if(cache)try{
+      const key='dongfu-2d-assets-v1:'+siblingBase.pathname;
+      if(await caches.has(key))peer=await caches.open(key);
+    }catch{}
     const known = new Set(cache ? (await cache.keys()).map(request => request.url) : []);
     let next = 0, done = 0, bytes = 0, failure, lastDisplay = -Infinity;
     const waiting = [];
@@ -195,7 +201,14 @@ window.DongfuReady = (async () => {
       if (localFile) return readLocalMedia(url);
       const download = new URL(url);
       download.searchParams.set('__prepare',revision);
-      const blob = await downloadAsset(download,name,row[1]);
+      let blob;
+      if(peer)try{
+        const other=new URL(name,siblingBase);
+        other.searchParams.set('__revision',revision);
+        const stored=await peer.match(other);
+        if(stored?.ok)blob=await stored.blob();
+      }catch{}
+      if(!blob||blob.size!==row[1])blob=await downloadAsset(download,name,row[1]);
       if (cache) {
         try { await cache.put(key,new Response(blob)); return; }
         catch (error) {

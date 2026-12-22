@@ -1,0 +1,44 @@
+
+body.side-garden-open #sideGarden{padding-bottom:var(--hotbar-space)}
+
+:is(#guildService,#spellDetails,#gardenRoomChooser,#estateMap,#realmCelebration){
+  box-sizing:border-box;max-width:calc(100cqw - 24px);max-height:calc(100cqh - 24px);overflow:auto;
+  border:1px solid #879479;border-radius:10px;background:#fbf4e3;color:#263b33;
+  padding:clamp(14px,2.6cqw,24px);box-shadow:0 16px 48px #14251d66}
+:is(#guildService,#spellDetails,#gardenRoomChooser,#estateMap,#realmCelebration)::backdrop{background:#192f27a6}
+:is(#guildService,#spellDetails,#estateMap) > :is(header,form){
+  display:flex;align-items:center;justify-content:space-between;gap:14px;
+  padding-bottom:10px;margin-bottom:10px;border-bottom:1px solid #c5c4aa}
+:is(#guildService,#spellDetails,#estateMap,#gardenRoomChooser) h2{
+  margin:0;line-height:1.28;color:#2a4136;font-size:clamp(18px,3cqw,24px)}
+:is(#sectDialogue,#guildService,#spellDetails,#gardenRoomChooser,#estateMap,#realmCelebration) button:focus-visible,
+:is(#guildService,#spellDetails,#gardenRoomChooser,#estateMap) button{min-height:35px}
+html body #sectDialogue{max-height:calc(100cqh - 24px);width:min(94cqw,760px);
+  background:#f8f1dc;border-color:#8d987e;color:#243c32;padding-top:20px}
+#sectDialogue #sectDialogueClose{position:absolute;top:12px;right:12px;min-height:34px;float:none}
+#sectDialogue .guild-conversation{padding-right:66px;align-items:center}
+#sectDialogue #sectRole{font-size:13px;color:#566b59}
+#sectDialogue #sectLine{margin:.55em 0;overflow-wrap:anywhere}
+#sectDialogue #guildRows .guild-row{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:8px 14px;padding:9px 3px}
+#sectDialogue #guildRows .guild-row button{float:none;min-width:68px;white-space:nowrap}
+#sectDialogue #guildBalance{color:#624b29;font-weight:700}
+#guildServiceChoices,#guildServiceDetail{border:1px solid #d3c4a5;background:#f4ead2;padding:9px}
+#guildServiceDetail{font-size:15px;overflow-wrap:anywhere}
+#guildServiceDetail h3{font-size:18px}
+#guildServiceDetail .btn{margin-top:4px}
+#guildServicePages{padding-top:6px}
+#spellDetails p{font-size:15px;line-height:1.55}
+#spellDetailsSource{background:#eee8d1;padding:8px;border-radius:5px}
+#gardenRoomChooser h2{margin-bottom:12px}
+#travelPanel .travel-book{background:#f7efda;border-color:#8d987d;box-shadow:0 16px 48px #14251d66}
+#travelTitle{color:#294438}
+#travelFrom{color:#4b6356}
+#travelClose{min-height:35px;color:#f8f1df;background:#385346;border-color:#667e68}
+@container game (max-width:580px){
+  #sectDialogue .guild-conversation{min-height:90px;padding-right:0;padding-top:38px;gap:10px}
+  #sectDialogue .guild-conversation #sectPortrait:not([hidden]){width:65px}
+  #sectDialogue #sectName{font-size:20px}
+  #sectDialogue #sectLine{font-size:14px}
+  #guildService .guild-service-body{grid-template-columns:minmax(0,1fr);gap:8px}
+  #guildService .guild-service-option{min-height:34px}
+}

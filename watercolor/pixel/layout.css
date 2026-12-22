@@ -1,0 +1,127 @@
+/* Shared HUD layout, before the warm autumn theme overrides. */
+:root {
+  --bg:#161126;
+  --panel:#351c36;
+  --jade-surface:#351c36;
+  --line:#8c5367;
+  --text:#fff0ce;
+  --muted:#dfc3bd;
+  --accent:#ffd289;
+  --accent2:#ffc36c;
+  --danger:#ff9b90;
+  --shadow:0 7px 18px #170c2999;
+  --paper-night:linear-gradient(130deg,#432340,#291931 72%,#342034);
+  --paper-edge:inset 0 0 0 2px #2c172e,inset 0 0 0 3px #8f5462,0 4px 0 #1c1226aa,0 7px 18px #130b2390;
+}
+html,body {background:var(--bg);color:var(--text)}
+canvas#game {background:#221a38}
+.panel,.ui9,#rightTop,#timeClock,#minimapWrap,#bagPanel .bag-tip,
+#farmPanel,#alchemyPanel,#forgePanel,#heroPanel,#bigMapPanel,#farmHint,#toast {
+  color:var(--text);
+  background:var(--paper-night) !important;
+  border:1px solid #bd8277 !important;
+  border-radius:8px !important;
+  box-shadow:var(--paper-edge) !important;
+}
+.nine,.bag-deco {display:none !important}
+#editorPanel #inspector,#editorPanel #scenePanel {
+  background:transparent !important; border:0 !important; box-shadow:none !important;
+}
+#timeClock {background:transparent !important;border:0 !important;box-shadow:none !important;padding:0;gap:8px}
+#rightTop {padding:8px 12px;gap:4px}
+#timeClock .clock-face {width:58px;height:66px;flex-basis:58px;clip-path:none; background:none;box-shadow:none;border:0}
+#timeClock .clock-art {inset:0;width:100%;height:100%;object-fit:fill;image-rendering:auto}
+#timeClock #clockNeedle {top:14%;bottom:5%}
+#timeClock #clockNeedle i {top:14%;height:36%;width:2px;left:calc(50% - 1px);background:#6c2946;box-shadow:1px 0 #ffdf96}
+#timeClock .clock-center {top:54.5%;background:#622440;box-shadow:0 0 0 1px #ffe6ab;border-radius:50%}
+#timeClock .clock-text {font-size:11px;color:var(--muted);gap:2px}
+#timeClock .clock-text b {font-size:13px;color:var(--accent)}
+#timeClock #buildTag {font-size:9px;color:#f1c4a7}
+#manaPanel {min-width:0;width:min(360px,53cqw);padding:8px 14px}
+.mana-head {margin-bottom:0;gap:8px}
+.mana-head b {font-size:19px}.mana-head span {font-size:15px}
+.mana-head b,.mana-head span,.farm-stat,.alc-stat,.realm-head,.bag-tip-name {color:var(--accent)}
+.mana-big {
+  position:relative;width:100%;height:39px;border:0;background:transparent none center/100% 100% no-repeat;overflow:visible;
+}
+.paper-meter {position:absolute;left:14.2%;right:5.6%;top:49%;bottom:30%;border-radius:9px;overflow:hidden;background:#4e263d}
+.paper-meter #manaBigFill,.realm-bar > i,.skill-bar > i,#manaPanel .mana-bar > i {
+  height:100%;background:linear-gradient(90deg,#df7340,#ffbc58 60%,#ffe499);
+}
+.mana-sub {font-size:11px;margin-top:0;color:var(--muted)}
+#quickBar {padding:5px 7px;gap:4px;background:var(--paper-night) !important;border:1px solid #a06a76 !important;border-radius:8px !important;box-shadow:var(--paper-edge) !important}
+#quickBar::before {display:none}
+.qslot,#bagPanel .bag-slot {
+  background:transparent url(ui/slot.webp) center/100% 100% no-repeat;
+  border:0;box-shadow:none;border-radius:7px;
+}
+#quickBar .qnum {top:13%;left:17%;color:#592b3e;font-weight:bold;font-size:9px}
+.qslot .qgem.icon {width:62%;height:62%}
+.qslot.empty .qgem {visibility:hidden}
+#bagPanel .qty,.qslot .qqty {background:#351c33;color:#ffe8a6;border-radius:3px;padding:1px 3px;text-shadow:none}
+.qslot.dragover,#bagPanel .bag-slot.selected,#bagPanel .bag-slot:hover,.qslot:hover {background:transparent url(ui/slot.webp) center/100% 100% no-repeat;box-shadow:0 0 0 2px #ffcf73;filter:brightness(1.1)}
+#bagPanel {
+  width:min(760px,98cqw,127cqh) !important;aspect-ratio:1.52;height:auto !important;
+  border:0 !important;box-shadow:none !important;background:transparent none center/100% 100% no-repeat !important;
+  filter:drop-shadow(0 8px 14px #130a2280);
+}
+#bagPanel .bag-title {left:26%;top:33%;color:#62243c;text-shadow:none;line-height:1.2;font-size:clamp(16px,3cqw,23px)}
+#bagPanel .bag-grid {left:17%;top:40%;width:66%;height:auto;aspect-ratio:8/3;gap:0}
+#bagPanel .bag-slot {margin:1.5px}
+#bagPanel .bag-slot.empty {opacity:.56}
+#bagPanel .bag-slot .gem.icon {width:68%}
+#bagPanel .bag-count,#bagPanel .bag-summary {top:auto;bottom:18%;border:0!important;box-shadow:none!important;background:transparent!important;color:#532737;padding:0;min-height:0;height:auto;line-height:1.15}
+#bagPanel .bag-count {left:21%;width:21%;font-size:clamp(9px,1.9cqw,13px)}
+#bagPanel .bag-summary {right:21%;width:42%;font-size:clamp(9px,1.8cqw,12px)}
+#bagPanel .bag-close {top:31%;right:17%;width:24px;height:24px;border-radius:50%;background:#633044;color:#fff0b7;border:1px solid #8e4b54;box-shadow:none}
+#bagPages {top:30%;gap:4px;color:#522838;font-weight:bold}
+#bagPages .btn {width:24px;height:24px;padding:0;border:0;box-shadow:none;font-size:0;background:transparent center/contain no-repeat}
+#bagPages #bagPrevious {background-image:none}
+#bagPages #bagNext {background-image:none}
+#bagPanel #bagTip {filter:drop-shadow(0 4px 8px #190f2970)}
+.btn,.alc-btn,.farm-tool,.set-tab,.ed-tab,.tab,.keycap,.forge-chip,.farm-plant {
+  color:var(--text);background:#503049;border:1px solid #9b6970;
+  border-radius:5px;box-shadow:inset 0 1px #81516a,0 2px #231729;
+}
+.btn:hover,.btn.on,.alc-btn:hover:not(:disabled),.farm-tool:hover:not(:disabled),.farm-tool.on,.ed-tab.on,.set-tab.on,.tab.on,.forge-chip.on,.keycap:hover:not(:disabled) {
+  color:#ffedbb;background:#743a49;border-color:#ffbd71;box-shadow:inset 0 1px #b17571,0 2px #241627;
+}
+.alc-btn,.hero-realm .realm-btn {background:transparent url(ui/button.webp) center/100% 100% no-repeat;color:#57223b;border:0;box-shadow:none;min-height:38px;padding:8px 16px 4px}
+.alc-btn:hover:not(:disabled) {background:transparent url(ui/button.webp) center/100% 100% no-repeat;color:#48172b;box-shadow:none;filter:brightness(1.12)}
+#btnSettings {width:29px;height:29px;border-radius:50%}
+.keycap,.keycap.wait,.link-chip,.cfg-info,.bgcell.on,.ov-head b,.alc-head b,.bm-head b,#editorPanel > h3 {color:var(--accent)}
+.alc-card,.skill-row,.hero-realm,.farm-tools,.hero-stat div,.cal-cell,.forge-chip,.farm-plant,#farmPanel .farm-plant {
+  background:#44283f;border-color:#895462;color:var(--text);
+}
+.alc-card {padding:14px 14px 12px;border:1px solid #a16c68;box-shadow:inset 0 0 0 3px #342037,0 4px #1d142d80}
+.alc-name,.alc-out {color:#ffe2a9}.alc-cost {color:#e8cabb}
+#farmPanel,#forgePanel,#alchemyPanel,#heroPanel,#bigMapPanel {
+  background:radial-gradient(ellipse at 50% 46%,#512d47,#261a33 70%,#1b162c) !important;
+}
+#farmPanel .farm-plot {border:1px solid #855a62;border-radius:4px;box-shadow:inset 0 -3px #291a3055;image-rendering:auto}
+#farmPanel .wild,.farm-legend .wild {background:#47364c;border-color:#6c5368}
+#farmPanel .tilled,.farm-legend .tilled {background:#815143;border-color:#ab7153}
+#farmPanel .watered,.farm-legend .watered {background:#51446b;border-color:#9377ad}
+#farmPanel .planted {background-color:#6b484d}
+#farmPanel .ripe,.farm-legend .ripe {background-color:#8a5746;border-color:#ffcd7e}
+#farmPanel .planted::after {background:linear-gradient(90deg,#f5ad64 var(--growth),#3e2038 var(--growth))}
+#farmPanel .ripe::after {background:#ffe39c}
+#farmFeedback {color:#ffdda1}
+.farm-legend i {border-color:#b98278}.cal-cell.now {box-shadow:inset 0 0 0 2px #de9781}
+input[type=number],input[type=text],textarea,select,.cfg-info,#pausePanel .p-info,.sprite-item,.bgcell {background:#2a1c32;border-color:#79495e}
+input[type=checkbox],input[type=range] {accent-color:#e6a266}
+.worldbg-box,.link-box,.bgcell.set {border-color:#936177}
+#minimapWrap {border-radius:50% !important}
+canvas#minimap {border:3px solid #bb8472;background:#261b34}
+#bigMap {border-color:#ad7a75;background:#22192d}
+#toast.level-warning {background:#412038 !important;color:#ffde8b !important}
+#errBadge:not(.haserr) {background:#482c47;color:#ffdcab}
+#errPanel {background:#301e34;border-color:#976476;color:#fff1d3}
+@container game (max-width:560px) {
+  #bagPanel .bag-grid {top:42%}
+  #bagPanel .bag-close {width:20px;height:20px;font-size:12px}
+  #bagPages .btn {width:20px;height:20px}
+  #bagPanel .bag-slot {margin:0}
+  #bagPanel .bag-count,#bagPanel .bag-summary {bottom:17%}
+}
+

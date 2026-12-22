@@ -115,7 +115,7 @@ window.DongfuSectRidge=previous=>{
     mist.addColorStop(1,'rgba(60,96,152,.31)');
     c.fillStyle=mist;c.fillRect(x,y,w,h);
   }
-  const scene=DongfuValley.scenery({dir:'tianlan',distant:['festival'],sky:'peaks',ledges:'clouds',decor:'halls',
+  const scene=DongfuValley.scenery({stairs,dir:'tianlan',distant:['festival'],sky:'peaks',ledges:'clouds',decor:'halls',
     depth:'courts',bounds,stone,trim,slabs,props:decor,backdrop});
   return {bounds,gate,passages,walks,stairs,cloudStairs:stairs,platforms,buildings,...scene};
 };

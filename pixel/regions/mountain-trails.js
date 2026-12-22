@@ -19,7 +19,7 @@
     for(const point of [gate,exit]){
       props.push([point===exit?'trialGate':'gate',point.x,point.y,132],['lamp',point.x-96,point.y,45],['lamp',point.x+96,point.y,46]);
     }
-    const scene=DongfuValley.scenery({dir,sky:'sky',ledges:'ledges',decor:'props',bounds,
+    const scene=DongfuValley.scenery({stairs,dir,sky:'sky',ledges:'ledges',decor:'props',bounds,
       stone,trim,slabs,props,backdrop(){}});
     DongfuRegionTerrain[id]={name,description,bounds,walks,stairs,gate,exit,baseId,grade,decks,spiritSites,
       portal:{name:name+' · 山门',width:114,height:106,rise:0,color:dir==='lava'?'#ffc580':'#daffff'},...scene};
