@@ -323,16 +323,11 @@ window.AutumnIsles=(()=>{
     sprite(c,key,Math.round(x-w/2),y-h+1,w,h,flip);
   }
   // Warm pixels in the lamp's window, with a soft falloff outside the casing.
-  const glow=document.createElement('canvas');glow.width=glow.height=64;
-  const gc=glow.getContext('2d'),g=gc.createRadialGradient(32,32,0,32,32,32);
-  g.addColorStop(0,'#ffffe4');g.addColorStop(.16,'#ffedaab0');g.addColorStop(.44,'#ffa63560');
-  g.addColorStop(1,'#ff761000');gc.fillStyle=g;gc.fillRect(0,0,64,64);
   function lamp(c,x,y,h,t,pillar){
     const key=pillar?'pillar':'lamp',im=pixels.get(key);
-    stand(c,key,x,y,Math.round(h*im.width/im.height),h);
-    const r=h*(.45+.04*Math.sin(x+t*3.7));
-    c.save();c.globalCompositeOperation='screen';c.globalAlpha*=.51+.10*Math.sin(x+t*3);
-    c.drawImage(glow,x-r,y-h*(pillar?.704:.644)-r,r*2,r*2);c.restore();
+    const w=snap(h*im.width/im.height);
+    DongfuEstateLife.facade(c,im,snap(x-w/2),y-h+1,w,h);
+    DongfuSectLife.halo(c,x,y+1-h*(pillar?.704:.644),h*.24,.66+.10*Math.sin(x+t*3));
   }
   function water(c,x,y,w,h,t){
     // Bent ribbons, broad azure shadow bands and broken whitewater.
@@ -456,10 +451,10 @@ window.AutumnIsles=(()=>{
     const im=stonework(b-a,bridge,stream==null?undefined:stream-a);
     c.drawImage(im,a-5,y-24,im.width/2,im.height/2);
   }
-  function bridge(c,x,y,end,wind){
+  function bridge(c,x,y,end){
     rail(c,x,end,y,true);
-    drawBank(c,x,y,1,wind);
-    drawBank(c,end,y,-1,wind);
+    pierFoot(c,x,y);
+    pierFoot(c,end,y);
   }
 
   // The original 1:1 cutouts are the coverage map. Pick hard colour bands
@@ -638,64 +633,38 @@ window.AutumnIsles=(()=>{
     edges.set(id,strip);
     return strip;
   }
-  // The outer half of each pier sits inside a rock shoulder. Paint it
-  // after the rail so the moss reaches across the footing and hides its seam.
-  const banks=new Map();
-  function drawBank(c,x,y,dir,wind){
-    const key=y*2048+x;
-    let bank=banks.get(key);
-    if(!bank){
-      const rand=seedFor(x,y),tufts=[];
-      const im=tile(54,headroom+44,(box,band,rows)=>{
-        const rock=['#393a62','#484875','#605987','#776e9c','#9482aa','#b7a1af'];
-        const base=headroom;
-        // From land on the left to the underside of the deck on the right.
-        const tip=rand(7,14),deep=rand(26,35),toe=rand(34,42);
-        for(let i=0;i<toe;i++){
-          const u=i<tip?1-i/tip:(i-tip)/(toe-tip);
-          const contour=i<tip?u*u*(deep-14):(1-Math.cos(Math.PI*u))*.5*(deep-17);
-          const foot=Math.round(deep-contour+Math.sin(i*.56));
-          const top=Math.round(3+14*Math.min(1,(i/toe)*1.43)+1.2*Math.sin(i*.34));
-          box(i,base+top,1,foot-top,rock[0]);
-          box(i,base+top,1,foot-top-2,rock[i<tip?1:2]);
-          if(i>tip&&i<toe-5)box(i,base+top,1,Math.round((foot-top)*.65),rock[3]);
-        }
-        // Stepped faces, with a single lit lip per exposed stone.
-        function stone(a,b,w,h){
-          for(let j=0;j<h;j++){
-            const m=Math.abs(j/h-.48),cut=Math.floor(m*m*w*.97);
-            const left=a+cut+Math.floor(j*.24),size=w-2*cut;
-            box(left,base+b+j,size,1,rock[j<h*.3?4:j<h*.7?3:1]);
-            if(j<h-1)box(left+size-2,base+b+j,2,1,rock[2]);
-            if(j===0)box(left,base+b,size-1,1,rock[5]);
-          }
-        }
-        stone(11,rand(5,8),rand(12,16),13);
-        stone(22,rand(12,14),rand(8,12),8);
-        const length=rand(33,44),first=rand(5,12),second=rand(16,23);
-        const strand=rand(16,23);
-        for(let i=0;i<length;i++){
-          const drop=Math.max(0,strand-Math.abs(i-first)*2.6,12-Math.abs(i-second)*2,5-Math.abs(i-length+7)*2);
-          const bottom=Math.round(2+6*(1-i/length)+drop+1.4*Math.sin(.64*i)+Math.cos(i*1.65));
-          const rim=Math.min(bottom-1,Math.round(-2+3*i/length+1.2*Math.cos(i*.32)));
-          box(i,base+rim,1,bottom-rim,grass[0]);
-          box(i,base+rim,1,bottom-rim-2,grass[1]);
-          box(i,base+rim,1,Math.round((bottom-rim)*.80),grass[3]);
-          box(i,base+rim,1,Math.round((bottom-rim)*.60),grass[4]);
-          box(i,base+rim,1,Math.min(3,bottom-rim),grass[5]);
-          if(i<second)box(i,base+rim,1,1,grass[6]);
-        }
-        growTuft(tufts,rand(8,13),base,rand(9,14),rand);
-        if(rand(0,1))growTuft(tufts,21,base+1,rand(5,8),rand);
-      });
-      bank={im,tufts};
-      banks.set(key,bank);
+  // Bracket below each end post. A lap on both sides of the joint covers
+  // the cut between the tiled deck and the gilded strip of the bank.
+  const pier=tile(40,34,(box,band,rows)=>{
+    const stone=['#54465e','#706077','#8e7784','#b39994','#d8b499','#f5d9ac'];
+    const gilt=['#8f502d','#b96d29','#e9a240','#ffda72','#fff2b4'];
+    const course=(x,y,w,tones,pal)=>band(x,y,w,tones.map(a=>pal[a]));
+    for(let i=0;i<20;i++){
+      const waist=[18,18,17,17,16,14,11,10,9,8,7,7,6,6,5,5,4,4,3,2][i];
+      box(20-waist,12+i,2*waist,1,stone[0]);
+      box(21-waist,12+i,2*waist-2,1,stone[i<5?2:1]);
+      if(i<12)box(21-waist,12+i,waist-1,1,stone[3]);
     }
-    const {im,tufts}=bank;
-    c.save();c.translate(x,y);c.scale(dir,1);
-    c.drawImage(im,-10,-headroom/gridSize,im.width/gridSize,im.height/gridSize);
-    drawTufts(c,tufts,-10,0,wind,null,dir,x,y);
-    c.restore();
+    course(0,2,40,[1,5,4,3,2,1],stone);
+    course(2,8,36,[0,3,2,1,0],gilt);
+    course(7,0,26,[1,5,4,3,3,2,1,0],stone);
+    box(9,2,2,4,stone[4]);box(29,2,2,4,stone[2]);
+    for(let side=0;side<2;side++){
+      const scroll=['..00000000..','.03333222200','034211111122','032002231012','031033310011','03102210000.','0121000110..','.01222210...','..000000....'];
+      rows(side?24:4,10,side?scroll.map(r=>r.split('').reverse().join('')):scroll,gilt);
+    }
+    // A recessed jade lozenge, echoing the central ornament on the rail.
+    rows(11,7,[
+      '.......0000.......','......034430......','.....03322330.....','....0332001230....',
+      '...033105501230...','..03310577501230..','.0331057886501230.','033105788666501230',
+      '042057886666650120','032057866666550120','021056666665550110','.0210566665550110.',
+      '..02105665550110..','...021055550110...','....0210550110....','.....02100110.....',
+      '......022110......','.......0110.......','........00........'
+    ],[...gilt,'#326067','#358c83','#76caa7','#d5f2c4']);
+  });
+  function pierFoot(c,x,y){
+    c.save();c.imageSmoothingEnabled=false;
+    c.drawImage(pier,x-10,y,20,17);c.restore();
   }
 
   // Cut at the moss seams of the five small rocks in the sect ledge.
@@ -801,6 +770,14 @@ window.AutumnIsles=(()=>{
       return parts;
     });
     const railRuns=openings.map(([a,b,y])=>[a,b,y,islands.find(([l,r,h,,,,s])=>y===h&&s>=a-17&&s<=b+17)?.[6]]);
+    // Leave a narrow tuft on the soil to either side of the stone footing.
+    const bankGrass=[];
+    for(const [a,y,b] of bridges)for(const x of [a-8,b+8]){
+      if(lamps.some(([u,v])=>v===y&&Math.abs(u-x)<9))continue;
+      const tufts=[],rand=seedFor(x,y);
+      growTuft(tufts,0,headroom,rand(10,14),rand);
+      bankGrass.push({x,y,tufts});
+    }
     function paint(c,v,clock,season,state,paintSites){
       const t=(clock||0)/1000;
       const wind=clock==null?null:t;
@@ -847,7 +824,8 @@ window.AutumnIsles=(()=>{
       const wind=breezeTimes.get(c);
       c.save();c.imageSmoothingEnabled=false;
       for(const [a,b,y,s] of railRuns)if(within(v,a-5,b+5,y-26,y+1))rail(c,a,b,y,false,s);
-      for(const [l,y,r] of bridges)if(within(v,l-18,r+18,y-30,y+24))bridge(c,l,y,r,wind);
+      for(const [l,y,r] of bridges)if(within(v,l-18,r+18,y-30,y+24))bridge(c,l,y,r);
+      for(const {x,y,tufts} of bankGrass)drawTufts(c,tufts,x,y,wind,v);
       if(v.y+v.h>983){
         for(const [key,x,w,y] of [['rock',45,163,1095],['wheat',115,101,1083],['wheat',230,90,1088],
           ['rock',511,174,1116],['wheat',606,111,1098],['wheat',696,74,1103],
@@ -859,7 +837,7 @@ window.AutumnIsles=(()=>{
     }
     return {paint,front,prepare};
   }
-  return {create,courtClouds,place};
+  return {create,courtClouds,place,pierFoot};
 })();
 
 // V105 web. A single horizontal surface per island row, vertical cloud paths only.

@@ -267,7 +267,7 @@ window.DongfuEstateLife=(()=>{
     const smooth=c.imageSmoothingEnabled;
     c.imageSmoothingEnabled=false;
     // Avoid a second raster pass on tiny minimap icons.
-    if(Math.min(cols,rows)<24){
+    if(Math.max(cols,rows)<24){
       c.drawImage(im,sx,sy,sw,sh,x,y,w,h);c.imageSmoothingEnabled=smooth;return;
     }
     let crops=facadeTiles.get(im);

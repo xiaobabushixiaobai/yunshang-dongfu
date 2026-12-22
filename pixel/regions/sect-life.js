@@ -22,57 +22,64 @@ window.DongfuSectLife=(()=>{
     }
     c.restore();
   }
+  // Nearest-sampled light and motes. The two glass tints share the same
+  // stepped silhouette. Only their intensity changes over time.
+  function stamp(w,h,paint){
+    const a=document.createElement('canvas');a.width=w;a.height=h;
+    const p=a.getContext('2d');
+    paint((x,y,l,d,tone)=>{p.fillStyle=tone;p.fillRect(x,y,l,d)});
+    return a;
+  }
+  const lights=[['#ffc5531c','#ffbf492b','#ffda7255','#fff1a291','#fffadc'],
+                ['#5fcfe515','#6ceacc31','#91f3df52','#bcfff49e','#eeffeb']].map(pal=>
+    stamp(25,25,box=>{
+      [12,9,6,4,2].forEach((r,i)=>{
+        for(let j=-r;j<=r;j++){
+          const w=Math.round(Math.sqrt(r*r-j*j));
+          box(12-w,12+j,2*w+1,1,pal[i]);
+        }
+      });
+    }));
   function halo(c,x,y,r,opacity,cool=false){
-    const g=c.createRadialGradient(x,y,0,x,y,r);
-    g.addColorStop(0,cool?'#e3f2ed':'#ffedcc');
-    g.addColorStop(.32,cool?'#91cec6':'#edb970');
-    g.addColorStop(1,cool?'#739cb800':'#cf864800');
-    c.save();c.globalAlpha*=opacity*.62;c.fillStyle=g;c.fillRect(x-r,y-r,r*2,r*2);c.restore();
+    if(r<=0||opacity<=0)return;
+    c.save();c.imageSmoothingEnabled=false;c.globalAlpha*=Math.min(1,opacity*.78);
+    c.drawImage(lights[cool?1:0],x-r,y-r,2*r,2*r);c.restore();
   }
   function smoke(c,x,y,h,t){
-    c.save();c.lineCap='round';
-    for(let i=0;i<2;i++){
-      c.beginPath();c.moveTo(x+i*6,y);
-      for(let j=1;j<=22;j++){
-        const p=j/22,u=t*2.4-8*p+i*1.4;
-        c.lineTo(x+i*6+h*p*(.18*Math.sin(u)+.24),y-p*h);
-      }
-      const fog=c.createLinearGradient(x,y,x,y-h);
-      fog.addColorStop(0,'#ffe7c1ae');fog.addColorStop(.52,'#fffdfa98');fog.addColorStop(1,'#fff7f000');
-      c.strokeStyle=fog;c.lineWidth=h*(i?.034:.07);c.stroke();
+    const step=h/22,phase=Math.floor(t*10);
+    c.save();c.fillStyle='#fff4dd';
+    for(let i=0;i<7;i++){
+      const v=(phase+4*i)%28,u=Math.round(v*(.26+.22*Math.sin(i*1.4+v*.22)));
+      const w=1+Math.floor(v/8);
+      c.globalAlpha=.46*(1-v/28);
+      c.fillRect(x+u*step,y-v*step,w*step,w*step);
+      c.fillRect(x+(u+1)*step,y-(v+1)*step,step*2,step);
     }
     c.restore();
   }
-  // Keep the original bell, brush pot and books. The only loose details are
-  // watercolor cutouts, selected in source pixels with a transparent gutter.
-  const motes=typeof Image==='undefined'?null:new Image();
-  if(motes)motes.src='pixel/regions/dew.webp';
-  const ink={leaf:[75,777,530,312],ice:[690,670,503,512],petal:[746,133,445,360]};
-  const flecks=new Map();
-  function fleck(c,kind,width){
-    if(!motes?.naturalWidth)return;
-    let tile=flecks.get(kind);
-    if(!tile){
-      const [x,y,w,h]=ink[kind];
-      tile=document.createElement('canvas');
-      tile.width=112;tile.height=Math.round(tile.width*h/w);
-      // Filter each cutout independently so tiny rotating leaves never sample
-      // another part of the atlas or change texture after the first draw.
-      const g=tile.getContext('2d');
-      g.imageSmoothingQuality='high';
-      g.drawImage(motes,x,y,w,h,0,0,tile.width,tile.height);
-      flecks.set(kind,tile);
-    }
-    const height=width*tile.height/tile.width;
-    c.drawImage(tile,-width*.5,-height*.5,width,height);
+  const flecks={};
+  for(const [key,colors,shape] of [
+    ['leaf',['#98603c','#d88232','#fbc355'],['.....11','..11221','.122210','122110.','1100...']],
+    ['petal',['#b95a53','#ff928c','#ffdbc0'],['.21.1..','122211.','1122211','.011111','...000.']],
+    ['ice',['#b3e4ff','#e1f7ff','#fffef5'],['...1...','.1.1.1.','..121..','1122211','..121..','.1.1.1.','...1...']]
+  ]){
+    flecks[key]=stamp(7,shape.length,box=>shape.forEach((line,y)=>{
+      for(let x=0;x<line.length;x++)if(line[x]!=='.')box(x,y,1,1,colors[+line[x]]);
+    }));
   }
+  function fleck(c,kind,width){
+    const tile=flecks[kind]||flecks.petal,h=width*tile.height/7;
+    c.save();c.imageSmoothingEnabled=false;
+    c.drawImage(tile,-width/2,-h/2,width,h);c.restore();
+  }
+
   function drift(c,x,y,size,t,kind,count=4){
     const hot=kind==='ember',frost=kind==='ice';
     for(let i=0;i<count;i++){
       const phase=i*2.4,p=(t*(hot?.45:.21)+.618*i)%1;
       c.save();c.translate(x+size*(.4*Math.sin(phase)+.14*Math.sin(phase+6*p)+.18*p),y+(hot?-1:1)*size*p);
       c.globalAlpha*=Math.sin(Math.PI*p)*(hot?.85:.78);
-      c.rotate(phase+p*(hot?3:4));
+      c.rotate(Math.round((phase+p*4)/tau*8)*tau/8);
       const width=size*(.064+.018*(i%3));
       if(hot)halo(c,0,0,width*.67,1);
       else fleck(c,kind,width*(frost?1.15:1));
@@ -84,14 +91,22 @@ window.DongfuSectLife=(()=>{
     halo(c,x,y-12,forge?58:45,pulse);
     drift(c,x,y,forge?53:35,t,'ember',5);
   }
-  function rings(c,x,y,rx,t){
-    for(let i=0;i<2;i++){
-      const p=(.68*t+i*.5)%1;
-      c.save();c.globalAlpha*=.8*Math.sin(p*Math.PI);c.lineWidth=rx*.045;
-      c.strokeStyle='#faf6d4';c.beginPath();c.ellipse(x,y,rx*p,rx*.18*p,0,.2,5.9);c.stroke();c.restore();
+  const ripple=stamp(48,10,box=>{
+    for(let x=0;x<48;x++){
+      const d=Math.round(4*Math.sqrt(1-((x-23.5)/24)**2));
+      if(x<14||x>20)box(x,4-d,1,1,'#a6f3df');
+      if(x<32||x>37)box(x,5+d,1,1,'#fff6c9');
     }
+  });
+  function rings(c,x,y,rx,t){
+    c.save();c.imageSmoothingEnabled=false;
+    for(let i=0;i<2;i++){
+      const v=(.68*t+i*.5)%1,r=rx*v;
+      c.globalAlpha=.8*Math.sin(v*Math.PI);c.drawImage(ripple,x-r,y-r*.2,r*2,r*.4);
+    }
+    c.restore();
   }
-  const structures=new Set('hall gate office arrays alchemy forge repair seeds beasts library tower house arena arch incense tea books'.split(' '));
+  const structures=new Set('hall gate office arrays alchemy forge repair seeds beasts library tower house arena arch incense tea books lamp censer festoon flag lotus'.split(' '));
   const hangers={
     festoon:[[123,125,181,252,5],[181,130,240,284,6],[240,135,321,309,7],[321,130,379,284,6],[379,125,437,252,5]],
     gate:[[692,162,727,252,4],[813,162,849,252,4]],
@@ -103,7 +118,7 @@ window.DongfuSectLife=(()=>{
   function draw(c,im,name,[sx,sy,sw,sh,feet],scale,x,y,time){
     const t=time*.001+x*.006+y*.013;
     const hd=im.naturalWidth/1536,pulse=.52+.17*Math.cos(t*3)+.08*Math.sin(t*5.2);
-    c.save();c.scale(scale,scale);c.translate(-sx-sw/2,-feet);
+    c.save();c.imageSmoothingEnabled=false;c.scale(scale,scale);c.translate(-sx-sw/2,-feet);
     const masonry=structures.has(name);
     if(hangers[name]){
       const art=DongfuEstateLife.articulate(im,name,hd,t,[sx,sy,sw,sh],hangers[name]);
@@ -124,8 +139,8 @@ window.DongfuSectLife=(()=>{
         // The orbit follows the front elliptic brass band of the armillary sphere.
         c.save();c.translate(256,514);c.rotate(-.4);
         for(const a of [t*1.42,t*1.42+Math.PI]){
-          c.fillStyle='#ffefac';c.strokeStyle='#b4773b';c.lineWidth=1.4;
-          c.beginPath();c.arc(74*Math.cos(a),12*Math.sin(a),5,0,tau);c.fill();c.stroke();
+          const ox=Math.round(74*Math.cos(a)),oy=Math.round(12*Math.sin(a));
+          c.fillStyle='#ebaa45';c.fillRect(ox-5,oy-3,10,6);c.fillRect(ox-3,oy-5,6,10);c.fillStyle='#fff6bb';c.fillRect(ox-2,oy-2,4,4);
         }
         c.restore();
         for(let i=0;i<3;i++){

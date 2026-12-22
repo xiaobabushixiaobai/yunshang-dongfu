@@ -421,8 +421,8 @@ window.openPasture=function(api){
       c.save();c.translate(gate.x-archWidth/2,gate.y-archHeight);
       DongfuEstateLife.draw(c,arch,'court/petArch',archWidth,archHeight,calmEstatePortals.matches?null:now);
       c.restore();
-    }else drawEstatePortal(c,gate.x,gate.y,now,true,atGate());
-    if(api.roomPortal)drawEstatePortal(c,roomGate.x,roomGate.y,now,false,atRoomGate());
+    }else drawEstatePortal(c,gate.x,gate.y,now,true,atGate(),'room');
+    if(api.roomPortal)drawEstatePortal(c,roomGate.x,roomGate.y,now,false,atRoomGate(),'room');
     c.save();c.translate(x,y);
     if(flight&&ready(sword)){c.save();c.scale(face*view.actorScale,view.actorScale);api.drawSword(c,sword);c.restore();}
     const gait=groundTravel>.01?DongfuHeroSequence.runPhase(step):undefined;

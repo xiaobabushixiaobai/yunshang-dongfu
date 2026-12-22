@@ -8,6 +8,7 @@ window.DongfuInteriorView=function(canvas,background,paper,outdoorScale,heroHeig
   image.alt='';image.draggable=false;image.src=background;
   const picture=theme.layout?theme.layout.scenery(image):image;
   canvas.replaceWith(viewport);picture.style.display="none";viewport.append(picture,canvas);
+  canvas.style.imageRendering='pixelated';
   const ctx=canvas.getContext('2d');
   let width=0,height=0,density=0,scale=0,camX=0,camY=0,offsetX=0,offsetY=0,snap=true;
   const pixelDensity=()=>Math.min(3,gameViewport.scale*(window.devicePixelRatio||1));

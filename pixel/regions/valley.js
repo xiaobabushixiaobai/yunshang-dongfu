@@ -119,6 +119,7 @@ window.DongfuValley=(()=>{
       c.drawImage(landscape,bx,by,bw,bh);
       // Waterfalls belong to the distant pixel panorama.
       if(festival)DongfuSkyLife.draw(c,view,dx,dy,festival,time);
+      if(!court)c.imageSmoothingEnabled=false;
       const alpine=dir==='snow'||dir==='lava';
       if(dir==='snow')season=3;
       if(dir==='lava')season=1;
@@ -159,9 +160,12 @@ window.DongfuValley=(()=>{
         if(time!=null&&(name==='pine'||name==='tall'||name==='plum'||name==='rock'))
           garden.crown(c,image,hd===1?trim[name]:[sx*hd,sy*hd,sw*hd,sh*hd,feet*hd],w,height,top,cx,base,name,time,flip);
         else if(time!=null&&dir==='tianlan')DongfuSectLife.draw(c,image,name,trim[name],k,cx,base,time);
-        else if(name==='gate'||name==='pillars'||dir==='tianlan'&&DongfuSectLife.structures.has(name))
+        else if(name==='lamp'||name==='gate'||name==='pillars'||dir==='tianlan'&&DongfuSectLife.structures.has(name))
           DongfuEstateLife.facade(c,image,-w/2,top,w,height,sx*hd,sy*hd,sw*hd,sh*hd);
         else c.drawImage(image,sx*hd,sy*hd,sw*hd,sh*hd,-w/2,top,w,height);
+        if(name==='lamp'&&dir!=='tianlan'&&time!=null){
+          DongfuSectLife.halo(c,0,top+height*.36,height*.19,.53+.09*Math.sin(time*.003+cx));
+        }
         if(name==='lamp'&&season===3){
           const [u,v,size]=dir==='moon'?[.16,.21,.24]:dir==='grove'?[0,.18,.58]:[0,.19,.65];
           garden.snowcap(c,w*u,top+v*height,w*size);

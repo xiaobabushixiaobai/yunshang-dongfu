@@ -508,6 +508,7 @@ window.CourtRegions=(()=>{
       const h=Math.round(Math.max(19,Math.min(66,w*im.naturalHeight/im.naturalWidth)));
       // Arches are narrower at the bridgehead. Keep the same stone or ice lip.
       c.save();
+      c.imageSmoothingEnabled=false;
       c.translate(x,y);
       if((i+left+y)%2===1){c.translate(w,0);c.scale(-1,1)}
       const depth=bridge&&dir==='tianlan'?Math.min(h,15):h;
@@ -641,6 +642,7 @@ window.CourtRegions=(()=>{
       }
       for(const {left,right,y} of bridges){
         if(right-left>16)balustrade(c,left+3,right-3,y,dir);
+        if(sect&&right-left>32){AutumnIsles.pierFoot(c,left+3,y);AutumnIsles.pierFoot(c,right-3,y);}
       }
     });
   }

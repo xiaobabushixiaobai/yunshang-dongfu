@@ -318,8 +318,8 @@ window.openDongfuGarden=api=>{
         ctx.lineTo(c.x+c.w-6,c.y+1);ctx.lineTo(c.x+c.w-3,c.y-2);ctx.stroke();ctx.restore();
       }
     }
-    drawEstatePortal(ctx,gate.x,gate.y,now,true,atGate());
-    if(api.roomPortal)drawEstatePortal(ctx,roomGate.x,roomGate.y,now,false,atRoomGate());
+    drawEstatePortal(ctx,gate.x,gate.y,now,true,atGate(),'plant');
+    if(api.roomPortal)drawEstatePortal(ctx,roomGate.x,roomGate.y,now,false,atRoomGate(),'room');
     ctx.save();ctx.translate(p.x,p.y);ctx.scale(p.face,1);
     if(p.fly&&ready(sword)){
       ctx.save();ctx.scale(view.actorScale,view.actorScale);api.drawSword(ctx,sword);ctx.restore();

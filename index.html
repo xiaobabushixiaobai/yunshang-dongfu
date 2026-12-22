@@ -10370,11 +10370,15 @@ function drawEstateArt(c,role,level,anchor,flip=false,alpha=1,scale=1){
       const map=DongfuRegionTerrain[currentRegion];
       c.strokeStyle=c.fillStyle=g===map.exit?['#d4ff83','#a6faff','#ffc8fa','#c3f3ff','#ffe266'][map.grade-1]:portal.color;c.lineWidth=1.1;
       c.globalAlpha=.23+.12*Math.cos(t*2)+arrival*.38;
-      c.beginPath();c.ellipse(0,0,w*.27,4.8,0,0,Math.PI*2);c.stroke();
+      const span=Math.round(w*.27);
+      for(let x=-span;x<=span;x++){
+        const edge=Math.round(4.5*Math.sqrt(1-x*x/(span*span)));
+        c.fillRect(x,-edge,1,1);if(edge)c.fillRect(x,edge,1,1);
+      }
       if(!reduceSwordMotion.matches)for(let i=0;i<6;i++){
         const phase=(t*.42+i*.173)%1,angle=i*2.4+t*.28;
         c.globalAlpha=Math.sin(phase*Math.PI)*(.43+.38*arrival);
-        c.fillRect(Math.cos(angle)*w*.34,-phase*(16+arrival*18)+Math.sin(angle)*3,1.5,2.3);
+        c.fillRect(Math.round(Math.cos(angle)*w*.34),Math.round(-phase*(16+arrival*18)+Math.sin(angle)*3),1,2);
       }
       c.restore();
     } else {
