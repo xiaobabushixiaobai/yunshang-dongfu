@@ -116,3 +116,40 @@ const props=[];
     field,fieldBeds:[field],nurseryDoor,nurserySections,debris,legacy,...scene
   };
 })();
+
+(()=>{
+  const original=DongfuHomeTerrain;
+  const levels=new Map([[128,201],[321,361],[267,260],[506,490],[738,729],[966,974]]);
+  const ground=(_,y)=>levels.get(y)??y;
+  const lots={
+    home:[737,ground(0,267)], terrace:[1117,ground(0,267)], nursery:[1694,ground(0,128)],
+    alchemy:[411,ground(0,506)], forge:[1182,ground(0,506)],
+    farm:[692,ground(0,738)], bagua:[1487,ground(0,738)], gate:[965,ground(0,966)]
+  };
+  // Widen the upper east ledge for the beast garden and its two landings.
+  const walks=original.walks.map(line=>line.map(([x,y])=>[y===128&&x===1823?1899:x,ground(x,y)]));
+  const ladders=new Map([[740,867],[1580,1682],[380,492],[771,958],[1156,1290],
+    [1572,1639],[707,611],[1220,1332],[1660,1865]]);
+  const stairs=original.stairs.map(line=>line.map(([x,y])=>[ladders.get(x)??x,ground(x,y)]));
+  const decks=original.decks.map(d=>({...d,y:ground(d.x,d.y),w:d.y===128?1899-d.x:d.w}));
+  const isletOffset=p=>p.id===71054?.09:original.isletOffset(original.decks.find(d=>d.id===p.id)??p);
+  const sites={};
+  for(const [key,s] of Object.entries(original.sites)){
+    const [x,y]=lots[key],r=s.rect;
+    sites[key]={x,y,rect:{...r,x:r.x+x-s.x,y:r.y+y-s.y}};
+  }
+
+  const pixel={version:13,walks,stairs,decks,sites,nurseryDoor:{x:lots.nursery[0],y:lots.nursery[1]}};
+  const {previousFor,upgradeRoutes}=original;
+  original.previousFor=v=>v===13?pixel:previousFor(v);
+  original.upgradeRoutes=(paths,old)=>{
+    if(old!==pixel||!paths)return upgradeRoutes(paths,old);
+    const out={...paths};
+    for(const k of ['walks','stairs']){
+      if(!Array.isArray(paths[k]))continue;
+      const lines=new Map(pixel[k].map((line,i)=>[JSON.stringify(line),original[k][i]]));
+      out[k]=paths[k].map(line=>lines.get(JSON.stringify(line))||line);
+    }
+    return out;
+  };
+})();

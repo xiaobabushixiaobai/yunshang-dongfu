@@ -179,9 +179,69 @@
     let {estate,player}=data;
     if(Array.isArray(estate?.scenery))estate={...estate,scenery:estate.scenery.map(item=>anchor(item))};
     if(player&&(!player.area||player.area==='world')&&!player.indoor&&!player.sword)player=anchor(player,14,44);
+    if(previous.version!==13){
     return {...data,platforms,estate,player,homeLayoutVersion:terrain.version};
+    }
+    // Follow the same doorway or the same cloud stair when switching artwork.
+    const hero=data.player;
+    if(hero&&(!hero.area||hero.area==='world')&&!hero.indoor&&!hero.sword&&
+       (previous.version===12||previous.version===13)){
+      const x=hero.x+14,y=hero.y+44;
+      if(hero.stair){
+        const i=previous.stairs.findIndex(([[u,a],[,b]])=>
+          Math.abs(u-x)<3 && y>=Math.min(a,b)-1 && y<=Math.max(a,b)+1);
+        if(i>=0&&terrain.stairs[i]){
+          const [[,a],[,b]]=previous.stairs[i],[[u,c],[,d]]=terrain.stairs[i];
+          player={...hero,x:u-14,y:c+(y-a)*(d-c)/(b-a)-44};
+        }
+      }else if(hero.onGround){
+        const byDoor=(p,q)=>{
+          if(p&&q&&Math.abs(p.x-x)<54&&Math.abs(p.y-y)<3){
+            player={...hero,x:hero.x+q.x-p.x,y:hero.y+q.y-p.y};
+          }
+        };
+        for(const b of data.buildings||[]){
+          const role=b.key===home.baguaKey?'bagua':home.siteOf(b),p=previous.sites[role];
+          if(!p)continue;
+          const baseY=role==='bagua'?p.y-p.rect.h*1424/1440:p.rect.y;
+          if(close(b.x,p.rect.x)&&close(b.y,baseY)&&close(b.w,p.rect.w)&&close(b.h,p.rect.h)){
+            byDoor(p,terrain.sites[role]);
+          }
+        }
+        const pen=estate?.court?.nursery;
+        if(!pen||(close(pen.x,previous.nurseryDoor.x)&&close(pen.y,previous.nurseryDoor.y))){
+          byDoor(previous.nurseryDoor,terrain.nurseryDoor);
+        }
+      }
+    }
+    const fresh=home.geometry();
+    const pen=estate?.court?.nursery;
+    if(pen){
+      const standard=previous.nurseryDoor||terrain.previous.nurseryDoor;
+      const nursery=close(pen.x,standard.x)&&close(pen.y,standard.y)?{...pen,...terrain.nurseryDoor}:anchor(pen);
+      estate={...estate,court:{...estate.court,nursery}};
+    }
+    const buildings=data.buildings?.map(b=>{
+      const role=b.key===home.baguaKey?'bagua':home.siteOf(b),p=previous.sites[role];
+      const to=fresh.buildings.find(item=>item.key===b.key);
+      if(!p||!to)return b;
+      const base=role==='bagua'?{...p.rect,y:p.y-p.rect.h*1424/1440}:p.rect;
+      if(['x','y','w','h'].every(k=>close(b[k],base[k])))return {...b,x:to.x,y:to.y,link:to.link};
+      return anchor(b,b.w/2,role==='bagua'?b.h*1424/1440:b.h);
+    });
+    const old=data.cultivationAltar;
+    const cultivationAltar=old&&close(old.x,previous.sites.terrace.x)&&close(old.y,previous.sites.terrace.y)
+      ?{...old,x:terrain.sites.terrace.x,y:terrain.sites.terrace.y}:anchor(old);
+    const nodes=data.nodes?.map(node=>{
+      if(node.pid!==71054||node.once)return node;
+      const deck=terrain.decks.find(d=>d.id===node.pid);
+      return {...node,off:terrain.isletOffset(deck)};
+    });
+    return {...data,platforms,buildings,estate,player,nodes,cultivationAltar,homeLayoutVersion:terrain.version};
+
   }
   function moveToIllustration(data) {
+    if(data?.homeLayoutVersion===13)return realign(data,terrain.previousFor(13));
     if(!data || data.homeLayoutVersion>=terrain.version)return data;
     if(data.homeLayoutVersion>=9)return realign(data,terrain.previousFor(data.homeLayoutVersion));
     const previous=terrain.previousFor(data.homeLayoutVersion||0);
